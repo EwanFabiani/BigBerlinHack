@@ -1,0 +1,23 @@
+[project]
+name = "brand-updating-backend"
+version = "0.1.0"
+description = "Concurrency-safe Brand Updating subsystem with dynamic sources, trust rules, AI evaluation, and audit/undo"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.34.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "httpx>=0.27.2",
+    "defusedxml>=0.7.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.3",
+    "anyio>=4.14.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
