@@ -1,0 +1,8 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+sqlmodel==0.0.22
+psycopg[binary]==3.2.3
+pydantic[email]==2.10.4
+pydantic-settings==2.7.0
+pwdlib[argon2]==0.2.1
+PyJWT==2.10.1

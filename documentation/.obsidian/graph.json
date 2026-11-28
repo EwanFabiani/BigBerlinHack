@@ -1,0 +1,51 @@
+{
+  "collapse-filter": false,
+  "search": "",
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": false,
+  "showOrphans": true,
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {
+      "query": "tag:#overview",
+      "color": { "a": 1, "rgb": 3700856 }
+    },
+    {
+      "query": "tag:#architecture",
+      "color": { "a": 1, "rgb": 10053324 }
+    },
+    {
+      "query": "tag:#auth",
+      "color": { "a": 1, "rgb": 15292460 }
+    },
+    {
+      "query": "tag:#database",
+      "color": { "a": 1, "rgb": 3715934 }
+    },
+    {
+      "query": "tag:#api",
+      "color": { "a": 1, "rgb": 14450763 }
+    },
+    {
+      "query": "tag:#workflows",
+      "color": { "a": 1, "rgb": 15956018 }
+    },
+    {
+      "query": "tag:#operations",
+      "color": { "a": 1, "rgb": 6667456 }
+    }
+  ],
+  "collapse-display": false,
+  "showArrow": true,
+  "textFadeMultiplier": 0,
+  "nodeSizeMultiplier": 1.1,
+  "lineSizeMultiplier": 1,
+  "collapse-forces": false,
+  "centerStrength": 0.5187,
+  "repelStrength": 10,
+  "linkStrength": 1,
+  "linkDistance": 250,
+  "scale": 1,
+  "close": true
+}

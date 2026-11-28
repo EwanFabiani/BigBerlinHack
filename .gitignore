@@ -1,0 +1,26 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Obsidian ephemeral workspace state
+documentation/.obsidian/workspace.json
+documentation/.obsidian/workspace-mobile.json
+documentation/.obsidian/plugins/*/data.json

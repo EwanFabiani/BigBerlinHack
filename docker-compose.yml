@@ -1,0 +1,63 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-brand_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-brand_dev_password_change_me}
+      POSTGRES_DB: ${POSTGRES_DB:-brand_db}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-brand_user} -d $${POSTGRES_DB:-brand_db}"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://brand_user:brand_dev_password_change_me@db:5432/brand_db}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-replace_with_a_strong_64_char_hex_secret_key_for_production_use}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      JWT_EXPIRE_SECONDS: ${JWT_EXPIRE_SECONDS:-86400}
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000}
+      PUBLIC_MCP_URL: ${PUBLIC_MCP_URL:-http://localhost:8001/mcp}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - ./api:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  mcp:
+    build:
+      context: ./mcp_server
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      BRAND_API_URL: http://api:8000
+      BRAND_EMPLOYEE_TOKEN: ${BRAND_EMPLOYEE_TOKEN:-}
+      MCP_TRANSPORT: ${MCP_TRANSPORT:-streamable-http}
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: 8001
+    ports:
+      - "${MCP_PORT:-8001}:8001"
+    volumes:
+      - ./mcp_server:/app
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
