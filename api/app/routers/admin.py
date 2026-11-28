@@ -1,3 +1,4 @@
+import json
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Response, status
@@ -13,7 +14,11 @@ from app.schemas import (
     AdminChangeRequestResponse,
     AdminLogoResponse,
     BrandPatchRequest,
+    BrandImportRequest,
     BrandUpsertRequest,
+    DIMENSION_KEYS,
+    DimensionUpdateRequest,
+    DimensionUpdateResponse,
     EmployeeCreatedResponse,
     EmployeeCreateRequest,
     EmployeeListItemResponse,
@@ -57,6 +62,7 @@ def upsert_brand(
         brand.story = payload.story
         brand.target_customers = payload.target_customers
         brand.values = payload.values
+        brand.version = (brand.version or 1) + 1
         brand.updated_at = utc_now()
 
     session.add(brand)
@@ -84,6 +90,7 @@ def patch_brand(
 
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(brand, field, value)
+    brand.version = (brand.version or 1) + 1
     brand.updated_at = utc_now()
 
     session.add(brand)
@@ -357,6 +364,7 @@ def approve_change_request(
         )
 
     setattr(brand, change_req.label, change_req.new_value)
+    brand.version = (brand.version or 1) + 1
     brand.updated_at = utc_now()
     session.add(brand)
     session.delete(change_req)
@@ -387,3 +395,80 @@ def delete_change_request(
     session: DbSession,
 ) -> Response:
     return _delete_change_request(request_id, current_company, session)
+
+
+@router.post("/brand/import", response_model=AdminBrandResponse)
+def import_brand(
+    payload: BrandImportRequest,
+    current_company: CurrentCompany,
+    session: DbSession,
+) -> AdminBrandResponse:
+    """Create or update the brand from an automated extraction (Brandit)."""
+    brand = session.get(CompanyBrand, current_company.id)
+    if brand is None:
+        brand = CompanyBrand(
+            company_id=current_company.id,
+            name=payload.name,
+            font=payload.font or "Inter",
+            primary_color=payload.primary_color or "#000000",
+            secondary_color=payload.secondary_color or "#FFFFFF",
+        )
+    else:
+        brand.name = payload.name
+        if payload.font:
+            brand.font = payload.font
+        if payload.primary_color:
+            brand.primary_color = payload.primary_color
+        if payload.secondary_color:
+            brand.secondary_color = payload.secondary_color
+        brand.version = (brand.version or 1) + 1
+    for field in ("story", "target_customers", "values"):
+        value = getattr(payload, field)
+        if value:
+            setattr(brand, field, value)
+    dims = json.loads(brand.dimensions or "{}")
+    dims.update(payload.dimensions)
+    brand.dimensions = json.dumps(dims, ensure_ascii=False)
+    brand.updated_at = utc_now()
+    session.add(brand)
+    existing = {
+        row.url for row in session.exec(select(CompanyLogo).where(CompanyLogo.company_id == current_company.id))
+    }
+    for logo in payload.logos:
+        if logo.url not in existing:
+            session.add(CompanyLogo(company_id=current_company.id, description=logo.description, url=logo.url))
+            existing.add(logo.url)
+    session.commit()
+    session.refresh(brand)
+    return AdminBrandResponse.model_validate(brand)
+
+
+@router.put("/brand/dimensions/{dimension}", response_model=DimensionUpdateResponse)
+def update_dimension(
+    dimension: str,
+    payload: DimensionUpdateRequest,
+    current_company: CurrentCompany,
+    session: DbSession,
+) -> DimensionUpdateResponse:
+    """Optimistic-concurrency update of one brand dimension (used by brand-updating)."""
+    if dimension not in DIMENSION_KEYS:
+        raise HTTPException(status_code=404, detail=f"Unknown dimension. Allowed: {', '.join(DIMENSION_KEYS)}")
+    brand = session.get(CompanyBrand, current_company.id)
+    if brand is None:
+        raise HTTPException(status_code=404, detail="Brand configuration not found")
+    dims = json.loads(brand.dimensions or "{}")
+    if brand.version != payload.expected_version or dims.get(dimension, "") != payload.expected_before_value:
+        return DimensionUpdateResponse(
+            applied=False,
+            conflict=True,
+            version=brand.version,
+            value=dims.get(dimension),
+            message="Version or current value changed since it was read.",
+        )
+    dims[dimension] = payload.new_value
+    brand.dimensions = json.dumps(dims, ensure_ascii=False)
+    brand.version += 1
+    brand.updated_at = utc_now()
+    session.add(brand)
+    session.commit()
+    return DimensionUpdateResponse(applied=True, version=brand.version, value=payload.new_value)

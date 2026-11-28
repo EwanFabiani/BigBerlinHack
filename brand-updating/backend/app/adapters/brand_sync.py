@@ -215,3 +215,86 @@ class PartnerBrandSyncAdapterTemplate:
         raise NotImplementedError(
             "Wire revert_brand_update() to the partner team's central Brand rollback function."
         )
+
+
+class CentralApiBrandSyncAdapter:
+    """BrandSyncAdapter backed by the central Brand API (api/, admin JWT).
+
+    Selected via BRAND_API_URL + BRAND_API_TOKEN. Dimensions live in
+    CompanyBrand.dimensions and are versioned for optimistic concurrency.
+    """
+
+    def __init__(self, base_url: str, token: str, timeout: float = 15.0) -> None:
+        import httpx
+
+        self._client = httpx.AsyncClient(
+            base_url=base_url.rstrip("/"),
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=timeout,
+        )
+
+    async def fetch_brand_context(self) -> BrandContextSnapshot:
+        r = await self._client.get("/api/v1/admin/brand")
+        r.raise_for_status()
+        b = r.json()
+        return BrandContextSnapshot(
+            brand_id=b["company_id"],
+            brand_name=b["name"],
+            version=b.get("version", 1),
+            dimensions=b.get("dimensions", {}),
+            updated_at=b["updated_at"],
+        )
+
+    async def push_brand_update(
+        self,
+        dimension: BrandDimension,
+        new_value: str,
+        expected_version: int,
+        expected_before_value: str,
+        metadata: dict[str, Any],
+    ) -> BrandSyncResult:
+        r = await self._client.put(
+            f"/api/v1/admin/brand/dimensions/{dimension.value}",
+            json={
+                "new_value": new_value,
+                "expected_version": expected_version,
+                "expected_before_value": expected_before_value,
+            },
+        )
+        r.raise_for_status()
+        d = r.json()
+        return BrandSyncResult(
+            applied=d["applied"],
+            conflict=d["conflict"],
+            new_version=d["version"] if d["applied"] else None,
+            current_version=d["version"],
+            current_dimension_value=d.get("value"),
+            sync_ref=f"central-v{d['version']}" if d["applied"] else None,
+            message=d.get("message") or "Applied to central Brand API.",
+        )
+
+    async def revert_brand_update(
+        self,
+        update_id: str,
+        dimension: BrandDimension,
+        restore_value: str,
+        expected_current_value: str,
+        force: bool = False,
+        reason: str = "",
+    ) -> BrandSyncResult:
+        ctx = await self.fetch_brand_context()
+        current = ctx.dimensions.get(dimension.value, "")
+        if not force and current != expected_current_value:
+            return BrandSyncResult(
+                applied=False,
+                conflict=True,
+                current_version=ctx.version,
+                current_dimension_value=current,
+                message=f"Cannot undo '{update_id}' without force: value was modified by a newer update.",
+            )
+        res = await self.push_brand_update(
+            dimension, restore_value, ctx.version, current, {"revert_of": update_id, "reason": reason}
+        )
+        if res.applied:
+            res.message = reason or "Reverted in central Brand API."
+        return res

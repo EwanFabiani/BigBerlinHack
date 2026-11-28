@@ -22,6 +22,26 @@ OptionalUTCDatetime = Annotated[
 ]
 
 
+def _parse_dimensions(v):
+    import json
+    if isinstance(v, str):
+        try:
+            v = json.loads(v or "{}")
+        except ValueError:
+            return {}
+    return v if isinstance(v, dict) else {}
+
+
+DIMENSION_KEYS = (
+    "positioning",
+    "tone_of_voice",
+    "messaging_pillars",
+    "visual_social_style",
+    "claims_and_facts",
+    "dos_and_donts",
+)
+
+
 class HealthResponse(BaseModel):
     status: str
     database: str
@@ -152,6 +172,13 @@ class AdminBrandResponse(BaseModel):
     story: str
     target_customers: str
     values: str
+    dimensions: dict[str, str] = Field(default_factory=dict)
+    version: int = 1
+
+    @field_validator("dimensions", mode="before")
+    @classmethod
+    def parse_dimensions(cls, v):
+        return _parse_dimensions(v)
     updated_at: UTCDatetime
 
 
@@ -240,6 +267,13 @@ class EmployeeBrandResponse(BaseModel):
     story: str
     target_customers: str
     values: str
+    dimensions: dict[str, str] = Field(default_factory=dict)
+    version: int = 1
+
+    @field_validator("dimensions", mode="before")
+    @classmethod
+    def parse_dimensions(cls, v):
+        return _parse_dimensions(v)
     updated_at: UTCDatetime
 
 
@@ -261,6 +295,13 @@ class EmployeeContextBrand(BaseModel):
     story: str
     target_customers: str
     values: str
+    dimensions: dict[str, str] = Field(default_factory=dict)
+    version: int = 1
+
+    @field_validator("dimensions", mode="before")
+    @classmethod
+    def parse_dimensions(cls, v):
+        return _parse_dimensions(v)
 
 
 class EmployeeContextResponse(BaseModel):
@@ -338,3 +379,43 @@ class AdminChangeRequestResponse(BaseModel):
     label: str
     new_value: str
     created_at: UTCDatetime
+
+
+# --- Brand import (Brandit extraction) and dimension updates (brand-updating) ---
+
+
+class BrandImportRequest(BaseModel):
+    """Extraction result pushed by Brandit. Replaces core fields, merges dimensions."""
+
+    source_url: str = Field(default="", max_length=2048)
+    name: str = Field(min_length=1, max_length=255)
+    font: str = Field(default="", max_length=120)
+    primary_color: str = Field(default="", max_length=32)
+    secondary_color: str = Field(default="", max_length=32)
+    story: str = ""
+    target_customers: str = ""
+    values: str = ""
+    dimensions: dict[str, str] = Field(default_factory=dict)
+    logos: list[LogoCreateRequest] = Field(default_factory=list)
+
+    @field_validator("dimensions")
+    @classmethod
+    def known_dimensions(cls, v: dict[str, str]) -> dict[str, str]:
+        bad = [k for k in v if k not in DIMENSION_KEYS]
+        if bad:
+            raise ValueError(f"Unknown dimensions: {', '.join(bad)}")
+        return {k: x.strip() for k, x in v.items() if x and x.strip()}
+
+
+class DimensionUpdateRequest(BaseModel):
+    new_value: str = Field(min_length=1)
+    expected_version: int
+    expected_before_value: str = ""
+
+
+class DimensionUpdateResponse(BaseModel):
+    applied: bool
+    conflict: bool = False
+    version: int
+    value: str | None = None
+    message: str = ""

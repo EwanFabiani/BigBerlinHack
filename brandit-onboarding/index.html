@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brandit — One brand. One context.</title>
+<style>
+:root{--bg:#e6e6e8;--ink:#0b0b0c;--paper:#fff;--mute:#8b8b92;--line:rgba(255,255,255,.14);--accent:#fff;--warn:#e5251b;--ok:#7be0a1;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;--sans:-apple-system,"Inter","Helvetica Neue",Arial,sans-serif;--ease:cubic-bezier(.7,0,.2,1)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:var(--sans);background:var(--bg);color:var(--paper);overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.shell-top{position:fixed;top:0;left:0;right:0;height:64px;padding:0 32px;display:flex;justify-content:space-between;align-items:center;z-index:50;color:var(--ink)}
+.mark{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.03em;font-size:18px}
+.mark i{width:22px;height:22px;border-radius:7px;background:var(--ink);display:grid;place-items:center}
+.mark i::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--bg)}
+.signin{background:none;border:1px solid rgba(0,0,0,.25);border-radius:999px;padding:8px 18px;font-size:14px;color:var(--ink)}
+.signin:hover{background:var(--ink);color:#fff}
+#frame{position:fixed;top:64px;left:28px;right:28px;bottom:28px;background:var(--ink);border:10px solid #fff;border-radius:40px;overflow:hidden;transition:top .8s var(--ease),left .8s var(--ease),right .8s var(--ease),bottom .8s var(--ease),border-width .8s var(--ease)}
+#frame::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;mix-blend-mode:overlay;z-index:40;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#bar{position:absolute;top:0;left:0;height:2px;background:var(--accent);width:0;transition:width .6s var(--ease);z-index:41}
+.scr{position:absolute;inset:0;padding:clamp(24px,5vw,72px);display:flex;flex-direction:column;justify-content:center;gap:22px;opacity:0;transform:translateX(6%);visibility:hidden;pointer-events:none;transition:opacity .6s,transform .8s var(--ease),visibility 0s .8s;overflow:auto}
+.scr.on{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .6s .15s,transform .8s var(--ease),visibility 0s}
+.scr.out{transform:translateX(-6%)}
+.meta{font:11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+h1{font-size:clamp(34px,6.4vw,92px);line-height:.98;letter-spacing:-.045em;font-weight:600;max-width:15ch}
+h1.m{font-size:clamp(28px,4.4vw,60px);max-width:20ch}
+h1 span.d{color:var(--mute)}
+.lede{font-size:clamp(15px,1.5vw,20px);color:#c9c9ce;max-width:46ch;line-height:1.45}
+.rev>*{opacity:0;transform:translateY(18px);filter:blur(6px)}
+.on .rev>*{animation:rev .9s var(--ease) forwards;animation-delay:calc(var(--i,0)*.12s + .2s)}
+@keyframes rev{to{opacity:1;transform:none;filter:none}}
+.btn{border:1px solid #fff;background:#fff;color:var(--ink);padding:14px 26px;border-radius:999px;font-weight:600;font-size:15px;transition:background .25s,color .25s,transform .25s;align-self:flex-start}
+.btn:hover{background:transparent;color:#fff}
+.btn.g{background:transparent;color:#fff;border-color:var(--line)}
+.btn.g:hover{border-color:#fff}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.link{background:none;border:0;color:var(--mute);font-size:13px;text-decoration:underline;align-self:flex-start;padding:4px 0}
+.link:hover{color:#fff}
+.opts{display:flex;flex-wrap:wrap;gap:10px;max-width:900px}
+.opt{border:1px solid var(--line);background:transparent;border-radius:999px;padding:12px 20px;font-size:15px;transition:all .25s;position:relative}
+.opt:hover{border-color:#fff}
+.opt[aria-pressed=true],.opt.sel{background:#fff;color:var(--ink);border-color:#fff}
+.opt.big{border-radius:24px;padding:22px 26px;text-align:left;min-width:240px;font-size:18px}
+.opt .k{font:11px var(--mono);display:block;color:var(--mute);margin-bottom:8px;letter-spacing:.12em}
+.opt[aria-pressed=true] .k,.opt.sel .k{color:#555}
+input.t,textarea.t{background:transparent;border:0;border-bottom:1px solid var(--line);color:#fff;padding:14px 0;font-size:clamp(20px,3vw,40px);width:min(760px,100%);outline:none;letter-spacing:-.02em;border-radius:0}
+textarea.t{font-size:18px;resize:none}
+input.t:focus,textarea.t:focus{border-color:#fff}
+input.t::placeholder,textarea.t::placeholder{color:#55555b}
+input.s{font-size:16px}
+.err{color:#ff8b83;font-size:14px;min-height:18px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.skip{position:absolute;right:28px;bottom:22px;z-index:45;font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase;background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+.ctl{position:absolute;left:28px;bottom:22px;z-index:45;display:flex;gap:14px;align-items:center;width:calc(100% - 200px)}
+.tl{flex:1;height:2px;background:var(--line);position:relative}.tl i{position:absolute;inset:0 auto 0 0;width:0;background:#fff}
+.mute{font:11px var(--mono);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;letter-spacing:.1em}
+/* intro */
+#s-intro{justify-content:center;align-items:flex-start;padding-bottom:90px}
+#s-intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+#intro-lines{position:relative;z-index:2;min-height:3.2em}
+#intro-lines h1{position:absolute;left:0;top:0;opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s var(--ease);max-width:16ch}
+#intro-lines h1.on{opacity:1;transform:none}
+#intro-lines h1.off{opacity:0;transform:translateY(-24px)}
+/* demo */
+.demo{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:1000px}
+.tool{border:1px solid var(--line);border-radius:22px;padding:18px;min-height:150px;font-size:14px;line-height:1.45;position:relative;overflow:hidden}
+.tool .meta{margin-bottom:10px;display:block}
+.tool .sw{display:flex;gap:6px;margin-top:12px}.tool .sw b{width:18px;height:18px;border-radius:50%}
+.typ::after{content:"▍";animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+.tag{position:absolute;top:12px;right:14px;font:10px var(--mono);color:var(--mute);letter-spacing:.1em}
+@media(max-width:800px){.demo{grid-template-columns:1fr}}
+/* graph */
+.gwrap{position:relative;flex:1;min-height:260px}
+.rcol{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:hidden;padding-right:6px}
+.rcol{align-self:stretch;height:100%}
+.rcol .gwrap{display:none}
+.rcol .src:nth-child(2){flex:1;min-height:0;display:flex;flex-direction:column}
+.rcol .src:first-child{flex:0 1 auto;min-height:0;overflow:auto;max-height:60%}
+.rcol .sf{flex:1;max-height:none;min-height:0;-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent)}
+.src h3,.mp td:first-child,.mp td:last-child,.sf .ag2,.sf small{color:#a8a8a8}
+.mp td,.sf li{font-size:12px}.sf small,.sf .ag2{font-size:11px}
+svg.g{width:100%;height:100%;position:absolute;inset:0}
+.gn circle{fill:#111;stroke:#fff;stroke-width:1}
+.gn text{fill:#fff;font:10px var(--mono);text-anchor:middle}
+.gl{stroke:#fff;stroke-opacity:.5;stroke-width:1;stroke-dasharray:none}
+.gl.frag{stroke-dasharray:3 6;stroke-opacity:.18}
+.gn{transition:transform 1.6s var(--ease)}
+.gn.float{animation:fl 6s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+@keyframes fl{to{transform:translate(var(--dx,8px),var(--dy,-8px))}}
+.core circle{fill:#fff}.core text{fill:#0b0b0c;font-weight:700}
+.pop{animation:pop .7s var(--ease)}@keyframes pop{from{opacity:0;transform:scale(.3)}}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;min-height:0;flex:1}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:1000px}
+@media(max-width:800px){.cmp{grid-template-columns:1fr}}
+.box{border:1px solid var(--line);border-radius:22px;padding:18px;font-size:14px;line-height:1.5;white-space:pre-wrap}
+.box.w{border-color:var(--accent)}
+/* live */
+.ag{list-style:none;padding:0;display:flex;flex-direction:column}
+.ag li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.ag li small{grid-column:1/-1;color:var(--mute);font-size:12px}
+.chip{font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);white-space:nowrap;align-self:start}
+.chip.running{color:#fff;border-color:#fff}.chip.completed{color:var(--ok);border-color:var(--ok)}.chip.failed,.chip.inaccessible{color:#ff8b83;border-color:#ff8b83}.chip.partially_completed{color:#f2c46d;border-color:#f2c46d}
+.sw2{display:flex;gap:8px;flex-wrap:wrap}.sw2 b{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);animation:pop .7s var(--ease)}
+.logoslot{height:96px;display:flex;align-items:center;gap:18px}
+.logoslot .lg{background:#fff;border-radius:16px;padding:10px;height:96px;min-width:96px;display:grid;place-items:center}.logoslot img{max-height:76px;max-width:200px}
+.logoslot .nm{font-size:clamp(28px,4vw,56px);letter-spacing:-.04em;font-weight:600}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;margin:0 6px 6px 0;animation:pop .6s var(--ease)}
+.pill.no{color:var(--mute);text-decoration:line-through}
+.cnt{font:12px var(--mono);color:var(--mute)}
+.src{border-top:1px solid var(--line);padding-top:12px}
+.src h3{font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:400;margin-bottom:8px}
+.sf{list-style:none;padding:0;max-height:190px;overflow:auto;display:flex;flex-direction:column;gap:2px;font:12px var(--mono)}
+.sf li{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;padding:4px 0;animation:pop .5s var(--ease)}
+.sf .ag2{color:var(--mute);text-transform:uppercase;font-size:10px;letter-spacing:.08em;padding-top:2px}
+.sf a{color:#fff;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sf a:hover{text-decoration:underline}
+.sf .st{color:var(--ok)}.sf .st.failed{color:#ff8b83}
+.sf small{grid-column:2/-1;color:var(--mute);font-size:11px;white-space:normal}
+.mp{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}
+.mp td{padding:5px 0;border-top:1px solid var(--line);vertical-align:top}
+.mp td:first-child{color:var(--mute);font:11px var(--mono);padding-right:12px;white-space:nowrap}
+.mp td:last-child{text-align:right;color:var(--mute);font:11px var(--mono);white-space:nowrap;padding-left:10px}
+.mp a{color:#fff;text-decoration:none;border-bottom:1px solid var(--line);margin-right:8px;word-break:break-all}
+.mp a:hover{border-color:#fff}
+.nq{color:#f2c46d}
+/* book */
+.book{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;max-width:1200px}
+.card{border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.45}
+.card ul{padding-left:16px;display:flex;flex-direction:column;gap:6px}
+.ev{font:11px var(--mono);color:var(--mute);word-break:break-all}.ev a{color:var(--mute)}
+details summary{cursor:pointer;font:11px var(--mono);color:var(--mute);letter-spacing:.1em}
+.st{font:10px var(--mono);color:var(--mute);letter-spacing:.08em}
+/* ws */
+.ws{display:grid;grid-template-columns:220px 1fr;gap:24px;flex:1;min-height:0}
+@media(max-width:800px){.ws{grid-template-columns:1fr}}
+.ws>*{min-height:0}#s-ws{overflow:hidden}.nav{display:flex;flex-direction:column;gap:2px;overflow:auto}
+.nav button{background:none;border:0;text-align:left;padding:8px 10px;border-radius:10px;font-size:14px;color:#c9c9ce;display:flex;justify-content:space-between}
+.nav button.on,.nav button:hover{background:rgba(255,255,255,.1);color:#fff}
+.rl{overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:6px}
+.rr{border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:13px;display:flex;flex-direction:column;gap:6px}
+.rr.rej{opacity:.4}.rr b{font-weight:600;word-break:break-word}
+.mini{background:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font:11px var(--mono)}.mini:hover{border-color:#fff}
+@media(max-width:600px){.shell-top{padding:0 18px}#frame{left:10px;right:10px;bottom:10px;border-width:6px;border-radius:28px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}.rev>*{opacity:1;transform:none;filter:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header class="shell-top">
+  <div class="mark"><i></i>Brandit</div>
+  <button class="signin" id="signin">Sign in</button>
+</header>
+<main id="frame" aria-live="polite">
+  <div id="bar"></div>
+
+  <!-- 01 INTRO -->
+  <section class="scr" id="s-intro" aria-label="Intro">
+    <video id="vid" playsinline muted preload="metadata" hidden></video>
+    <div class="meta" style="position:relative;z-index:2">00 — Intro</div>
+    <div id="intro-lines" aria-live="off"></div>
+    <div class="ctl"><button class="mute" id="snd" hidden>SOUND OFF</button><div class="tl" role="progressbar" aria-label="Intro progress"><i id="tli"></i></div></div>
+    <button class="skip" id="skipIntro">Skip intro</button>
+  </section>
+
+  <!-- 02 PAIN -->
+  <section class="scr" id="s-pain">
+    <div class="rev"><div class="meta" style="--i:0">01 — The problem</div></div>
+    <div class="rev"><h1 style="--i:1">AI doesn't know your brand.</h1></div>
+    <p class="lede rev"><span style="--i:2">Every time you open a new AI tool, you're starting from zero.</span></p>
+    <div class="demo" id="demo" aria-label="Illustrative example: the same prompt in three AI tools"></div>
+    <div class="meta">Illustrative example — not real output</div>
+    <div class="q1"><p class="lede" style="color:#fff;margin-bottom:12px">Does this feel familiar?</p>
+      <div class="opts" role="group" aria-label="Does this feel familiar?">
+        <button class="opt" data-fam="often">All the time.</button><button class="opt" data-fam="sometimes">Sometimes.</button><button class="opt" data-fam="avoid">Not yet, but I want to avoid it.</button></div></div>
+  </section>
+
+  <!-- 03 QUESTIONS -->
+  <section class="scr" id="s-q">
+    <div class="meta" id="q-meta"></div>
+    <h1 class="m" id="q-title"></h1>
+    <div class="opts" id="q-opts" role="group"></div>
+    <div class="row"><button class="btn" id="q-next" disabled>Continue</button><button class="link" id="q-back">Back</button></div>
+  </section>
+
+  <!-- 04 VIZ fragmented -->
+  <section class="scr" id="s-viz">
+    <div class="meta">03 — Your ecosystem</div>
+    <h1 class="m">Your brand is everywhere.<br><span class="d">But nowhere together.</span></h1>
+    <div class="gwrap"><svg class="g" id="g-frag" role="img" aria-label="Your brand sources as disconnected nodes"></svg></div>
+    <p class="lede" id="viz-copy"></p>
+    <button class="btn" id="viz-next">There's another way</button>
+  </section>
+
+  <!-- 05 SOLUTION -->
+  <section class="scr" id="s-solve">
+    <div class="meta">04 — The shift</div>
+    <h1 class="m">One brand. One context.<br><span class="d">Every AI.</span></h1>
+    <p class="lede">Give every tool and agent access to the same understanding of your company.</p>
+    <div class="gwrap" style="max-height:38vh"><svg class="g" id="g-uni" role="img" aria-label="Sources connected to one Brand DNA"></svg></div>
+    <div class="cmp"><div class="box"><span class="meta">Illustrative · without context</span><br>Excited to announce our new product! 🚀 Game-changing innovation for modern teams. #innovation</div>
+      <div class="box w"><span class="meta">Illustrative · with brand context</span><br>Short sentences. Your terms. Your tone. Written from your actual brand data once you've connected it.</div></div>
+    <button class="btn" id="solve-next">Let's discover your brand.</button>
+  </section>
+
+  <!-- 06 SETUP -->
+  <section class="scr" id="s-setup">
+    <div class="meta">05 — Brand setup</div>
+    <h1 class="m">Do you already have a brand?</h1>
+    <div class="opts"><button class="opt big" data-path="existing"><span class="k">A</span>Yes, I already have a brand.</button><button class="opt big" data-path="new"><span class="k">B</span>I'm building something new.</button></div>
+  </section>
+
+  <section class="scr" id="s-site">
+    <div class="meta">A — Existing brand</div>
+    <h1 class="m">Your website is all we need to get started.</h1>
+    <form id="site-form" class="row" style="flex-direction:column;align-items:flex-start;gap:16px" novalidate>
+      <label class="sr" for="url">Website URL</label>
+      <input class="t" id="url" type="url" placeholder="https://yourbrand.com" autocomplete="url">
+      <div class="err" id="site-err" role="alert"></div>
+      <details style="max-width:600px"><summary>Optional: more inputs</summary>
+        <p class="lede" style="font-size:14px;margin-top:10px">Brand guidelines, logo files, documents and social links are not required — the engine discovers social profiles itself. Upload of extra files is not connected to the engine yet.</p></details>
+      <div class="row"><button class="btn" type="submit">Discover my brand.</button><button class="link" type="button" data-back="setup">Back</button></div>
+    </form>
+  </section>
+
+  <section class="scr" id="s-new">
+    <div class="meta">B — New brand</div>
+    <h1 class="m">Tell us what you're building.</h1>
+    <form id="new-form" style="display:flex;flex-direction:column;gap:16px;align-items:flex-start;width:min(760px,100%)" novalidate>
+      <label class="sr" for="idea">Business idea</label>
+      <textarea class="t" id="idea" rows="3" placeholder="What are you building, and for whom?"></textarea>
+      <label class="sr" for="refs">References</label>
+      <input class="t s" id="refs" placeholder="Brands or links you like (optional)">
+      <label class="opt" style="cursor:pointer"><input type="file" id="nfiles" multiple style="display:none"><span id="nfiles-t">Upload logo / files (optional)</span></label>
+      <p class="lede" style="font-size:13px">Everything here is saved as <b>user-provided</b>, never as established company fact. Crawling is only available for existing websites.</p>
+      <div class="row"><button class="btn" type="submit">Save my starting point</button><button class="link" type="button" id="new-skip">Skip</button><button class="link" type="button" data-back="setup">Back</button></div>
+    </form>
+  </section>
+
+  <!-- 08 LIVE -->
+  <section class="scr" id="s-live">
+    <div class="meta" id="live-meta">06 — Live extraction</div>
+    <div class="logoslot" id="live-id"><div class="nm" style="color:var(--mute)">Discovering your website…</div></div>
+    <div class="two">
+      <div style="overflow:auto;padding-right:8px;display:flex;flex-direction:column;gap:14px">
+        <div class="sw2" id="live-col"></div><div id="live-font"></div><div id="live-soc"></div>
+        <ul class="ag" id="live-ag"></ul>
+<div class="cnt" id="live-cnt"></div><div class="err" id="live-err" role="alert"></div>
+      </div>
+      <div class="rcol"><div class="src"><h3>Where the data comes from</h3><table class="mp" id="live-map" aria-label="Data type to sources"></table></div>
+<div class="src"><h3>Requests made · live</h3><ul class="sf" id="live-src" aria-live="polite"></ul></div><div class="gwrap"><svg class="g" id="g-live" role="img" aria-label="Live knowledge graph"></svg></div></div>
+    </div>
+    <div class="row"><button class="btn" id="live-next" disabled>See my brand</button><button class="link" id="live-retry" hidden>Retry</button></div>
+  </section>
+
+  <!-- 09 REVEAL -->
+  <section class="scr" id="s-reveal">
+    <div class="meta">07 — Brand DNA</div>
+    <h1 class="m" id="rv-h">Meet your brand.</h1>
+    <div class="logoslot" id="rv-id"></div>
+    <div class="book" id="rv-book"></div>
+    <div class="card" style="max-width:1200px"><span class="meta">Same task, two outputs</span>
+      <div class="row"><input class="t s" id="cmp-task" value="Write a LinkedIn post announcing a new product." aria-label="Task"><button class="btn" id="cmp-go">Compare</button></div>
+      <div id="cmp-out" class="cmp"></div></div>
+    <div class="row"><button class="btn" id="rv-next">Save my brand</button></div>
+  </section>
+
+  <!-- 10 SAVE -->
+  <section class="scr" id="s-save">
+    <div class="meta">08 — Save</div>
+    <h1 class="m">Your brand finally has a home.</h1>
+    <p class="lede">Save your Brand DNA and make it available across your tools and AI agents.</p>
+    <div class="opts"><button class="opt" disabled title="Not configured">Continue with Google — not configured</button><button class="opt" disabled title="Not configured">Continue with Apple — not configured</button><button class="opt" id="save-email">Continue with email</button><button class="opt" id="save-login">Sign in to an existing account</button></div>
+    <form id="auth-form" hidden style="display:none;flex-direction:column;gap:12px;align-items:flex-start" novalidate>
+      <label class="sr" for="aem">Email</label><input class="t s" id="aem" type="email" placeholder="Email" autocomplete="email">
+      <label class="sr" for="apw">Password</label><input class="t s" id="apw" type="password" placeholder="Password (min. 8 characters)" autocomplete="current-password">
+      <div class="err" id="auth-err" role="alert"></div>
+      <button class="btn" id="auth-go" type="submit">Create account</button>
+    </form>
+    <div class="row"><button class="link" id="del-sess">Delete this temporary session and all its data</button></div>
+    <div class="meta" id="ttl"></div>
+  </section>
+
+  <!-- 11 WORKSPACE -->
+  <section class="scr" id="s-ws">
+    <div class="meta">09 — Brand workspace</div>
+    <div class="ws"><nav class="nav" id="ws-nav" aria-label="Workspace sections"></nav><div class="rl" id="ws-list"></div></div>
+  </section>
+</main>
+
+<script>
+(() => {
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+let TOKEN=localStorage.getItem('bt'); 
+const S={screen:'intro',fam:null,role:null,where:[],challenge:null,ai:null,path:null,idea:null,refs:null,job:null,company:null,after:-1,qi:0};
+async function api(path,opt={}){
+  const r=await fetch(path,{method:opt.method||'GET',headers:{'X-Session':TOKEN||'','Content-Type':'application/json'},body:opt.body?JSON.stringify(opt.body):undefined});
+  let d={};try{d=await r.json()}catch{}
+  if(!r.ok){const e=new Error(d.error||('HTTP '+r.status));e.status=r.status;throw e}
+  return d;
+}
+async function ensureSession(){
+  if(TOKEN){try{const d=await api('/api/session/state');Object.assign(S,d.state||{});S.user=d.user;return}catch{TOKEN=null}}
+  const d=await fetch('/api/session',{method:'POST'}).then(r=>r.json());TOKEN=d.token;localStorage.setItem('bt',TOKEN);
+}
+let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>api('/api/session/state',{method:'PUT',body:S}).catch(()=>{}),300)};
+
+/* ---------- screen engine ---------- */
+const PROG={intro:0,pain:.08,q:.2,viz:.35,solve:.45,setup:.52,site:.58,new:.58,live:.7,reveal:.85,save:.95,ws:1};
+let cur=null;
+function show(id){
+  const el=$('#s-'+id);if(cur&&cur!==el){cur.classList.remove('on');cur.classList.add('out');const o=cur;setTimeout(()=>o.classList.remove('out'),900);cur.inert=true}
+  $$('.scr').forEach(s=>{if(s!==el&&s!==cur)s.inert=true});
+  el.inert=false;el.classList.remove('out');void el.offsetWidth;el.classList.add('on');cur=el;S.screen=id;save();
+  $('#bar').style.width=(PROG[id]*100)+'%';
+  const f=el.querySelector('input:not([type=file]),button.opt,button.btn');if(f&&id!=='intro')setTimeout(()=>f.focus({preventScroll:true}),700);
+  ({pain:initPain,q:renderQ,viz:initViz,solve:initSolve,live:initLive,reveal:initReveal,save:initSave,ws:initWs,intro:()=>{}})[id]?.();
+}
+$$('[data-back]').forEach(b=>b.onclick=()=>show(b.dataset.back));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.screen==='intro')endIntro()});
+
+/* ---------- 01 intro ---------- */
+const LINES=["Your brand is more than a logo.","It's everything you say.","Everything you create.","Everything people experience.","But your identity is scattered across hundreds of different places.","What if everything could finally work together?","One brand. One context."];
+let introDone=false,introAbort=false;
+async function runIntro(){
+  let cfg={};try{cfg=await api('/api/config')}catch{}
+  const vid=$('#vid');let useVid=false;
+  if(cfg.video&&!RM){
+    try{vid.src=cfg.video;vid.hidden=false;await vid.play();useVid=true;$('#snd').hidden=false;
+      vid.ontimeupdate=()=>$('#tli').style.width=(vid.currentTime/(vid.duration||1)*100)+'%';vid.onended=endIntro;vid.onerror=()=>{};
+    }catch{vid.hidden=true}
+  }
+  if(useVid)return;
+  // Statischer Fallback: typografische Sequenz
+  const box=$('#intro-lines');const per=RM?0:2600;let i=0;
+  for(const L of LINES){
+    if(introAbort)return;const h=document.createElement('h1');h.textContent=L;if(L.length>40)h.style.fontSize='clamp(28px,4.6vw,64px)';box.appendChild(h);
+    void h.offsetWidth;h.classList.add('on');$('#tli').style.width=((++i)/LINES.length*100)+'%';
+    await wait(per);h.classList.remove('on');h.classList.add('off');await wait(500);
+  }
+  if(!introAbort)endIntro();
+}
+$('#snd').onclick=()=>{const v=$('#vid');v.muted=!v.muted;$('#snd').textContent=v.muted?'SOUND OFF':'SOUND ON'};
+function endIntro(){if(introDone)return;introDone=true;introAbort=true;try{$('#vid').pause()}catch{}show('pain')}
+$('#skipIntro').onclick=endIntro;
+
+/* ---------- 02 pain ---------- */
+const DEMO=[["Tool A","We're thrilled to unveil our revolutionary solution! 🚀 Unlock synergy.","#7a7aff","serif"],
+            ["Tool B","Introducing the next generation of productivity. Learn more.","#ff9d4a","sans-serif"],
+            ["Tool C","Hey there! Check out our brand new thing!!! You'll love it.","#4ac28b","monospace"]];
+async function initPain(){
+  const d=$('#demo');if(d.dataset.done)return;d.dataset.done=1;
+  DEMO.forEach(([n,t,c,f])=>{const e=document.createElement('div');e.className='tool';e.innerHTML=`<span class="meta">${n}</span><span class="tag">EXAMPLE</span><div class="typ" style="font-family:${f}"></div><div class="sw"><b style="background:${c}"></b><b style="background:${c}66"></b></div>`;d.appendChild(e)});
+  await wait(1200);
+  for(let i=0;i<DEMO.length;i++){const el=d.children[i].querySelector('.typ');for(const ch of DEMO[i][1]){el.textContent+=ch;if(!RM)await wait(14)}el.classList.remove('typ')}
+}
+$$('[data-fam]').forEach(b=>b.onclick=()=>{S.fam=b.dataset.fam;S.qi=0;show('q')});
+
+/* ---------- 03 questions ---------- */
+const QS=[
+ {k:'role',t:"What's your role?",o:["Founder","Marketing","Designer","Agency","Developer","Content creator","Other"]},
+ {k:'where',t:"Where does your brand currently live?",m:1,o:["Website","Social media","Figma","Notion","Google Drive","Internal documents","Brand guidelines","Inside our team's heads","AI conversations","Other"]},
+ {k:'challenge',t:"What's your biggest challenge?",o:["AI doesn't understand our brand.","Our content feels inconsistent.","We repeatedly explain the same context.","Our brand assets are scattered.","Our team struggles to stay on-brand.","We're building a brand from scratch.","Something else."]},
+ {k:'ai',t:"How do you currently use AI?",o:["Marketing and content.","Design and creative work.","Customer communication.","Product development.","Internal workflows.","Multiple areas.","We're just getting started."]}];
+function renderQ(){
+  const q=QS[S.qi];$('#q-meta').textContent=`02 — Question ${S.qi+1} / ${QS.length}`;$('#q-title').textContent=q.t;
+  const box=$('#q-opts');box.innerHTML='';box.setAttribute('aria-label',q.t);
+  const val=S[q.k];
+  q.o.forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o;const sel=q.m?val?.includes(o):val===o;b.setAttribute('aria-pressed',!!sel);
+    b.onclick=()=>{if(q.m){const a=S.where;const i=a.indexOf(o);i<0?a.push(o):a.splice(i,1);b.setAttribute('aria-pressed',i<0)}else{S[q.k]=o;$$('#q-opts .opt').forEach(x=>x.setAttribute('aria-pressed',x===b));if(!q.m)setTimeout(()=>$('#q-next').click(),380)}
+      $('#q-next').disabled=q.m?!S.where.length:!S[q.k];save()};box.appendChild(b)});
+  $('#q-next').disabled=q.m?!S.where.length:!S[q.k];
+}
+$('#q-next').onclick=()=>{const q=QS[S.qi];if(q.m?!S.where.length:!S[q.k])return;if(S.qi<QS.length-1){S.qi++;renderQ();save()}else show('viz')};
+$('#q-back').onclick=()=>{if(S.qi>0){S.qi--;renderQ()}else show('pain')};
+
+/* ---------- graph helpers ---------- */
+const NS='http://www.w3.org/2000/svg';
+function mk(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
+function polar(i,n,w,h,r=.38){const a=-Math.PI/2+i/n*2*Math.PI;return[w/2+Math.cos(a)*w*r*1.1,h/2+Math.sin(a)*h*r*1.05]}
+const SRC={Website:'Website','Social media':'LinkedIn / Instagram',Figma:'Figma',Notion:'Notion','Google Drive':'Drive','Internal documents':'Documents','Brand guidelines':'Guidelines',"Inside our team's heads":'Team knowledge','AI conversations':'AI tools',Other:'Other'};
+function drawGraph(svg,labels,connected,coreLabel='Brand'){
+  svg.innerHTML='';const W=1000,H=520;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const core=mk('g',{class:'gn core',transform:`translate(${W/2},${H/2})`},svg);
+  const pos=labels.map((l,i)=>polar(i,labels.length,W,H));
+  pos.forEach((p,i)=>{mk('line',{class:'gl'+(connected?'':' frag'),x1:W/2,y1:H/2,x2:p[0],y2:p[1]},svg).style.opacity=connected?1:.6});
+  mk('circle',{r:46},core);mk('text',{y:4},core).textContent=coreLabel;
+  labels.forEach((l,i)=>{const g=mk('g',{class:'gn'+(connected?'':' float'),transform:`translate(${pos[i][0]},${pos[i][1]})`},svg);
+    g.style.setProperty('--d',-i*0.7+'s');g.style.setProperty('--dx',(i%2?14:-12)+'px');g.style.setProperty('--dy',(i%3?-10:12)+'px');
+    mk('circle',{r:30},g);mk('text',{y:4},g).textContent=l.length>12?l.slice(0,11)+'…':l;mk('title',{},g).textContent=l});
+  if(!connected)core.querySelector('circle').style.opacity=.35;
+}
+function srcLabels(){const w=S.where.length?S.where:['Website','Social media','AI conversations','Internal documents'];return w.map(x=>SRC[x]||x)}
+
+/* ---------- 04 viz ---------- */
+const COPY={Founder:"Your company's identity shouldn't exist only inside your head.",Marketing:"Your next campaign shouldn't require teaching AI your brand voice again.",Designer:"Every design tool should understand the same visual identity.",Agency:"Every client deserves a consistent brand context across every deliverable.",Developer:"Your product and your brand should speak from the same source.","Content creator":"Your voice shouldn't have to be re-explained to every tool.",Other:"Your brand should be understood once — and used everywhere."};
+function initViz(){
+  drawGraph($('#g-frag'),srcLabels(),false,'Brand');
+  let t=COPY[S.role]||COPY.Other;
+  const ch={"AI doesn't understand our brand.":" Right now every AI starts from zero.","We repeatedly explain the same context.":" You've explained it enough times.","Our content feels inconsistent.":" Inconsistency starts where context ends."}[S.challenge];
+  $('#viz-copy').textContent=t+(ch||'');
+}
+$('#viz-next').onclick=()=>show('solve');
+
+/* ---------- 05 solve ---------- */
+async function initSolve(){const svg=$('#g-uni');drawGraph(svg,['Visual identity','Design system','Tone of voice','Values','Products','Social','Feedback','Guidelines','History'],false,'Brand DNA');await wait(900);drawGraph(svg,['Visual identity','Design system','Tone of voice','Values','Products','Social','Feedback','Guidelines','History'],true,'Brand DNA')}
+$('#solve-next').onclick=()=>show('setup');
+
+/* ---------- 06 setup ---------- */
+$$('[data-path]').forEach(b=>b.onclick=()=>{S.path=b.dataset.path;show(S.path==='existing'?'site':'new')});
+$('#nfiles').onchange=e=>$('#nfiles-t').textContent=e.target.files.length+' file(s) selected';
+$('#new-form').onsubmit=e=>{e.preventDefault();S.idea=$('#idea').value.trim()||null;S.refs=$('#refs').value.trim()||null;save();show('save')};
+$('#new-skip').onclick=()=>show('save');
+$('#site-form').onsubmit=async e=>{
+  e.preventDefault();const u=$('#url').value.trim(),er=$('#site-err');er.textContent='';
+  if(!u){er.textContent='Enter your website.';return}
+  S.url=u;S.job=null;S.after=-1;LIVE.reset();show('live');
+};
+
+/* ---------- 08 live ---------- */
+const AGN={website:'Discovering your website',identity:'Resolving company identity',visual:'Extracting visual identity & design tokens',voice:'Understanding your brand voice',social:'Finding official social profiles',people_products:'Identifying people & products',history:'Checking historical snapshots',linkedin:'Public LinkedIn profiles',press:'Finding public brand mentions',reviews:'Analyzing customer feedback',competitors:'Competitive landscape',community:'Community discussions',validation:'Validating & connecting'};
+const LIVE={map:{},nodes:new Map(),edges:[],agents:{},recs:{},stats:{},running:false,
+ reset(){this.map={};this.nodes=new Map();this.edges=[];this.agents={};this.recs={};this.stats={};['#live-col','#live-font','#live-soc','#live-ag','#live-cnt','#live-err','#live-map','#live-src'].forEach(s=>$(s).innerHTML='');$('#live-id').innerHTML='<div class="nm" style="color:var(--mute)">Discovering your website…</div>';$('#live-next').disabled=true;$('#live-retry').hidden=true;$('#g-live').innerHTML=''}};
+async function initLive(){
+  if(LIVE.running)return;LIVE.running=true;
+  try{
+    if(!S.job){const d=await api('/api/jobs',{method:'POST',body:{url:S.url}});S.job=d.job;S.company=d.company;S.after=-1;save()}
+    let done=false;
+    while(!done){
+      const d=await api(`/api/jobs/${S.job}/events?after=${S.after}`);
+      for(const ev of d.events){S.after=ev.seq;onEvent(ev)}
+      done=d.done;
+    }
+    save();
+  }catch(e){
+    $('#live-err').textContent=(e.status===404?'The extraction session was lost. ':'')+e.message;$('#live-retry').hidden=false;
+  }finally{LIVE.running=false}
+}
+$('#live-retry').onclick=()=>{S.job=null;S.after=-1;LIVE.reset();initLive()};
+function onEvent(ev){
+  const L=LIVE;
+  if(ev.type==='agent'){L.agents[ev.agent]={...(L.agents[ev.agent]||{}),...Object.fromEntries(Object.entries(ev).filter(([k,v])=>v!=null))};renderAgents();renderMap()}
+  else if(ev.type==='identity'){S.name=ev.name;$('#live-id').querySelector('.nm')?.remove();let n=$('#live-id .nm2');if(!n){n=document.createElement('div');n.className='nm nm2';$('#live-id').appendChild(n)}n.textContent=ev.name;save()}
+  else if(ev.type==='logo'){showLogo($('#live-id'),ev.svg)}
+  else if(ev.type==='record'){
+    if(ev.category==='color_palettes'){const b=document.createElement('b');b.style.background=ev.hex;b.title=ev.hex+' ('+ev.role+')';$('#live-col').appendChild(b)}
+    if(ev.category==='typography'){const s=document.createElement('span');s.className='pill';s.textContent=ev.family;$('#live-font').appendChild(s)}
+    if(ev.category==='social_profiles'){const s=document.createElement('span');s.className='pill'+(ev.access==='inaccessible'?' no':'');s.title=ev.access==='inaccessible'?'Profile found; content requires login/API — not extracted':'Profile found';s.textContent=ev.platform;$('#live-soc').appendChild(s)}
+    L.recs[ev.category]=(L.recs[ev.category]||0)+1;if(ev.source&&ev.source.url){const m=(L.map[ev.category]=L.map[ev.category]||{n:0,srcs:{}});m.n++;m.srcs[ev.source.url]=ev.source;renderMap()}renderCnt();
+  }
+  else if(ev.type==='source'){addSrc(ev)}
+  else if(ev.type==='node'){L.nodes.set(ev.id,ev);renderGraph()}
+  else if(ev.type==='edge'){L.edges.push(ev);renderGraph()}
+  else if(ev.type==='stat'){L.stats[ev.key]=ev.value;renderCnt()}
+  else if(ev.type==='done'){
+    $('#live-next').disabled=false;$('#live-next').textContent=ev.status==='completed'?'See my brand':'See my brand (partial results)';
+    if(ev.status==='failed')$('#live-err').textContent='Extraction failed: '+(ev.error||'unknown');
+    if(ev.status==='failed'&&!L.recs.corporate_identity){$('#live-retry').hidden=false;$('#live-next').disabled=true}
+  }
+  if(L.recs.corporate_identity)$('#live-next').disabled=false;
+}
+const AGS={website:'website',visual:'visual',history:'archive',voice:'voice',social:'social',identity:'identity'};
+const CATN={website_pages:'Pages',copywriting_samples:'Copy & CTAs',corporate_identity:'Company identity',brand_strategy:'Positioning',logos:'Logo',color_palettes:'Colors',typography:'Fonts',design_tokens:'Design tokens',motion_patterns:'Motion',brand_voice:'Voice profile',writing_rules:'Writing rules',copywriting_patterns:'Copy patterns',brand_values:'Values',social_profiles:'Social profiles',people:'People',products:'Products',historical_events:'History'};
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')+new URL(u).pathname.replace(/\/$/,'')}catch{return u}};
+const safeUrl=u=>/^https?:\/\//i.test(u)?u:'#';
+function addSrc(ev){const ul=$('#live-src');const li=document.createElement('li');
+  li.innerHTML=`<span class="ag2">${esc(AGS[ev.agent]||ev.agent)}</span><a href="${esc(safeUrl(ev.url))}" target="_blank" rel="noopener noreferrer" title="${esc(ev.url)}">${esc(host(ev.url))}</a><span class="st ${esc(ev.status)}">${ev.status==='ok'?(ev.bytes!=null?Math.round(ev.bytes/1024)+' KB':'ok'):'failed'}</span><small>${esc(ev.purpose)}${ev.detail?' — '+esc(ev.detail):''}</small>`;
+  ul.prepend(li)}
+function renderMap(){const t=$('#live-map');t.innerHTML='';
+  for(const[c,m]of Object.entries(LIVE.map)){const tr=document.createElement('tr');const us=Object.keys(m.srcs);
+    tr.innerHTML=`<td>${esc(CATN[c]||c)}</td><td>${us.slice(0,3).map(u=>`<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer">${esc(host(u))}</a>`).join('')}${us.length>3?`<span style="color:var(--mute)">+${us.length-3}</span>`:''}</td><td>${m.n}</td>`;t.appendChild(tr)}
+  const nq=Object.entries(LIVE.agents).filter(([k,a])=>a.status==='inaccessible');
+  if(nq.length){const tr=document.createElement('tr');tr.innerHTML=`<td class="nq">Not queried</td><td colspan="2" style="color:var(--mute)">${nq.map(([k])=>esc(AGN[k]||k)).join(', ')} — no authorised source configured (see statuses above)</td>`;t.appendChild(tr)}}
+function renderAgents(){const ul=$('#live-ag');ul.innerHTML='';for(const[k,a]of Object.entries(LIVE.agents)){const li=document.createElement('li');
+  li.innerHTML=`<span>${esc(AGN[k]||k)}</span><span class="chip ${esc(a.status)}">${esc(a.status.replace('_',' '))}</span>${a.detail?`<small>${esc(a.detail)}</small>`:''}`;ul.appendChild(li)}}
+function renderCnt(){const r=LIVE.recs,t=Object.values(r).reduce((a,b)=>a+b,0);$('#live-cnt').textContent=`${t} records extracted`+(LIVE.stats.pages_fetched!=null?` · ${LIVE.stats.pages_fetched} pages read`:'')+(LIVE.stats.sitemap_urls!=null?` · ${LIVE.stats.sitemap_urls} sitemap URLs found`:'')}
+function renderGraph(){
+  const svg=$('#g-live'),W=1000,H=520;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
+  const ns=[...LIVE.nodes.values()].filter(n=>n.kind!=='company');const pos={};
+  ns.forEach((n,i)=>pos[n.id]=polar(i,ns.length,W,H,.4));pos[S.company]=[W/2,H/2];
+  const core=LIVE.nodes.get(S.company)||{id:S.company};
+  LIVE.edges.forEach(e=>{const a=pos[e.src],b=pos[e.dst];if(a&&b)mk('line',{class:'gl',x1:a[0],y1:a[1],x2:b[0],y2:b[1]},svg)});
+  const gc=mk('g',{class:'gn core',transform:`translate(${W/2},${H/2})`},svg);mk('circle',{r:46},gc);mk('text',{y:4},gc).textContent=(S.name||'Brand DNA').slice(0,12);
+  ns.forEach(n=>{const p=pos[n.id];const g=mk('g',{class:'gn pop',transform:`translate(${p[0]},${p[1]})`},svg);mk('circle',{r:26},g);mk('text',{y:3},g).textContent=n.label.length>11?n.label.slice(0,10)+'…':n.label;mk('title',{},g).textContent=n.kind+': '+n.label})
+}
+function showLogo(box,svg){const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));box.querySelector('.lg')?.remove();const d=document.createElement('div');d.className='lg';const im=new Image();im.alt='Logo';im.src=url;d.appendChild(im);box.prepend(d)}
+$('#live-next').onclick=()=>show('reveal');
+
+/* ---------- 09 reveal ---------- */
+let REC=null;
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+async function loadRecs(){const d=await api(`/api/companies/${S.company}/records`);REC=d;return d}
+const byCat=(c,sub)=>(REC.records||[]).filter(r=>r.category===c&&r.review_status!=='rejected'&&(!sub||r.subcategory===sub));
+function evHtml(r){const e=(r.evidence||[]).slice(0,2).map(x=>`<div class="ev"><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.url)}</a> — “${esc(x.quote)}”</div>`).join('');return `<details><summary>${esc(r.verification_status.replace('_',' '))} · confidence ${r.confidence_score} · evidence</summary>${e||'<div class="ev">no evidence stored</div>'}</details>`}
+async function initReveal(){
+  try{await loadRecs()}catch(e){$('#rv-book').innerHTML=`<div class="card">${esc(e.message)}</div>`;return}
+  const name=byCat('corporate_identity','company_name')[0];$('#rv-h').textContent=name?'Meet '+name.title+'.':'Meet your brand.';
+  const id=$('#rv-id');id.innerHTML='';const lg=byCat('logos')[0];if(lg)showLogo(id,lg.normalized_value.svg);
+  const cols=byCat('color_palettes').filter(c=>c.subcategory==='primary');
+  const acc=cols.map(c=>c.normalized_value.hex).find(h=>lum(h)>.25);if(acc)document.documentElement.style.setProperty('--accent',acc);
+  const book=$('#rv-book');book.innerHTML='';
+  const card=(title,html)=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<span class="meta">${esc(title)}</span>${html}`;book.appendChild(d)};
+  const pos=byCat('brand_strategy','positioning')[0];
+  card('Positioning (self-described)',pos?`<div>${esc(pos.content)}</div>${evHtml(pos)}`:'<div class="ev">Not found on the website.</div>');
+  card('Colors',cols.length?`<div class="sw2">${cols.map(c=>`<b style="background:${esc(c.normalized_value.hex)}" title="${esc(c.normalized_value.hex)}"></b>`).join('')}</div><div class="ev">${cols.map(c=>esc(c.normalized_value.hex)).join(' · ')}</div>${evHtml(cols[0])}`:'<div class="ev">No colors extracted.</div>');
+  const fonts=byCat('typography');card('Typography',fonts.length?`<div>${fonts.map(f=>esc(f.title)).join(', ')}</div>${evHtml(fonts[0])}`:'<div class="ev">No fonts detected.</div>');
+  const rules=byCat('writing_rules');card('Voice (inferred from copy)',rules.length?`<ul>${rules.map(r=>`<li>${esc(r.title)}<div class="st">INFERRED · ${esc(r.content||'')}</div></li>`).join('')}</ul>`:'<div class="ev">Not enough copy to infer a voice.</div>');
+  const heads=byCat('copywriting_patterns','headlines')[0];if(heads)card('Representative headlines',`<ul>${heads.normalized_value.headlines.slice(0,5).map(h=>`<li>${esc(h)}</li>`).join('')}</ul>${evHtml(heads)}`);
+  const vals=byCat('brand_values');card('Values / mission',vals.length?`<ul>${vals.map(v=>`<li>${esc(v.title)}${v.content?'<br><span class="ev">'+esc(v.content)+'</span>':''}</li>`).join('')}</ul>`:'<div class="ev">No explicit mission or values section found.</div>');
+  const soc=byCat('social_profiles');card('Discovered social profiles',soc.length?`<ul>${soc.map(s=>`<li><a style="color:#fff" href="${esc(s.source_url)}" target="_blank" rel="noopener noreferrer">${esc(s.subcategory)}</a> <span class="st">${s.normalized_value.content_access==='requires_login_or_api'?'content not extracted (login/API required)':'content not extracted'}</span></li>`).join('')}</ul>`:'<div class="ev">None found on the site.</div>');
+  const ag=await api(`/api/companies/${S.company}/agents`).catch(()=>({agents:[]}));
+  const bad=ag.agents.filter(a=>['inaccessible','failed'].includes(a.status));
+  if(bad.length)card('Not covered',`<ul>${bad.map(a=>`<li>${esc(AGN[a.agent]||a.agent)}<div class="st">${esc(a.detail||a.status)}</div></li>`).join('')}</ul>`);
+  const g=await api(`/api/companies/${S.company}/graph`).catch(()=>({edges:[]}));card('Knowledge graph',`<div class="ev">${g.edges.length} edges · ${REC.records.length} evidence-linked records</div>`);
+}
+$('#cmp-go').onclick=async()=>{
+  const out=$('#cmp-out');out.innerHTML='<div class="box">Generating…</div>';
+  try{const d=await api('/api/compare',{method:'POST',body:{company:S.company,task:$('#cmp-task').value}});
+    out.innerHTML=`<div class="box"><span class="meta">Without brand context</span>\n${esc(d.without)}</div><div class="box w"><span class="meta">With ${esc(S.name||'your')} brand context</span>\n${esc(d.with)}\n\n<span class="ev">Used rules: ${d.used_rules.map(esc).join(' · ')||'none'}<br>Colors: ${d.used_colors.slice(0,5).map(esc).join(' ')}</span></div>`}
+  catch(e){out.innerHTML=`<div class="box">${e.message==='not_configured'?'Comparison is not available: no LLM is configured on the server (set LLM_API_KEY). Nothing was generated.':esc(e.message)}</div>`}
+};
+$('#rv-next').onclick=()=>S.user?show('ws'):show('save');
+
+/* ---------- 10 save / auth ---------- */
+function initSave(){if(S.user)return show('ws');const h=Math.round(24);$('#ttl').textContent=`Temporary session — expires after ${h}h without an account. Delete it anytime.`}
+let authMode='up';
+function authOpen(m){authMode=m;const f=$('#auth-form');f.hidden=false;f.style.display='flex';$('#auth-go').textContent=m==='up'?'Create account':'Sign in';$('#aem').focus()}
+$('#save-email').onclick=()=>authOpen('up');$('#save-login').onclick=()=>authOpen('in');
+$('#signin').onclick=()=>{if(S.user)return show('ws');show('save');authOpen('in')};
+$('#auth-form').onsubmit=async e=>{e.preventDefault();const er=$('#auth-err');er.textContent='';
+  try{await api(authMode==='up'?'/api/signup':'/api/login',{method:'POST',body:{email:$('#aem').value,password:$('#apw').value}});S.user=true;save();show('ws')}catch(x){er.textContent=x.message}};
+$('#del-sess').onclick=async()=>{if(!confirm('Delete this temporary session and all extracted data?'))return;await api('/api/session',{method:'DELETE'}).catch(()=>{});localStorage.removeItem('bt');location.reload()};
+
+/* ---------- 11 workspace ---------- */
+const WS_SECTIONS=[['Overview',null],['Visual identity','logos'],['Colors','color_palettes'],['Typography','typography'],['Design tokens','design_tokens'],['Brand voice','writing_rules'],['Copywriting','copywriting_samples'],['Values','brand_values'],['Positioning','brand_strategy'],['Products','products'],['People','people'],['Social profiles','social_profiles'],['Website pages','website_pages'],['Timeline','historical_events'],['Coverage','__cov'],['Integrations','__int']];
+let wsSec='Overview';
+async function initWs(){
+  if(!S.company){$('#ws-list').innerHTML='<div class="rr">No extracted brand yet. Start from the beginning with an existing website.</div>';return}
+  await loadRecs();const nav=$('#ws-nav');nav.innerHTML='';
+  WS_SECTIONS.forEach(([l,c])=>{const n=c&&!c.startsWith('__')?byCatAll(c).length:'';const b=document.createElement('button');b.className=l===wsSec?'on':'';b.innerHTML=`<span>${esc(l)}</span><span class="st">${n}</span>`;b.onclick=()=>{wsSec=l;initWs()};nav.appendChild(b)});
+  const [,cat]=WS_SECTIONS.find(x=>x[0]===wsSec),box=$('#ws-list');box.innerHTML='';
+  if(cat==='__cov'){const ag=await api(`/api/companies/${S.company}/agents`);ag.agents.forEach(a=>{const d=document.createElement('div');d.className='rr';d.innerHTML=`<b>${esc(AGN[a.agent]||a.agent)}</b><span class="chip ${esc(a.status)}">${esc(a.status)}</span><span class="ev">${esc(a.detail||'')}</span>`;box.appendChild(d)});return}
+  if(cat==='__int'){box.innerHTML=`<div class="rr"><b>AI agent integrations</b><span class="ev">Not implemented yet. The brand context is available to your signed-in session at GET /api/companies/${esc(S.company)}/context. API keys / MCP server for external agents are still to be built.</span></div>`;return}
+  const rows=cat?byCatAll(cat):REC.records.filter(r=>['corporate_identity','brand_strategy'].includes(r.category));
+  if(!rows.length)box.innerHTML='<div class="rr">Nothing extracted for this section.</div>';
+  rows.forEach(r=>{const d=document.createElement('div');d.className='rr'+(r.review_status==='rejected'?' rej':'');
+    d.innerHTML=`<b>${esc(r.title)}</b>${r.content?`<span>${esc(r.content.slice(0,300))}</span>`:''}<span class="st">${esc(r.verification_status.replace('_',' '))} · ${esc(r.official_or_independent)} · conf ${r.confidence_score} · ${esc(r.review_status)}</span>${evHtml(r)}<div class="row"><button class="mini" data-s="approved">Approve</button><button class="mini" data-s="rejected">Reject</button></div>`;
+    d.querySelectorAll('.mini').forEach(b=>b.onclick=async()=>{await api('/api/records/'+r.record_id,{method:'PATCH',body:{review_status:b.dataset.s}});r.review_status=b.dataset.s;initWs()});box.appendChild(d)});
+}
+const byCatAll=c=>(REC.records||[]).filter(r=>r.category===c);
+
+/* ---------- boot ---------- */
+(async()=>{
+  await ensureSession();
+  // Session-Wiederherstellung
+  const resume=S.screen&&!['intro','pain'].includes(S.screen);
+  if(S.user&&S.company&&S.screen==='ws'){show('ws');return}
+  if(resume){introDone=true;introAbort=true;const t=S.screen;if(t==='live'&&S.job){LIVE.reset();show('live')}else if(['reveal','ws','save'].includes(t)&&S.company)show(t);else show(['q','viz','solve','setup','site','new','pain'].includes(t)?t:'pain');return}
+  show('intro');runIntro();
+})();
+})();
+</script>
+</body>
+</html>
