@@ -55,15 +55,40 @@ def _rule_matches(signal: CandidateSignal, kind: TrustRuleKind, pattern: str) ->
     if kind == TrustRuleKind.SOURCE_ID:
         return signal.source_id is not None and signal.source_id == pattern
 
+    effective_url = signal.url or (
+        str(signal.raw_meta["feed_url"])
+        if signal.raw_meta.get("feed_url")
+        else None
+    )
+
     if kind == TrustRuleKind.URL_PREFIX:
-        if not signal.url:
+        if not effective_url:
             return False
-        return signal.url.strip().lower().startswith(pattern.lower())
+        parsed_sig = urlparse(effective_url.strip())
+        parsed_pat = urlparse(pattern.strip())
+        if (
+            not parsed_sig.scheme
+            or not parsed_sig.hostname
+            or not parsed_pat.scheme
+            or not parsed_pat.hostname
+        ):
+            return False
+        if parsed_sig.scheme.lower() != parsed_pat.scheme.lower():
+            return False
+        if parsed_sig.hostname.lower() != parsed_pat.hostname.lower():
+            return False
+        if parsed_pat.port is not None and parsed_sig.port != parsed_pat.port:
+            return False
+        pat_path = parsed_pat.path.rstrip("/").lower()
+        sig_path = parsed_sig.path.rstrip("/").lower()
+        if not pat_path:
+            return True
+        return sig_path == pat_path or sig_path.startswith(pat_path + "/")
 
     if kind == TrustRuleKind.URL_DOMAIN:
-        if not signal.url:
+        if not effective_url:
             return False
-        hostname = urlparse(signal.url.strip()).hostname
+        hostname = urlparse(effective_url.strip()).hostname
         domain = pattern.lower().lstrip(".")
         if not hostname or not domain:
             return False

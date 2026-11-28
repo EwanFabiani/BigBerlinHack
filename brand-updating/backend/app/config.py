@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     cycle_interval_minutes: int = 15
     cycle_scheduler_enabled: bool = True
     ingest_webhook_secret: str = ""
+    simulator_enabled: bool | None = None
 
     imap_host: str = ""
     imap_port: int = 993
@@ -52,6 +53,16 @@ class Settings(BaseSettings):
         if mode == "false":
             return False
         return not bool(self.gemini_api_key.strip() or self.openai_api_key.strip())
+
+    @property
+    def is_simulator_enabled(self) -> bool:
+        if self.simulator_enabled is not None:
+            return self.simulator_enabled
+        if self.ingest_webhook_secret.strip() and not (
+            self.use_mock_tavily and self.use_mock_llm
+        ):
+            return False
+        return True
 
     @property
     def resolved_db_path(self) -> Path:

@@ -239,7 +239,7 @@ class GovernanceService:
                     risk_level=draft.risk_level,
                     risk_reason=draft.risk_reason,
                     status=UpdateStatus.PENDING_REVIEW,
-                    base_version=sync_res.current_version,
+                    base_version=base_brand_context.version,
                     conflict_detected=True,
                     audit_action=AuditAction.CONFLICT_QUEUED,
                     audit_actor="system:occ_guard",

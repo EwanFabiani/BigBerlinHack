@@ -29,7 +29,7 @@ function buildConfigForKind(
   if (!trimmed) return {};
   switch (kind) {
     case "tavily_query":
-      return { query: trimmed };
+      return { query_template: trimmed };
     case "url_feed":
       return { url: trimmed };
     case "email_inbox":

@@ -6,6 +6,7 @@ import {
   useState,
 } from "react";
 import {
+  ApiError,
   approveUpdate,
   createSource,
   createTrustRule,
@@ -139,6 +140,11 @@ export default function App() {
     try {
       await approveUpdate(id, payload);
       await loadDashboard(updateFilter);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        await loadDashboard(updateFilter);
+      }
+      throw err;
     } finally {
       setBusyUpdateId(null);
     }
@@ -318,6 +324,7 @@ export default function App() {
           role="tabpanel"
           aria-labelledby={`${tabBaseId}-context`}
           hidden={activeTab !== "context"}
+          tabIndex={activeTab === "context" ? 0 : undefined}
           className="studio-tabpanel"
         >
           <div className="panel-inner">

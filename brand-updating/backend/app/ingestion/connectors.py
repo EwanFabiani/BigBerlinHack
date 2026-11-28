@@ -149,7 +149,7 @@ def parse_feed_content(
                 if _local_tag(item) != "item":
                     continue
                 title = _child_text(item, "title") or source.name
-                link = _child_text(item, "link") or feed_url
+                link = _child_text(item, "link") or None
                 content = (
                     _child_text(item, "encoded", "description", "summary") or title
                 )
@@ -176,7 +176,7 @@ def parse_feed_content(
             if _local_tag(entry) != "entry":
                 continue
             title = _child_text(entry, "title") or source.name
-            link = _atom_link(entry) or feed_url
+            link = _atom_link(entry)
             content = _child_text(entry, "content", "summary") or title
             published = _child_text(entry, "updated", "published") or now
             author = _atom_author(entry)
@@ -214,7 +214,7 @@ def _parse_html_fallback(
             source_label=source.name,
             channel_hint="feed",
             author=source.name,
-            url=feed_url,
+            url=None,
             title=title or source.name,
             content=body_text[:2000] if body_text else title,
             published_at=utc_now_iso(),
@@ -266,7 +266,11 @@ class ConnectorRegistry:
         source: InformationSourceOut,
         brand_context: BrandContextSnapshot,
     ) -> list[CandidateSignal]:
-        template = str(source.config.get("query_template") or '"{brand_name}"')
+        template = str(
+            source.config.get("query_template")
+            or source.config.get("query")
+            or '"{brand_name}"'
+        )
         query = render_query_template(template, brand_context)
         channel_hint = str(source.config.get("channel_hint") or "web")
 
@@ -279,13 +283,10 @@ class ConnectorRegistry:
             "max_results": int(source.config.get("max_results", 5)),
             "search_depth": "basic",
         }
-        try:
-            async with httpx.AsyncClient(timeout=15.0) as client:
-                response = await client.post("https://api.tavily.com/search", json=payload)
-                response.raise_for_status()
-                data = response.json()
-        except (httpx.HTTPError, ValueError):
-            return self._mock_tavily_signals(source, brand_context, channel_hint, query)
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            response = await client.post("https://api.tavily.com/search", json=payload)
+            response.raise_for_status()
+            data = response.json()
 
         now = utc_now_iso()
         signals: list[CandidateSignal] = []

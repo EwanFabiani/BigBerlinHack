@@ -507,4 +507,114 @@ describe("Brand Updating Dashboard", () => {
     await user.click(screen.getByRole("button", { name: /close simulator/i }));
     expect(dialog).not.toHaveAttribute("open");
   });
+
+  it("refreshes conflict_detected state and reveals Force overwrite checkbox when approve returns 409", async () => {
+    const user = userEvent.setup();
+    let approveAttempt = 0;
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        const method = init?.method ?? "GET";
+        if (url === "/api/brand-context") {
+          return new Response(
+            JSON.stringify({
+              brand_id: "brand-klangwerk",
+              brand_name: "Klangwerk",
+              canonical_domains: ["klangwerk.example"],
+              social_handles: { instagram: "@klangwerk_hq" },
+              version: 4,
+              dimensions: { positioning: "Live v4 positioning" },
+              updated_at: "2026-11-28T11:30:00Z",
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          );
+        }
+        if (url === "/api/cycle/status") {
+          return new Response(
+            JSON.stringify({
+              running: false,
+              interval_minutes: 15,
+              scheduler_enabled: true,
+              last_run: null,
+              recent_runs: [],
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          );
+        }
+        if (url.startsWith("/api/updates?")) {
+          const isConflict = approveAttempt > 0;
+          return new Response(
+            JSON.stringify([
+              {
+                id: "upd-race-1",
+                signal_id: "sig-race-1",
+                source_id: null,
+                source_label: "Intranet",
+                channel_hint: "web",
+                author: "Ops",
+                source_url: null,
+                is_trusted_source: true,
+                provenance_verified: true,
+                matched_trust_rule: "url_prefix",
+                dimension: "positioning",
+                title: "Race Test Card",
+                summary: "Summary",
+                before_value: "Stale v1",
+                after_value: "Proposed v2",
+                rationale: "R",
+                citations: [],
+                reliability_score: 0.9,
+                reliability_reason: "OK",
+                risk_level: "medium",
+                risk_reason: "M",
+                status: "pending_review",
+                base_version: 1,
+                conflict_detected: isConflict,
+                reviewed_by: null,
+                created_at: "2026-11-28T11:30:00Z",
+                applied_at: null,
+                reverted_at: null,
+                external_sync_ref: null,
+              },
+            ]),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          );
+        }
+        if (
+          url === "/api/sources" ||
+          url === "/api/trust-rules" ||
+          url === "/api/audit"
+        ) {
+          return new Response(JSON.stringify([]), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        if (url === "/api/updates/upd-race-1/approve" && method === "POST") {
+          approveAttempt += 1;
+          return new Response(
+            JSON.stringify({ detail: "OCC conflict detected on positioning" }),
+            { status: 409, headers: { "Content-Type": "application/json" } },
+          );
+        }
+        return new Response(JSON.stringify({ detail: "Not found" }), {
+          status: 404,
+        });
+      }),
+    );
+
+    render(<App />);
+    expect(await screen.findByText("Race Test Card")).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(/force overwrite live conflict/i),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /^approve$/i }));
+
+    expect(
+      await screen.findByLabelText(/force overwrite live conflict/i),
+    ).toBeInTheDocument();
+  });
 });

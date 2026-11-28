@@ -633,3 +633,34 @@ async def test_lifespan_scheduler_spa_serving_and_custom_simulator_force_overwri
             assert forced.json()["conflict_detected"] is False
     assert app.state.scheduler._task is None
 
+
+@pytest.mark.anyio
+async def test_simulator_endpoint_is_gated_when_webhook_secret_enforced(
+    tmp_path: Path,
+) -> None:
+    live_app = create_app(
+        Settings(
+            database_path=str(tmp_path / "live.db"),
+            mock_external_apis="false",
+            tavily_api_key="tvly-live-key",
+            ingest_webhook_secret="prod-secret",
+            cycle_scheduler_enabled=False,
+        )
+    )
+    async with _client(live_app) as client:
+        resp = await client.post("/api/simulator/inject", json={"preset": "ai_first_email"})
+        assert resp.status_code == 403
+
+    disabled_app = create_app(
+        Settings(
+            database_path=str(tmp_path / "disabled.db"),
+            mock_external_apis="true",
+            simulator_enabled=False,
+            cycle_scheduler_enabled=False,
+        )
+    )
+    async with _client(disabled_app) as client:
+        resp2 = await client.post("/api/simulator/inject", json={"preset": "ai_first_email"})
+        assert resp2.status_code == 403
+
+

@@ -614,3 +614,104 @@ def test_normalize_inbound_email() -> None:
     assert signal.provenance_verified is True
     assert signal.source_id == "src-email-bot"
     assert signal.url is None
+
+
+# ---------------------------------------------------------------------------
+# 5. Review Focus Regressions (URL_PREFIX boundary, Tavily query/live error, HTML/RSS dedup)
+# ---------------------------------------------------------------------------
+
+
+def test_url_prefix_trust_rule_rejects_lookalike_hosts_and_path_prefix_collisions() -> None:
+    rules = [
+        _make_rule("r-prefix-noslash", TrustRuleKind.URL_PREFIX, "https://intranet.klangwerk.example"),
+        _make_rule("r-prefix-path", TrustRuleKind.URL_PREFIX, "https://klangwerk.example/news"),
+    ]
+
+    assert TrustEvaluator.evaluate(
+        _make_signal(url="https://intranet.klangwerk.example/memo-1"), rules
+    ).is_trusted_source is True
+    assert TrustEvaluator.evaluate(
+        _make_signal(url="https://klangwerk.example/news/q4"), rules
+    ).is_trusted_source is True
+
+    # Lookalike hosts and sibling paths must NOT match URL_PREFIX
+    assert TrustEvaluator.evaluate(
+        _make_signal(url="https://intranet.klangwerk.example.evil.example/memo-1"), rules
+    ).is_trusted_source is False
+    assert TrustEvaluator.evaluate(
+        _make_signal(url="https://intranet.klangwerk.example@evil.example/memo-1"), rules
+    ).is_trusted_source is False
+    assert TrustEvaluator.evaluate(
+        _make_signal(url="https://klangwerk.example/newsletter-spam"), rules
+    ).is_trusted_source is False
+
+
+@pytest.mark.anyio
+async def test_tavily_connector_reads_query_key_and_does_not_fabricate_mock_in_live_mode(
+    monkeypatch: pytest.MonkeyPatch,
+    brand_context: BrandContextSnapshot,
+) -> None:
+    captured: dict[str, Any] = {}
+
+    def ok_handler(request: httpx.Request) -> httpx.Response:
+        captured["body"] = request.content.decode("utf-8")
+        return httpx.Response(200, json={"results": []})
+
+    transport_ok = httpx.MockTransport(ok_handler)
+    real_async_client = httpx.AsyncClient
+    monkeypatch.setattr(
+        httpx,
+        "AsyncClient",
+        lambda *args, **kwargs: real_async_client(transport=transport_ok, **{k: v for k, v in kwargs.items() if k != "transport"}),
+    )
+
+    settings_live = Settings(tavily_api_key="tvly-test-key", mock_external_apis="false")
+    registry = ConnectorRegistry(settings_live)
+    src = _make_source(
+        id="src-ui-tavily",
+        name="UI Tavily",
+        kind=ConnectorKind.TAVILY_QUERY,
+        config={"query": "site:github.com {brand_name}"},
+    )
+    await registry.fetch_source(src, brand_context)
+    assert "site:github.com Klangwerk" in captured["body"]
+
+    # On HTTP error in live mode, _fetch_tavily MUST raise rather than emitting fake mock signals
+    def err_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(503, json={"error": "unavailable"})
+
+    transport_err = httpx.MockTransport(err_handler)
+    monkeypatch.setattr(
+        httpx,
+        "AsyncClient",
+        lambda *args, **kwargs: real_async_client(transport=transport_err, **{k: v for k, v in kwargs.items() if k != "transport"}),
+    )
+    with pytest.raises(httpx.HTTPError):
+        await registry.fetch_source(src, brand_context)
+
+
+def test_parse_feed_content_html_and_linkless_rss_avoid_feed_url_dedup_collision() -> None:
+    from app.ingestion.connectors import parse_feed_content
+
+    src = _make_source(id="src-html", name="Changelog", kind=ConnectorKind.URL_FEED)
+    html_v1 = "<html><head><title>Changelog</title></head><body><p>Release 1.0</p></body></html>"
+    html_v2 = "<html><head><title>Changelog</title></head><body><p>Release 2.0</p></body></html>"
+
+    sig_v1 = parse_feed_content(html_v1, source=src, feed_url="https://klangwerk.example/changelog")[0]
+    sig_v2 = parse_feed_content(html_v2, source=src, feed_url="https://klangwerk.example/changelog")[0]
+    assert sig_v1.url is None
+    assert sig_v1.raw_meta["feed_url"] == "https://klangwerk.example/changelog"
+    assert compute_content_hash(sig_v1.url, sig_v1.title, sig_v1.content) != compute_content_hash(
+        sig_v2.url, sig_v2.title, sig_v2.content
+    )
+
+    rss_linkless = """<?xml version="1.0"?><rss version="2.0"><channel><title>Notes</title>
+        <item><title>Note A</title><description>Alpha details</description></item>
+        <item><title>Note B</title><description>Beta details</description></item>
+    </channel></rss>"""
+    items = parse_feed_content(rss_linkless, source=src, feed_url="https://klangwerk.example/rss.xml")
+    assert len(items) == 2
+    assert items[0].url is None and items[1].url is None
+    assert compute_content_hash(items[0].url, items[0].title, items[0].content) != compute_content_hash(
+        items[1].url, items[1].title, items[1].content
+    )

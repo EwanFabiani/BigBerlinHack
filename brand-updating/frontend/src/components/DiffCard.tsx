@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import {
   type ApproveRequest,
   type BrandUpdate,
@@ -30,6 +30,12 @@ export function DiffCard({
     update.conflict_detected,
   );
   const [localError, setLocalError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (update.conflict_detected) {
+      setForceOverwrite(true);
+    }
+  }, [update.conflict_detected]);
 
   const editAreaId = useId();
   const summaryInputId = useId();
@@ -115,7 +121,7 @@ export function DiffCard({
             </span>
             {!isPending && (
               <span className="badge badge-status">
-                {update.status.replace("_", " ")}
+                {update.status.replace(/_/g, " ")}
               </span>
             )}
           </div>

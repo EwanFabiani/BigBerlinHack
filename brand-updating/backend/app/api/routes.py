@@ -295,6 +295,11 @@ async def ingest_event(
 async def simulator_inject(
     request: Request, payload: SimulatorInjectRequest
 ) -> IngestResponse:
+    if not _settings(request).is_simulator_enabled:
+        raise HTTPException(
+            status_code=403,
+            detail="Simulator endpoint is disabled when webhook auth is enforced in live mode.",
+        )
     candidate = _build_simulator_signal(payload)
     return await _cycle_runner(request).ingest_signal(candidate)
 
