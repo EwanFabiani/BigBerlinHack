@@ -110,8 +110,8 @@ export function DiffCard({
               {update.is_trusted_source
                 ? `Trusted${update.matched_trust_rule ? ` (${update.matched_trust_rule})` : ""}`
                 : update.provenance_verified
-                  ? "External Source"
-                  : "Unverified Provenance"}
+                  ? "Review-Gated Channel"
+                  : "Unverified Origin"}
             </span>
             <span className="badge badge-neutral mono">
               Reliability {reliabilityPct}%

@@ -498,7 +498,9 @@ describe("Brand Updating Dashboard", () => {
     expect(dialog).not.toHaveAttribute("aria-modal");
 
     await user.click(
-      screen.getByRole("button", { name: /ai-first leadership email/i }),
+      screen.getByRole("button", {
+        name: /internal bot@\.\.\. strategy mail/i,
+      }),
     );
     await waitFor(() => {
       expect(lastSimulatorPayload).toEqual({ preset: "ai_first_email" });

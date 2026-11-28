@@ -373,12 +373,12 @@ class ConnectorRegistry:
                 source_id=source.id,
                 source_label=source.name,
                 channel_hint=channel_hint,
-                author="Audio Design Weekly",
-                url=f"https://audio-press.example/features/{brand_slug}-spatial-expansion",
-                title=f"{brand} expands spatial audio footprint across {primary_domain}",
+                author=f"{brand} Newsroom",
+                url=f"https://{primary_domain}/newsroom/spatial-sdk-release",
+                title=f"{brand} publishes AudioSDK 4.2 release notes on {primary_domain}",
                 content=(
-                    f"Industry brief covering {brand} and {primary_domain}: new interactive "
-                    "acoustic benchmarks and partner product integrations."
+                    f"Official {brand} release on {primary_domain}: updated acoustic "
+                    "benchmarks, latency claims, and enterprise product integrations."
                 ),
                 published_at=now,
                 provenance_verified=True,

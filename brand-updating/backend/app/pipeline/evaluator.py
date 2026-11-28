@@ -20,7 +20,8 @@ from app.schemas import (
 logger = logging.getLogger(__name__)
 
 _RUMOR_RE = re.compile(
-    r"\b(?:rumou?rs?|unconfirmed|leaked?|clickbait|anonymous\s+tip|gossip|unverified\s+scoop)\b"
+    r"\b(?:rumou?rs?|unconfirmed|leaked?|clickbait|anonymous\s+tip|gossip|unverified\s+scoop"
+    r"|third[-\s]?party|external\s+review|unaffiliated|fan\s+repost|aggregator)\b"
     r"|100%\s+guaranteed\s+viral",
     re.IGNORECASE,
 )
@@ -165,7 +166,7 @@ class BrandSignalEvaluator:
             return SignalEvaluation(
                 reliability_score=0.28,
                 reliability_reason=(
-                    "Signal contains unverified rumor, clickbait, or anonymous leak indicators."
+                    "Blocked: non-official third-party or unverified external mention (excluded from internal brand updating)."
                 ),
                 has_material_change=False,
                 drafts=[],

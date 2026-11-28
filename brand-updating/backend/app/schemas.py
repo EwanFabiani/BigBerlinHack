@@ -247,6 +247,7 @@ class SimulatorInjectRequest(BaseModel):
             "ai_first_email",
             "trusted_intranet_fact",
             "social_visual_catch",
+            "third_party_noise",
             "unreliable_rumor",
         ]
         | None

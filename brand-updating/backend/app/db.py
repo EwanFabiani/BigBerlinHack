@@ -235,12 +235,12 @@ class Database:
             ),
             (
                 "src-tavily-news",
-                "Tavily Industry & Press News",
+                "Official Company Newsroom (Tavily)",
                 ConnectorKind.TAVILY_QUERY.value,
                 json.dumps(
                     {
-                        "channel_hint": "news",
-                        "query_template": '"{brand_name}" announcement OR launch OR strategy',
+                        "channel_hint": "newsroom",
+                        "query_template": "site:{primary_domain} announcement OR release OR product",
                     }
                 ),
                 1,
@@ -248,12 +248,12 @@ class Database:
             ),
             (
                 "src-tavily-instagram",
-                "Instagram Brand Catching (Tavily)",
+                "Official Instagram Channel (Tavily)",
                 ConnectorKind.TAVILY_QUERY.value,
                 json.dumps(
                     {
                         "channel_hint": "instagram",
-                        "query_template": "site:instagram.com {brand_name} OR {instagram_handle}",
+                        "query_template": 'site:instagram.com "{instagram_handle}"',
                     }
                 ),
                 1,
@@ -261,12 +261,12 @@ class Database:
             ),
             (
                 "src-tavily-tiktok",
-                "TikTok Brand Catching (Tavily)",
+                "Official TikTok Channel (Tavily)",
                 ConnectorKind.TAVILY_QUERY.value,
                 json.dumps(
                     {
                         "channel_hint": "tiktok",
-                        "query_template": "site:tiktok.com {brand_name} OR {tiktok_handle}",
+                        "query_template": 'site:tiktok.com "{tiktok_handle}"',
                     }
                 ),
                 1,

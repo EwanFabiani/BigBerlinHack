@@ -19,7 +19,7 @@ interface ReviewQueueProps {
 const FILTER_OPTIONS: Array<{ value: UpdateFilterStatus; label: string }> = [
   { value: "pending_review", label: "Pending Review" },
   { value: "applied", label: "Applied" },
-  { value: "filtered", label: "Filtered Unreliable" },
+  { value: "filtered", label: "Blocked (Non-Official)" },
   { value: "all", label: "All Signals" },
 ];
 

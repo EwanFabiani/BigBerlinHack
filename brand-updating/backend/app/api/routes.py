@@ -108,14 +108,14 @@ def _build_simulator_signal(payload: SimulatorInjectRequest) -> CandidateSignal:
 
     if payload.preset == "social_visual_catch":
         return CandidateSignal(
-            source_label="Instagram @klangwerk_hq",
+            source_label="Official Instagram @klangwerk_hq",
             channel_hint="instagram",
             author="@klangwerk_hq",
             sender_email=None,
             url="https://instagram.example/klangwerk_hq/reel/neon-kinetic-series",
-            title="New Neon Cyber-Kinetic Reel Aesthetic",
+            title="Own Social Team Published Neon Kinetic Reel Aesthetic",
             content=(
-                "Emerging visual aesthetic on Instagram: electric cobalt lighting, "
+                "Official post from our @klangwerk_hq team on Instagram: electric cobalt lighting, "
                 "kinetic waveform typography, and high-contrast studio hardware reels."
             ),
             published_at=now,
@@ -123,21 +123,21 @@ def _build_simulator_signal(payload: SimulatorInjectRequest) -> CandidateSignal:
             raw_meta={"simulator_preset": "social_visual_catch"},
         )
 
-    if payload.preset == "unreliable_rumor":
+    if payload.preset in ("third_party_noise", "unreliable_rumor"):
         return CandidateSignal(
-            source_label="Anonymous Industry Gossip",
-            channel_hint="forum",
-            author="anon_leak_42",
+            source_label="Non-Official Third-Party Search Hit",
+            channel_hint="web",
+            author="external-aggregator.example",
             sender_email=None,
-            url="https://gossip-board.example/threads/klangwerk-unconfirmed-leak",
-            title="RUMOR: Unconfirmed leaked rebrand 100% guaranteed viral!",
+            url="https://aggregator-blog.example/opinions/klangwerk-third-party-take",
+            title="Third-party aggregator opinion & unverified external review",
             content=(
-                "Anonymous tip and clickbait gossip claims Klangwerk will secretly abandon "
-                "all audio tools next week."
+                "Unaffiliated external review and third-party fan repost speculating on "
+                "upcoming studio direction (not an official internal signal)."
             ),
             published_at=now,
             provenance_verified=False,
-            raw_meta={"simulator_preset": "unreliable_rumor"},
+            raw_meta={"simulator_preset": payload.preset},
         )
 
     if payload.custom_signal is not None:

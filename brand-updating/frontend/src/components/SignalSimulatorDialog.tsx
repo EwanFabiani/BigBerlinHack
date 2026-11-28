@@ -19,31 +19,31 @@ const PRESETS: Array<{
 }> = [
   {
     id: "ai_first_email",
-    label: "AI-First Leadership Email",
+    label: "Internal bot@... Strategy Mail",
     description:
       "Simulates an internal bot@... announcement pivoting positioning to AI-first (High risk -> Review Queue).",
     badge: "Trusted / High Risk",
   },
   {
     id: "trusted_intranet_fact",
-    label: "Trusted Intranet Fact",
+    label: "Internal Intranet / Changelog Fact",
     description:
-      "Simulates a verified low-risk factual update from an intranet changelog (Auto-Applies immediately).",
+      "Simulates a verified low-risk factual update from an internal intranet changelog (Auto-Applies immediately).",
     badge: "Trusted / Low Risk",
   },
   {
     id: "social_visual_catch",
-    label: "Social Visual Catch",
+    label: "Own Official Social Channel Post",
     description:
-      "Simulates a newly discovered aesthetic cue from social radar (Untrusted -> Review Queue).",
-    badge: "External / Medium Risk",
+      "Simulates a new visual/motion direction published by our own @klangwerk_hq team (Review-gated).",
+    badge: "Own Channel / Medium Risk",
   },
   {
-    id: "unreliable_rumor",
-    label: "Unreliable Rumor",
+    id: "third_party_noise",
+    label: "Non-Official Search Hit (Auto-Blocked)",
     description:
-      "Simulates a low-reliability unverified rumor (Filtered out automatically, logged in Audit).",
-    badge: "Filtered (<0.50)",
+      "Simulates a third-party external mention caught by search — automatically blocked so external impressions never affect brand truth.",
+    badge: "Blocked (<0.50)",
   },
 ];
 
