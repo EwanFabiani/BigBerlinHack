@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
-from sqlalchemy import Column, DateTime, ForeignKey, Text, Uuid
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, Text, Uuid
 from sqlmodel import Field, SQLModel
 
 
@@ -59,6 +59,10 @@ class CompanyBrand(SQLModel, table=True):
     story: str = Field(default="", sa_column=Column(Text, nullable=False))
     target_customers: str = Field(default="", sa_column=Column(Text, nullable=False))
     values: str = Field(default="", sa_column=Column(Text, nullable=False))
+    # JSON object: brand dimensions (positioning, tone_of_voice, ...) maintained by brand-updating / Brandit
+    dimensions: str = Field(default="{}", sa_column=Column(Text, nullable=False, server_default="{}"))
+    # Monotonic counter, bumped on every PATCH/PUT; used for optimistic concurrency
+    version: int = Field(default=1, sa_column=Column(Integer, nullable=False, server_default="1"))
     updated_at: datetime = Field(
         default_factory=utc_now,
         sa_column=Column(DateTime(timezone=True), nullable=False),

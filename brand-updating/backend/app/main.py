@@ -8,7 +8,11 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.adapters.brand_sync import BrandSyncAdapter, LocalStubBrandSyncAdapter
+from app.adapters.brand_sync import (
+    BrandSyncAdapter,
+    CentralApiBrandSyncAdapter,
+    LocalStubBrandSyncAdapter,
+)
 from app.api.routes import router as api_router
 from app.config import Settings, get_settings
 from app.db import Database
@@ -33,7 +37,15 @@ def create_app(
     db = Database(resolved_settings.resolved_db_path)
     db.initialize()
 
-    adapter: BrandSyncAdapter = brand_sync_adapter or LocalStubBrandSyncAdapter(db)
+    adapter: BrandSyncAdapter
+    if brand_sync_adapter is not None:
+        adapter = brand_sync_adapter
+    elif resolved_settings.brand_api_url and resolved_settings.brand_api_token:
+        adapter = CentralApiBrandSyncAdapter(
+            resolved_settings.brand_api_url, resolved_settings.brand_api_token
+        )
+    else:
+        adapter = LocalStubBrandSyncAdapter(db)
     registry = ConnectorRegistry(resolved_settings)
     evaluator = BrandSignalEvaluator(resolved_settings)
     governance = GovernanceService(db, adapter)

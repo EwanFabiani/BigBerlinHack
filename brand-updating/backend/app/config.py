@@ -18,6 +18,8 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    brand_api_url: str = ""
+    brand_api_token: str = ""
     tavily_api_key: str = ""
     gemini_api_key: str = ""
     gemini_model: str = "gemini-flash-latest"
