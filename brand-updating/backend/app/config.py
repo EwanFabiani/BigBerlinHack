@@ -20,6 +20,7 @@ class Settings(BaseSettings):
 
     tavily_api_key: str = ""
     gemini_api_key: str = ""
+    gemini_model: str = "gemini-flash-latest"
     openai_api_key: str = ""
     mock_external_apis: str = "auto"
 

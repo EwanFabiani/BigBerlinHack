@@ -49,10 +49,7 @@ _FACTUAL_RE = re.compile(
     re.IGNORECASE,
 )
 
-_GEMINI_ENDPOINT = (
-    "https://generativelanguage.googleapis.com/v1beta/models/"
-    "gemini-2.0-flash:generateContent"
-)
+_GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 _OPENAI_ENDPOINT = "https://api.openai.com/v1/chat/completions"
 
 
@@ -109,6 +106,8 @@ class BrandSignalEvaluator:
         return self._evaluate_deterministic(signal, brand_context)
 
     async def _call_gemini(self, prompt: str) -> SignalEvaluation:
+        model = self.settings.gemini_model.strip() or "gemini-flash-latest"
+        endpoint = f"{_GEMINI_BASE_URL}/{model}:generateContent"
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {
@@ -116,10 +115,14 @@ class BrandSignalEvaluator:
                 "responseMimeType": "application/json",
             },
         }
-        async with httpx.AsyncClient(timeout=20.0) as client:
+        headers = {
+            "x-goog-api-key": self.settings.gemini_api_key.strip(),
+            "Content-Type": "application/json",
+        }
+        async with httpx.AsyncClient(timeout=25.0) as client:
             response = await client.post(
-                _GEMINI_ENDPOINT,
-                params={"key": self.settings.gemini_api_key.strip()},
+                endpoint,
+                headers=headers,
                 json=payload,
             )
             response.raise_for_status()
