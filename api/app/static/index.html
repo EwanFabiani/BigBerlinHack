@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Brand API</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="landing-nav">
+    <div class="brandmark" style="padding:0"><span class="dot"></span> Brand API</div>
+    <div class="row">
+      <button class="btn ghost" onclick="show('login')">Log in</button>
+      <button class="btn" onclick="show('register')">Get started</button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <h1>Your company brand, one API away.</h1>
+    <p>Keep fonts, colors, logos and brand story in one place, and give every employee (and their AI tools) a scoped token to use it.</p>
+  </section>
+
+  <div class="card auth-card">
+    <div class="tabs" role="tablist">
+      <button id="tab-login" class="active" onclick="show('login')">Log in</button>
+      <button id="tab-register" onclick="show('register')">Create account</button>
+    </div>
+
+    <form id="login" onsubmit="login(event)">
+      <label>Email<input name="email" type="email" autocomplete="email" required /></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required /></label>
+      <button class="btn block">Log in</button>
+      <p class="err" id="login-err"></p>
+    </form>
+
+    <form id="register" class="hidden" onsubmit="register(event)">
+      <label>Company username<input name="username" required minlength="2" placeholder="acme-corp" autocomplete="organization" /></label>
+      <label>Email<input name="email" type="email" required autocomplete="email" /></label>
+      <label>Password <span class="hint">(min. 8 characters)</span><input name="password" type="password" required minlength="8" autocomplete="new-password" /></label>
+      <button class="btn block">Create account</button>
+      <p class="err" id="register-err"></p>
+    </form>
+  </div>
+
+  <script src="api.js"></script>
+  <script>
+    if (getToken()) location.replace("dashboard.html");
+
+    function show(id) {
+      ["login", "register"].forEach((x) => {
+        document.getElementById(x).classList.toggle("hidden", x !== id);
+        document.getElementById("tab-" + x).classList.toggle("active", x === id);
+      });
+      document.querySelector(`#${id} input`).focus();
+    }
+    if (location.hash === "#register") show("register");
+
+    async function submit(e, path, errId) {
+      e.preventDefault();
+      const errEl = document.getElementById(errId);
+      errEl.textContent = "";
+      await busy(e.submitter, async () => {
+        try {
+          const r = await api("POST", path, { body: Object.fromEntries(new FormData(e.target)) });
+          setToken(r.access_token);
+          location.href = "dashboard.html";
+        } catch (err) {
+          errEl.textContent = err.status === 401 ? "Wrong email or password." : err.message;
+        }
+      });
+    }
+    const login = (e) => submit(e, "/api/v1/auth/login", "login-err");
+    const register = (e) => submit(e, "/api/v1/auth/register", "register-err");
+  </script>
+</body>
+</html>

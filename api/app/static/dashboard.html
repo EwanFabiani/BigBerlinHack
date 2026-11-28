@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Brand Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brandmark"><span class="dot"></span> Brand API</div>
+    <nav class="nav">
+      <div class="nav-section">Manage</div>
+      <a href="#overview" data-page="overview"><span class="ico">◧</span> Overview</a>
+      <a href="#brand" data-page="brand"><span class="ico">✦</span> Brand</a>
+      <a href="#logos" data-page="logos"><span class="ico">▣</span> Logos</a>
+      <a href="#employees" data-page="employees"><span class="ico">◍</span> Employees</a>
+      <a href="#requests" data-page="requests"><span class="ico">⇄</span> Requests <span class="count hidden" id="req-count">0</span></a>
+      <div class="nav-section">Developers</div>
+      <a href="#playground" data-page="playground"><span class="ico">›_</span> Employee API</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="user">
+        <div class="avatar" id="avatar">?</div>
+        <div class="user-meta"><div id="me-name"><strong>…</strong></div><div class="muted small" id="me-email"></div></div>
+      </div>
+      <button class="btn ghost sm block" data-action="logout">Log out</button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <!-- ============ OVERVIEW ============ -->
+    <section data-section="overview">
+      <div class="page-head">
+        <div><h1 id="greeting">Welcome</h1><p>Here's the state of your brand at a glance.</p></div>
+        <span class="pill off" id="health">Checking API…</span>
+      </div>
+      <div id="setup-callout" class="callout info hidden" style="margin-bottom:16px">
+        👋 Start by <a href="#brand">setting up your brand</a>. Employees can't read brand data, and change requests can't be approved, until it exists.
+      </div>
+      <div class="grid cols-4">
+        <div class="card stat" data-goto="brand"><div class="label">Brand</div><div class="value" id="st-brand">—</div><div class="sub" id="st-brand-sub"></div></div>
+        <div class="card stat" data-goto="logos"><div class="label">Logos</div><div class="value" id="st-logos">—</div><div class="sub">in catalog</div></div>
+        <div class="card stat" data-goto="employees"><div class="label">Active tokens</div><div class="value" id="st-emps">—</div><div class="sub" id="st-emps-sub"></div></div>
+        <div class="card stat" data-goto="requests"><div class="label">Pending requests</div><div class="value" id="st-reqs">—</div><div class="sub">awaiting review</div></div>
+      </div>
+      <div class="grid cols-2" style="margin-top:16px">
+        <div class="card">
+          <div class="card-head"><h2>Brand preview</h2><a href="#brand">Edit →</a></div>
+          <div id="ov-preview"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Latest requests</h2><a href="#requests">Review all →</a></div>
+          <div id="ov-requests"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ BRAND ============ -->
+    <section data-section="brand" class="hidden">
+      <div class="page-head">
+        <div><h1>Brand</h1><p>Your company's identity. Employees and AI tools read this through the employee API. Click <strong>Edit</strong> on any field to change just that one.</p></div>
+        <span class="muted small" id="brand-meta"></span>
+      </div>
+      <div class="split">
+        <div>
+        <!-- Shown once a brand exists: edit one field at a time (PATCH) -->
+        <div class="card hidden" id="brand-fields"></div>
+        <!-- Shown only for first-time setup (PUT) -->
+        <form class="card hidden" id="brand-form">
+          <div class="callout info" style="margin-bottom:16px">Set up your brand once. Afterwards you can edit each field on its own.</div>
+          <label>Company name<input name="name" required placeholder="Acme Corporation" /></label>
+          <label>Font <span class="hint">(Google Fonts names preview live)</span><input name="font" required placeholder="Inter" list="font-list" /></label>
+          <datalist id="font-list"><option>Inter</option><option>Roboto</option><option>Poppins</option><option>Montserrat</option><option>Lato</option><option>Playfair Display</option><option>DM Sans</option><option>Space Grotesk</option></datalist>
+          <div class="grid cols-2" style="gap:12px">
+            <label>Primary color
+              <div class="color-field"><input type="color" data-sync="primary_color" value="#0F172A" /><input type="text" name="primary_color" required placeholder="#0F172A" /></div>
+            </label>
+            <label>Secondary color
+              <div class="color-field"><input type="color" data-sync="secondary_color" value="#38BDF8" /><input type="text" name="secondary_color" required placeholder="#38BDF8" /></div>
+            </label>
+          </div>
+          <label>Story<textarea name="story" placeholder="Founded in Berlin to simplify enterprise workflows."></textarea></label>
+          <label>Target customers<textarea name="target_customers" rows="2" placeholder="Mid-market and enterprise B2B SaaS teams."></textarea></label>
+          <label>Values <span class="hint">(comma-separated)</span><input name="values" placeholder="Clarity, Craftsmanship, Customer Obsession" /></label>
+          <div class="row"><button class="btn" type="submit">Create brand</button></div>
+        </form>
+        </div>
+        <div style="position:sticky;top:24px">
+          <div class="muted small" style="margin-bottom:8px">Live preview</div>
+          <div id="brand-preview"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LOGOS ============ -->
+    <section data-section="logos" class="hidden">
+      <div class="page-head"><div><h1>Logos</h1><p>Your logo catalog. Descriptions are searchable by employees.</p></div></div>
+      <form class="card" id="logo-form">
+        <div class="row" style="align-items:flex-end">
+          <label class="grow">Description<input name="description" required placeholder="Primary dark-mode horizontal wordmark (SVG)" /></label>
+          <label class="grow">Image URL<input name="url" type="url" required placeholder="https://cdn.example.com/logo.svg" /></label>
+          <button class="btn" type="submit">Add logo</button>
+        </div>
+      </form>
+      <div class="card"><div id="logos"></div></div>
+    </section>
+
+    <!-- ============ EMPLOYEES ============ -->
+    <section data-section="employees" class="hidden">
+      <div class="page-head"><div><h1>Employees</h1><p>Issue scoped, revocable tokens so employees and their tools can read brand data.</p></div></div>
+      <form class="card" id="emp-form">
+        <div class="row" style="align-items:flex-end">
+          <label class="grow">Employee name or email<input name="name" required placeholder="alice@acme.com" /></label>
+          <button class="btn" type="submit">Issue token</button>
+        </div>
+        <div id="new-token" class="hidden" style="margin-top:16px">
+          <div class="callout">⚠️ Copy this token and invite message now. They are shown only once.</div>
+          <div class="token-box"><code id="new-token-value"></code><button class="btn ghost" type="button" data-action="copy-token">Copy token</button><button class="btn ghost" type="button" data-action="try-token">Try it</button></div>
+          <div style="margin-top:14px">
+            <div class="row" style="justify-content:space-between;margin-bottom:6px">
+              <div class="small"><strong>One-shot AI agent setup</strong> <span class="muted">(Claude, GPT/Codex, Gemini, Cursor · <a href="/skills/BRAND.md" target="_blank" rel="noopener">preview BRAND.md ↗</a>)</span></div>
+              <div class="row" style="gap:6px">
+                <button class="btn sm" type="button" data-action="copy-onboarding-msg">Copy invite message</button>
+                <button class="btn ghost sm" type="button" data-action="copy-onboarding-prompt">Copy prompt only</button>
+              </div>
+            </div>
+            <pre class="json" id="new-onboarding-msg" style="max-height:180px"></pre>
+          </div>
+        </div>
+      </form>
+      <div class="card">
+        <div class="card-head"><h2>Tokens</h2><label class="row small" style="font-weight:400;gap:6px"><input type="checkbox" id="show-revoked" style="width:auto;margin:0" /> Show revoked</label></div>
+        <div class="table-wrap" id="employees"></div>
+      </div>
+    </section>
+
+    <!-- ============ REQUESTS ============ -->
+    <section data-section="requests" class="hidden">
+      <div class="page-head">
+        <div><h1>Change requests</h1><p>Employees propose brand changes. Approving one updates your brand immediately.</p></div>
+        <button class="btn ghost sm" data-action="refresh-requests">↻ Refresh</button>
+      </div>
+      <div class="card"><div id="requests"></div></div>
+    </section>
+
+    <!-- ============ PLAYGROUND ============ -->
+    <section data-section="playground" class="hidden">
+      <div class="page-head"><div><h1>Employee API</h1><p>See exactly what an employee (or an MCP client) gets with their token.</p></div></div>
+      <div class="card">
+        <label>Employee token<input id="emp-token" class="mono" placeholder="brnd_emp_..." autocomplete="off" /></label>
+        <p class="muted small" style="margin:-6px 0 0">Issue one on the <a href="#employees">Employees</a> page. Tokens are never stored by this page.</p>
+      </div>
+      <div class="split">
+        <div class="card">
+          <div class="tabs" id="pg-tabs">
+            <button class="active" data-ep="brand">Brand</button>
+            <button data-ep="logos">Logos</button>
+            <button data-ep="context">Context</button>
+            <button data-ep="requests">My requests</button>
+          </div>
+          <div class="row" style="margin-bottom:12px">
+            <code class="grow muted" id="pg-path">GET /api/v1/employee/brand</code>
+            <input id="pg-q" class="hidden" placeholder="Search logos…" style="width:180px;margin:0" />
+            <button class="btn sm" data-action="pg-send">Send</button>
+          </div>
+          <pre class="json" id="pg-out">Click "Send" to call the endpoint.</pre>
+        </div>
+        <form class="card" id="pg-request-form">
+          <h2 style="margin-bottom:4px">Propose a change</h2>
+          <p class="muted small" style="margin:0 0 16px">As the employee: <code>POST /api/v1/employee/requests</code></p>
+          <label>Field<select name="label">
+            <option value="name">Company name</option><option value="font">Font</option>
+            <option value="primary_color">Primary color</option><option value="secondary_color">Secondary color</option>
+            <option value="story">Story</option><option value="target_customers">Target customers</option><option value="values">Values</option>
+          </select></label>
+          <label>New value<textarea name="new_value" required rows="3"></textarea></label>
+          <button class="btn" type="submit">Submit request</button>
+        </form>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="api.js"></script>
+<script>
+const token = getToken();
+if (!token) location.replace("index.html");
+
+const $ = (id) => document.getElementById(id);
+const FIELD_LABELS = { name: "Company name", font: "Font", primary_color: "Primary color", secondary_color: "Secondary color", story: "Story", target_customers: "Target customers", values: "Values" };
+const BRAND_FIELDS = Object.keys(FIELD_LABELS);
+const state = { me: null, brand: null, logos: [], employees: [], requests: [] };
+
+function logout() { setToken(null); location.replace("index.html"); }
+const admin = (method, path, body) => api(method, path, { body, token }).catch((err) => {
+  if (err.status === 401) { toast("Session expired. Please log in again.", "error"); setTimeout(logout, 1200); }
+  throw err;
+});
+const fail = (err) => toast(err.message, "error");
+
+/* ---------- Routing ---------- */
+const PAGES = ["overview", "brand", "logos", "employees", "requests", "playground"];
+function route() {
+  const page = PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
+  document.querySelectorAll("[data-section]").forEach((s) => s.classList.toggle("hidden", s.dataset.section !== page));
+  document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("active", a.dataset.page === page));
+  if (page === "requests") loadRequests().catch(fail);
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- Brand preview ---------- */
+const loadedFonts = new Set();
+function loadFont(font) {
+  const f = (font || "").trim();
+  if (!f || loadedFonts.has(f) || !/^[\w\s-]+$/.test(f)) return;
+  loadedFonts.add(f);
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(f).replace(/%20/g, "+")}:wght@400;700&display=swap`;
+  document.head.appendChild(link);
+}
+const safeColor = (c, fallback) => (CSS.supports("color", c || "") ? c : fallback);
+
+function previewHTML(b) {
+  if (!b) return `<div class="empty"><div class="big">✦</div>No brand yet. <a href="#brand">Set it up →</a></div>`;
+  loadFont(b.font);
+  const p = safeColor(b.primary_color, "#0F172A"), s = safeColor(b.secondary_color, "#38BDF8");
+  const values = (b.values || "").split(",").map((v) => v.trim()).filter(Boolean);
+  return `<div class="preview">
+    <div class="preview-hero" style="background:linear-gradient(135deg, ${p} 0%, ${p} 55%, ${s} 140%);font-family:'${esc(b.font)}', Inter, sans-serif">
+      <div class="pname">${esc(b.name || "Company name")}</div>
+      <div class="ptag">${esc(b.font || "Font")} · <span class="swatch" style="background:${p}"></span>${esc(b.primary_color)} · <span class="swatch" style="background:${s}"></span>${esc(b.secondary_color)}</div>
+    </div>
+    <dl class="preview-body">
+      ${b.story ? `<div><dt>Story</dt><dd>${esc(b.story)}</dd></div>` : ""}
+      ${b.target_customers ? `<div><dt>Target customers</dt><dd>${esc(b.target_customers)}</dd></div>` : ""}
+      ${values.length ? `<div><dt>Values</dt><dd class="chips">${values.map((v) => `<span class="chip" style="border-color:${s}">${esc(v)}</span>`).join("")}</dd></div>` : ""}
+      ${!b.story && !b.target_customers && !values.length ? `<div class="muted small">Add a story, target customers and values to give employees more context.</div>` : ""}
+    </dl></div>`;
+}
+
+/* ---------- Overview ---------- */
+function renderOverview() {
+  const active = state.employees.filter((e) => !e.revoked_at);
+  $("st-brand").textContent = state.brand ? "Set" : "Not set";
+  $("st-brand-sub").textContent = state.brand ? `updated ${fmt(state.brand.updated_at)}` : "click to configure";
+  $("st-logos").textContent = state.logos.length;
+  $("st-emps").textContent = active.length;
+  $("st-emps-sub").textContent = `${state.employees.length - active.length} revoked`;
+  $("st-reqs").textContent = state.requests.length;
+  $("setup-callout").classList.toggle("hidden", !!state.brand);
+  $("ov-preview").innerHTML = previewHTML(state.brand);
+  $("ov-requests").innerHTML = state.requests.length
+    ? state.requests.slice(0, 4).map((r) => `<div class="req mini" style="grid-template-columns:1fr auto">
+        <div><strong>${esc(r.employee_name)}</strong> <span class="muted">wants to change</span> <strong>${esc(FIELD_LABELS[r.label] || r.label)}</strong><div class="muted small">${fmt(r.created_at)}</div></div>
+        <a href="#requests" class="btn ghost sm">Review</a></div>`).join("")
+    : `<div class="empty"><div class="big">✓</div>No pending requests.</div>`;
+  const n = state.requests.length;
+  $("req-count").textContent = n;
+  $("req-count").classList.toggle("hidden", !n);
+}
+
+/* ---------- Profile & health ---------- */
+async function loadMe() {
+  state.me = await admin("GET", "/api/v1/auth/me");
+  $("me-name").innerHTML = `<strong>${esc(state.me.username)}</strong>`;
+  $("me-email").textContent = state.me.email;
+  $("avatar").textContent = state.me.username.slice(0, 2);
+  $("greeting").textContent = `Welcome, ${state.me.username}`;
+}
+async function loadHealth() {
+  try {
+    const h = await api("GET", "/health");
+    $("health").className = "pill ok"; $("health").textContent = `● API ${h.status} · DB ${h.database}`;
+  } catch { $("health").className = "pill warn"; $("health").textContent = "● API unreachable"; }
+}
+
+/* ---------- Brand ---------- */
+// Once a brand exists, each field is edited on its own and saved with PATCH (only that field is sent).
+// The full form (PUT) is only used for first-time setup.
+const FIELD_TYPES = { name: "text", font: "text", primary_color: "color", secondary_color: "color", story: "textarea", target_customers: "textarea", values: "text" };
+const OPTIONAL_FIELDS = new Set(["story", "target_customers", "values"]);
+const drafts = {}; // field -> value currently being edited
+const brandForm = $("brand-form");
+const brandFields = $("brand-fields");
+const isColor = (v) => CSS.supports("color", (v || "").trim());
+
+function renderBrand() {
+  const hasBrand = !!state.brand;
+  brandForm.classList.toggle("hidden", hasBrand);
+  brandFields.classList.toggle("hidden", !hasBrand);
+  $("brand-meta").textContent = hasBrand ? `Last saved ${fmt(state.brand.updated_at)}` : "Not set up yet";
+  if (hasBrand) renderBrandFields(); else syncColorPickers(brandForm);
+  renderBrandPreview();
+}
+
+function fieldValueHTML(k, v) {
+  if (!v) return `<span class="muted">Not set</span>`;
+  if (FIELD_TYPES[k] === "color") return `<span class="swatch" style="background:${esc(v)}"></span><span class="mono">${esc(v)}</span>`;
+  if (k === "values") return `<span class="chips">${v.split(",").map((x) => x.trim()).filter(Boolean).map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</span>`;
+  if (k === "font") return `<span style="font-family:'${esc(v)}', Inter, sans-serif">${esc(v)}</span>`;
+  return esc(v);
+}
+
+function fieldEditorHTML(k) {
+  const v = esc(drafts[k]);
+  const attrs = `data-field="${k}" aria-label="${esc(FIELD_LABELS[k])}"`;
+  if (FIELD_TYPES[k] === "textarea") return `<textarea ${attrs} rows="3">${v}</textarea>`;
+  if (FIELD_TYPES[k] === "color") return `<div class="color-field"><input type="color" data-picker="${k}" value="${/^#[0-9a-f]{6}$/i.test(drafts[k]) ? v : "#000000"}" /><input type="text" ${attrs} value="${v}" /></div>`;
+  return `<input type="text" ${attrs} value="${v}" ${k === "font" ? 'list="font-list"' : ""} />`;
+}
+
+function renderBrandFields() {
+  brandFields.innerHTML = BRAND_FIELDS.map((k) => {
+    const editing = k in drafts;
+    return `<div class="field-row ${editing ? "editing" : ""}" data-row="${k}">
+      <div class="field-label">${esc(FIELD_LABELS[k])}${OPTIONAL_FIELDS.has(k) ? ` <span class="muted small">optional</span>` : ""}</div>
+      <div class="field-value">${editing ? fieldEditorHTML(k) : fieldValueHTML(k, state.brand[k])}</div>
+      <div class="row field-actions">${editing
+        ? `<button class="btn ghost sm" data-action="cancel-field" data-field="${k}">Cancel</button><button class="btn sm" data-action="save-field" data-field="${k}">Save</button>`
+        : `<button class="btn ghost sm" data-action="edit-field" data-field="${k}">Edit</button>`}</div>
+    </div>`;
+  }).join("");
+}
+
+function syncColorPickers(root) {
+  root.querySelectorAll("[data-sync],[data-picker]").forEach((picker) => {
+    const name = picker.dataset.sync || picker.dataset.picker;
+    const text = picker.dataset.sync ? root.elements[name] : root.querySelector(`[data-field="${name}"]`);
+    if (text && /^#[0-9a-f]{6}$/i.test(text.value.trim())) picker.value = text.value.trim();
+  });
+}
+
+function renderBrandPreview() {
+  const data = state.brand ? { ...state.brand, ...drafts } : Object.fromEntries(new FormData(brandForm));
+  $("brand-preview").innerHTML = previewHTML(data);
+}
+
+function editField(k) {
+  drafts[k] = state.brand[k] ?? "";
+  renderBrandFields();
+  const input = brandFields.querySelector(`[data-field="${k}"]:not(button)`);
+  input.focus();
+  if (input.setSelectionRange) input.setSelectionRange(input.value.length, input.value.length);
+}
+function cancelField(k) { delete drafts[k]; renderBrandFields(); renderBrandPreview(); }
+
+async function saveField(k, btn) {
+  const value = (drafts[k] ?? "").trim();
+  if (value === (state.brand[k] ?? "")) { cancelField(k); return; }
+  if (!value && !OPTIONAL_FIELDS.has(k)) { toast(`${FIELD_LABELS[k]} can't be empty`, "error"); return; }
+  if (FIELD_TYPES[k] === "color" && !isColor(value)) { toast(`${FIELD_LABELS[k]} must be a valid color, e.g. #0F172A`, "error"); return; }
+  await busy(btn, async () => {
+    try {
+      state.brand = await admin("PATCH", "/api/v1/admin/brand", { [k]: value });
+      delete drafts[k];
+      renderBrand(); renderOverview();
+      toast(`${FIELD_LABELS[k]} updated`, "success");
+    } catch (err) { fail(err); }
+  });
+}
+
+async function loadBrand() {
+  try { state.brand = await admin("GET", "/api/v1/admin/brand"); }
+  catch (e) { if (e.status !== 404) throw e; state.brand = null; }
+  renderBrand();
+}
+
+// Inline editor: keep drafts in sync, Enter saves, Escape cancels.
+brandFields.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.dataset.picker) {
+    const text = brandFields.querySelector(`[data-field="${t.dataset.picker}"]:not(button)`);
+    text.value = t.value.toUpperCase();
+    drafts[t.dataset.picker] = text.value;
+  } else if (t.dataset.field) {
+    drafts[t.dataset.field] = t.value;
+    syncColorPickers(brandFields);
+  }
+  renderBrandPreview();
+});
+brandFields.addEventListener("keydown", (e) => {
+  const k = e.target.dataset.field;
+  if (!k || e.target.tagName === "BUTTON") return;
+  if (e.key === "Escape") { e.preventDefault(); cancelField(k); brandFields.querySelector(`[data-action="edit-field"][data-field="${k}"]`)?.focus(); }
+  if (e.key === "Enter" && (e.target.tagName !== "TEXTAREA" || e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    saveField(k, brandFields.querySelector(`[data-action="save-field"][data-field="${k}"]`));
+  }
+});
+
+// First-time setup form (PUT).
+brandForm.addEventListener("input", (e) => {
+  if (e.target.dataset.sync) brandForm.elements[e.target.dataset.sync].value = e.target.value.toUpperCase();
+  else syncColorPickers(brandForm);
+  renderBrandPreview();
+});
+brandForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const bad = ["primary_color", "secondary_color"].filter((k) => !isColor(brandForm.elements[k].value));
+  if (bad.length) {
+    toast(`${bad.map((k) => FIELD_LABELS[k]).join(" and ")} must be a valid color, e.g. #0F172A`, "error");
+    brandForm.elements[bad[0]].focus();
+    return;
+  }
+  busy(e.submitter, async () => {
+    try {
+      state.brand = await admin("PUT", "/api/v1/admin/brand", Object.fromEntries(new FormData(brandForm)));
+      renderBrand(); renderOverview();
+      toast("Brand created. You can now edit fields one at a time.", "success");
+    } catch (err) { fail(err); }
+  });
+});
+
+/* ---------- Logos ---------- */
+function renderLogos() {
+  $("logos").innerHTML = state.logos.length
+    ? `<div class="logo-grid">${state.logos.map((l) => `<div class="logo-card">
+        <div class="logo-thumb"><img src="${esc(l.url)}" alt="${esc(l.description)}" loading="lazy" onerror="this.outerHTML='<span class=broken>Preview unavailable</span>'" /></div>
+        <div class="logo-info">
+          <div class="desc">${esc(l.description)}</div>
+          <a class="small mono" href="${esc(l.url)}" target="_blank" rel="noopener" style="word-break:break-all">${esc(l.url)}</a>
+          <div class="muted small">Added ${fmt(l.created_at)}</div>
+          <div class="logo-actions">
+            <button class="btn ghost sm" data-action="copy" data-value="${esc(l.url)}">Copy URL</button>
+            <button class="btn ghost sm" data-action="delete-logo" data-id="${esc(l.id)}" style="color:var(--danger)">Delete</button>
+          </div>
+        </div></div>`).join("")}</div>`
+    : `<div class="empty"><div class="big">▣</div>No logos yet. Add your first one above.</div>`;
+}
+async function loadLogos() { state.logos = await admin("GET", "/api/v1/admin/logos"); renderLogos(); }
+
+$("logo-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  busy(e.submitter, async () => {
+    try {
+      await admin("POST", "/api/v1/admin/logos", Object.fromEntries(new FormData(e.target)));
+      e.target.reset();
+      await loadLogos(); renderOverview();
+      toast("Logo added", "success");
+    } catch (err) { fail(err); }
+  });
+});
+
+/* ---------- Employees ---------- */
+function renderEmployees() {
+  const showRevoked = $("show-revoked").checked;
+  const list = state.employees.filter((x) => showRevoked || !x.revoked_at);
+  $("employees").innerHTML = list.length
+    ? `<table><thead><tr><th>Name</th><th>Token</th><th>Created</th><th>Last used</th><th>Status</th><th></th></tr></thead><tbody>
+      ${list.map((x) => `<tr>
+        <td><strong>${esc(x.name)}</strong></td>
+        <td><code>${esc(x.token_prefix)}…</code></td>
+        <td class="muted">${fmt(x.created_at)}</td>
+        <td class="muted">${x.last_used_at ? fmt(x.last_used_at) : "Never"}</td>
+        <td>${x.revoked_at ? `<span class="pill off">Revoked</span>` : `<span class="pill ok">Active</span>`}</td>
+        <td style="text-align:right">${x.revoked_at ? "" : `<button class="btn ghost sm" data-action="revoke" data-id="${esc(x.id)}" data-name="${esc(x.name)}" style="color:var(--danger)">Revoke</button>`}</td>
+      </tr>`).join("")}</tbody></table>`
+    : `<div class="empty"><div class="big">◍</div>${state.employees.length ? "No active tokens. Tick “Show revoked” to see old ones." : "No employee tokens yet. Issue one above."}</div>`;
+}
+async function loadEmployees() { state.employees = await admin("GET", "/api/v1/admin/employees"); renderEmployees(); }
+$("show-revoked").addEventListener("change", renderEmployees);
+
+$("emp-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  busy(e.submitter, async () => {
+    try {
+      const r = await admin("POST", "/api/v1/admin/employees", { name: e.target.elements.name.value });
+      e.target.elements.name.value = "";
+      $("new-token-value").textContent = r.employee_token;
+      $("new-onboarding-msg").textContent = r.onboarding_message;
+      $("new-onboarding-msg").dataset.prompt = r.onboarding_prompt;
+      $("new-token").classList.remove("hidden");
+      await loadEmployees(); renderOverview();
+      toast(`Token issued for ${r.name}`, "success");
+    } catch (err) { fail(err); }
+  });
+});
+
+/* ---------- Requests ---------- */
+function valueHTML(label, v) {
+  if (!v) return `<span class="muted">(empty)</span>`;
+  const sw = label.endsWith("_color") && CSS.supports("color", v) ? `<span class="swatch" style="background:${esc(v)}"></span>` : "";
+  return sw + esc(v);
+}
+function renderRequests() {
+  $("requests").innerHTML = state.requests.length
+    ? state.requests.map((r) => `<div class="req">
+        <div>
+          <div><strong>${esc(r.employee_name)}</strong> <span class="muted">wants to change</span> <span class="pill warn">${esc(FIELD_LABELS[r.label] || r.label)}</span> <span class="muted small">· ${fmt(r.created_at)}</span></div>
+          <div class="diff">
+            <div class="old">${valueHTML(r.label, state.brand?.[r.label])}</div>
+            <div class="arrow muted">→</div>
+            <div class="new">${valueHTML(r.label, r.new_value)}</div>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn ghost sm" data-action="reject" data-id="${esc(r.id)}">Reject</button>
+          <button class="btn success sm" data-action="approve" data-id="${esc(r.id)}">Approve</button>
+        </div></div>`).join("")
+    : `<div class="empty"><div class="big">✓</div>You're all caught up. No pending requests.</div>`;
+}
+async function loadRequests() {
+  state.requests = await admin("GET", "/api/v1/admin/requests");
+  renderRequests(); renderOverview();
+}
+
+/* ---------- Employee API playground ---------- */
+let pgEndpoint = "brand";
+const pgPath = () => `/api/v1/employee/${pgEndpoint}` + (pgEndpoint === "logos" && $("pg-q").value.trim() ? `?q=${encodeURIComponent($("pg-q").value.trim())}` : "");
+function pgUpdatePath() { $("pg-path").textContent = `GET ${pgPath()}`; }
+const empToken = () => $("emp-token").value.trim();
+
+$("pg-tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-ep]"); if (!b) return;
+  pgEndpoint = b.dataset.ep;
+  $("pg-tabs").querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
+  $("pg-q").classList.toggle("hidden", pgEndpoint !== "logos");
+  pgUpdatePath(); pgSend();
+});
+$("pg-q").addEventListener("input", pgUpdatePath);
+$("pg-q").addEventListener("keydown", (e) => { if (e.key === "Enter") pgSend(); });
+
+async function pgSend() {
+  if (!empToken()) { $("pg-out").textContent = "Paste an employee token above first."; $("emp-token").focus(); return; }
+  $("pg-out").textContent = "Loading…";
+  try { $("pg-out").textContent = JSON.stringify(await api("GET", pgPath(), { token: empToken() }), null, 2); }
+  catch (err) { $("pg-out").textContent = `Error ${err.status}: ${err.message}`; }
+}
+
+$("pg-request-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!empToken()) { toast("Paste an employee token first.", "error"); $("emp-token").focus(); return; }
+  busy(e.submitter, async () => {
+    try {
+      const body = Object.fromEntries(new FormData(e.target));
+      const r = await api("POST", "/api/v1/employee/requests", { body, token: empToken() });
+      e.target.elements.new_value.value = "";
+      $("pg-out").textContent = JSON.stringify(r, null, 2);
+      toast("Request submitted. It's now in your Requests inbox.", "success");
+      await loadRequests();
+    } catch (err) { fail(err); }
+  });
+});
+
+/* ---------- Delegated button actions ---------- */
+const actions = {
+  logout,
+  "edit-field": (b) => editField(b.dataset.field),
+  "cancel-field": (b) => cancelField(b.dataset.field),
+  "save-field": (b) => saveField(b.dataset.field, b),
+  copy: (b) => copyText(b.dataset.value),
+  "copy-token": () => copyText($("new-token-value").textContent),
+  "copy-onboarding-msg": () => copyText($("new-onboarding-msg").textContent),
+  "copy-onboarding-prompt": () => copyText($("new-onboarding-msg").dataset.prompt || ""),
+  "try-token": () => { $("emp-token").value = $("new-token-value").textContent; location.hash = "playground"; pgSend(); },
+  "refresh-requests": (b) => busy(b, () => loadRequests().then(() => toast("Requests refreshed")).catch(fail)),
+  "pg-send": (b) => busy(b, pgSend),
+  "delete-logo": async (b) => {
+    if (!(await confirmDialog({ title: "Delete logo?", message: "This removes it from the catalog for all employees.", confirmText: "Delete", danger: true }))) return;
+    try { await admin("DELETE", `/api/v1/admin/logos/${b.dataset.id}`); await loadLogos(); renderOverview(); toast("Logo deleted", "success"); } catch (err) { fail(err); }
+  },
+  revoke: async (b) => {
+    if (!(await confirmDialog({ title: `Revoke token for ${b.dataset.name}?`, message: "Any tool using this token stops working immediately. This can't be undone.", confirmText: "Revoke", danger: true }))) return;
+    try { await admin("DELETE", `/api/v1/admin/employees/${b.dataset.id}`); await loadEmployees(); renderOverview(); toast("Token revoked", "success"); } catch (err) { fail(err); }
+  },
+  approve: (b) => busy(b, async () => {
+    try {
+      state.brand = await admin("POST", `/api/v1/admin/requests/${b.dataset.id}/approve`);
+      renderBrand();
+      await loadRequests();
+      toast("Approved. Brand updated.", "success");
+    } catch (err) {
+      if (err.status === 409) toast("Set up your brand first, then approve requests.", "error"); else fail(err);
+    }
+  }),
+  reject: async (b) => {
+    if (!(await confirmDialog({ title: "Reject request?", message: "The request is deleted and your brand stays unchanged.", confirmText: "Reject", danger: true }))) return;
+    try { await admin("POST", `/api/v1/admin/requests/${b.dataset.id}/reject`); await loadRequests(); toast("Request rejected"); } catch (err) { fail(err); }
+  },
+};
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-action]");
+  if (b && actions[b.dataset.action]) { e.preventDefault(); actions[b.dataset.action](b); return; }
+  const g = e.target.closest("[data-goto]");
+  if (g) location.hash = g.dataset.goto;
+});
+
+/* ---------- Boot ---------- */
+route();
+loadHealth();
+// Each section loads independently so one failing endpoint doesn't blank the whole dashboard.
+loadMe()
+  .then(() => Promise.allSettled([loadBrand(), loadLogos(), loadEmployees(), loadRequests()]))
+  .then((results) => {
+    renderOverview();
+    const failed = results.filter((r) => r.status === "rejected");
+    if (failed.length) fail(failed[0].reason);
+  })
+  .catch(fail);
+</script>
+</body>
+</html>
