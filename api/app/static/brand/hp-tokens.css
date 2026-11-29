@@ -1,0 +1,27 @@
+/* Semantische Aliase des extrahierten Stands. Ergänzung für neue Komponenten, kein Ersatz der Original-CSS. */
+:root {
+  --hp-action: #234dd1;
+  --hp-action-hover: #183dae;
+  --hp-on-action: #ffffff;
+  --hp-action-border: #6484ed;
+  --hp-selection-surface: #e4ebff;
+  --hp-green-surface: #00e676;
+  --hp-green-text-on-light: #00753c;
+  --hp-green-on-dark: #00e676;
+  --hp-premium-green: #19e783;
+  --hp-ink: #1d1d1f;
+  --hp-ink-soft: #6e6e73;
+  --hp-sub-ink: #101713;
+  --hp-canvas: #ffffff;
+  --hp-canvas-soft: #f5f5f7;
+  --hp-sub-canvas: #e8eeeb;
+  --hp-hero-emphasis: #244a38;
+  --hp-space1: clamp(18px,2vw,26px);
+  --hp-space2: clamp(30px,3.4vw,42px);
+  --hp-space3: clamp(48px,5.5vw,68px);
+  --hp-glass-radius: clamp(32px,3vw,46px);
+  --hp-pill: 9999px;
+  --hp-content-max: 1360px;
+  --hp-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Helvetica, Arial, sans-serif;
+  --hp-spring: cubic-bezier(0.32, 0.72, 0, 1);
+}

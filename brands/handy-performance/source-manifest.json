@@ -1,0 +1,121 @@
+{
+  "date": "2026-11-29",
+  "sourceRoot": "/Users/olav/Desktop/Handy Performance",
+  "files": [
+    {
+      "source": "site/assets/base.css",
+      "file": "handy-performance-brand/assets/original-css/base.css",
+      "sha256": "b806bb9e5b102419e6dd2b4c015170fdbbec86133de3d8136e098155d7f244e7"
+    },
+    {
+      "source": "site/assets/home-premium.css",
+      "file": "handy-performance-brand/assets/original-css/home-premium.css",
+      "sha256": "14fa5d56c30a33ea3c7ed98cbf828de31ecacb0cce8d0fd338412ef380cf1b21"
+    },
+    {
+      "source": "site/assets/subpage-premium.css",
+      "file": "handy-performance-brand/assets/original-css/subpage-premium.css",
+      "sha256": "b5b3f83efcfb372f621d4d444c28ab13abb0071cf173d72a7862f4810e4a228d"
+    },
+    {
+      "source": "site/assets/mobile-ui.css",
+      "file": "handy-performance-brand/assets/original-css/mobile-ui.css",
+      "sha256": "507bea07d53cdddb623ff94396e70503aab1bf468483c7008d7fd325b514b655"
+    },
+    {
+      "source": "site/index.html",
+      "file": "handy-performance-brand/assets/original-markup/index.html.txt",
+      "sha256": "a6646fc4734a95b3a53467c6c1fe65ffa31d91fdf07795af936c3c6b366c3dfb"
+    },
+    {
+      "source": "site/ueber-uns.html",
+      "file": "handy-performance-brand/assets/original-markup/ueber-uns.html.txt",
+      "sha256": "9d9df94f7d1f522b0fa346957f0cbd1979a2ecf0a64fd669c7bf1453ee243a85"
+    },
+    {
+      "source": "site/assets/img/logo-dark.jpeg",
+      "file": "handy-performance-brand/assets/img/logo-dark.jpeg",
+      "sha256": "c2d7e3d96a9f5da9f67581326abea8f10cc0d86bfabc8d8a4b237a2a0705da41"
+    },
+    {
+      "source": "site/assets/img/handy-performance-icon.png",
+      "file": "handy-performance-brand/assets/img/handy-performance-icon.png",
+      "sha256": "9551b9d51b79d8a8e24fedfd2faeea0b7978019c071a383f1da20cc0c4aa8a82"
+    },
+    {
+      "source": "site/assets/img/apple-touch-icon.png",
+      "file": "handy-performance-brand/assets/img/apple-touch-icon.png",
+      "sha256": "316d9e06c20c5d4532886ddbd150974380627713b71a9644e017b7424a78c2a8"
+    },
+    {
+      "source": "site/assets/img/team/momo.webp",
+      "file": "handy-performance-brand/assets/img/team/momo.webp",
+      "sha256": "5c91c0028c2abc088479293dc93924740815eee8ec72c24a1e794081c0cff417"
+    },
+    {
+      "source": "site/assets/img/team/momo-800.webp",
+      "file": "handy-performance-brand/assets/img/team/momo-800.webp",
+      "sha256": "2d9140cd96ce8e2e25526de164c28448988e5c3948d8abdfb644261ee7da5193"
+    },
+    {
+      "source": "site/assets/img/store/laden-155.webp",
+      "file": "handy-performance-brand/assets/img/store/laden-155.webp",
+      "sha256": "d53500a009eb0150b68147783ee850d107dd4b21c05b05370ba82df55ba835e5"
+    },
+    {
+      "source": "site/assets/img/store/laden-172.webp",
+      "file": "handy-performance-brand/assets/img/store/laden-172.webp",
+      "sha256": "f7ccd57543568bc0bd777c57f66664ff9780877d45cb4112bb69545da4cf8557"
+    },
+    {
+      "source": "site/assets/img/products/galaxy-s25-ultra-cutout.webp",
+      "file": "handy-performance-brand/assets/img/products/galaxy-s25-ultra-cutout.webp",
+      "sha256": "d8d2581230eff182ffbd8d6ddeaa7f4ff3be591d2683f1b1f29bc9cf5647e701"
+    },
+    {
+      "source": "site/assets/img/products/iphone-17-pro-max-cutout.webp",
+      "file": "handy-performance-brand/assets/img/products/iphone-17-pro-max-cutout.webp",
+      "sha256": "98f036352e4947295f03308122bfaa6f772e646822b0f46637ee1080d6d5869f"
+    },
+    {
+      "source": "site/assets/img/partners/ortel.svg",
+      "file": "handy-performance-brand/assets/img/partners/ortel.svg",
+      "sha256": "746fda4c6d5db3e3550004e9409f03c8f69448c614eed9a923b0acc815014bc9"
+    },
+    {
+      "source": "site/assets/img/partners/freenet.svg",
+      "file": "handy-performance-brand/assets/img/partners/freenet.svg",
+      "sha256": "10bcff9a76f37ef4b40540dd5bb0f7ac7392b9b9bf958ab3bf65452eb6b3da74"
+    },
+    {
+      "source": "site/assets/img/partners/otelo.svg",
+      "file": "handy-performance-brand/assets/img/partners/otelo.svg",
+      "sha256": "2b75a80ad4585f7a2384ec835f275375d24103091f619a6e77caf0d642f2f2c0"
+    },
+    {
+      "source": "site/assets/img/partners/telekom.svg",
+      "file": "handy-performance-brand/assets/img/partners/telekom.svg",
+      "sha256": "8a6be76eb52355a7704f6f58fbfc340620565f04355cb7e0425cf4744d3a5d45"
+    },
+    {
+      "source": "site/assets/img/partners/ayyildiz.svg",
+      "file": "handy-performance-brand/assets/img/partners/ayyildiz.svg",
+      "sha256": "75930e3970ab46fbadb43fddd9ca111cf814b82ed8a85ce20a12479541b68509"
+    },
+    {
+      "source": "site/assets/img/partners/vodafone.svg",
+      "file": "handy-performance-brand/assets/img/partners/vodafone.svg",
+      "sha256": "5244ba3d62ab04dba117a570163972e4a4d84e02ab045fe66f77f02b5ac78fc9"
+    },
+    {
+      "source": "site/assets/img/partners/o2.svg",
+      "file": "handy-performance-brand/assets/img/partners/o2.svg",
+      "sha256": "b3bb21435852a1c95ae54f7002f2a88a18642aa39eea4938606214fc34cfb5b1"
+    },
+    {
+      "source": "site/assets/img/partners/1und1.svg",
+      "file": "handy-performance-brand/assets/img/partners/1und1.svg",
+      "sha256": "8127d994b838d4a87a0a0b99eb02b3a18b3271492f7200b0e094527268d6f44a"
+    }
+  ]
+}

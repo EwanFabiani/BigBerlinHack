@@ -16,7 +16,7 @@ const lum = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, 
 
 function applyTheme(profile) {
   let p = hexOk(profile?.primary_color) ? profile.primary_color : "#00753c";
-  let s = hexOk(profile?.secondary_color) ? profile.secondary_color : "#00e676";
+  let s = hexOk(profile?.secondary_color) ? profile.secondary_color : "#19e783";
   if (lum(p) > lum(s)) [p, s] = [s, p];            // b1 = darker, b2 = lighter
   if (lum(p) > .45) p = mix(p, "#000000", .45);    // keep white text on the gradient card readable
   const v = root.style;
@@ -25,9 +25,9 @@ function applyTheme(profile) {
   v.setProperty("--page", mix(s, "#ffffff", .92));
   v.setProperty("--card", mix(s, "#ffffff", .96));
   v.setProperty("--tile", mix(s, "#ffffff", .8));
-  if (profile?.main_font && /^[\w \-]+$/.test(profile.main_font) && profile.main_font !== "Poppins") {
+  if (profile?.main_font && /^[\w \-]+$/.test(profile.main_font) && profile.main_font !== "Poppins" && !/^(-apple|system)/i.test(profile.main_font)) {
     // Poppins ships with the app; other brand fonts are only used if installed on the viewer's machine.
-    v.setProperty("font-family", `"${profile.main_font}", Poppins, sans-serif`);
+    v.setProperty("font-family", `"${profile.main_font}", sans-serif`);
   }
 }
 

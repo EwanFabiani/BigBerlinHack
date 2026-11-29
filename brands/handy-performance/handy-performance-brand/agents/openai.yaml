@@ -1,0 +1,4 @@
+interface:
+  display_name: "Handy Performance Branding"
+  short_description: "Hero und Team im bestehenden Handy-Performance-Stil"
+  default_prompt: "Nutze $handy-performance-brand für eine neue Section im bestehenden Markenstil."

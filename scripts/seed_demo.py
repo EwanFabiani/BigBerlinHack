@@ -38,7 +38,7 @@ tok = r["access_token"]
 
 call("PUT", "/api/v1/admin/brand/profile", {
     "display_name": "Handy Performance", "brand_stage": "established", "website_url": "https://handy-performance.de",
-    "primary_color": "#00753C", "secondary_color": "#00E676", "main_font": "Poppins",
+    "primary_color": "#00753C", "secondary_color": "#00E676", "main_font": "-apple-system",
     "tagline": "Dein Handy. Dein bester Deal.",
     "ai_summary_markdown": "## Demo\nSeeded demo data styled with the handy-performance.de palette. Not real company data."}, tok)
 

@@ -1,16 +1,12 @@
 /* Analytics dashboard. Colours come from the company brand profile via CSS variables set in analytics.js. */
-@font-face{font-family:"Poppins";font-weight:400;font-display:swap;src:url(fonts/Poppins-400.woff2) format("woff2")}
-@font-face{font-family:"Poppins";font-weight:500;font-display:swap;src:url(fonts/Poppins-500.woff2) format("woff2")}
-@font-face{font-family:"Poppins";font-weight:600;font-display:swap;src:url(fonts/Poppins-600.woff2) format("woff2")}
-@font-face{font-family:"Poppins";font-weight:700;font-display:swap;src:url(fonts/Poppins-700.woff2) format("woff2")}
 
 .an{
-  --b1:#00753c; --b2:#00e676; --bmid:#009a52;
-  --ink:#101612; --page:#e8f1ec; --card:#f6f9f7; --tile:#cfeadb; --track:#ffffff;
-  --text:#121212; --soft:#8f9a94; --bar:#cdd6d1; --cta:#234dd1;
+  --b1:#00753c; --b2:#19e783; --bmid:#009a52;
+  --ink:#101713; --page:#e8eeeb; --card:#f6f9f7; --tile:#cfeadb; --track:#ffffff;
+  --text:#121212; --soft:#8f9a94; --bar:#cdd6d1; --cta:#234dd1; --cta-h:#183dae;
   --good:#3da55d; --good-bg:#e2f2e5; --bad:#e5484d; --bad-bg:#fce4e2;
   --r:32px;
-  font-family:Poppins,-apple-system,"SF Pro Display","Segoe UI",Helvetica,Arial,sans-serif;
+  font-family:var(--hp-font,-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Helvetica,Arial,sans-serif);letter-spacing:-.011em;
   color:var(--text); background:#fff; margin:0; min-height:100vh;
   display:grid; place-items:center; padding:3vw; box-sizing:border-box; overflow-x:clip;
   -webkit-font-smoothing:antialiased; font-size:14px; line-height:1.4;
@@ -187,3 +183,10 @@
   .an-search{display:none}
 }
 @media(prefers-reduced-motion:reduce){.tip{transition:none}}
+
+/* Handy Performance: primary actions are blue (brand rule), green stays atmosphere */
+.an-cta,.card .up{background:var(--cta)!important;color:#fff!important;transition:background .2s cubic-bezier(.32,.72,0,1)}
+.an-cta:hover,.card .up:hover{background:var(--cta-h)!important}
+.an :focus-visible{outline:3px solid #6484ed;outline-offset:2px}
+.an-logo-img{width:44px;height:44px;border-radius:14px;margin:0 auto 46px;display:block;object-fit:cover}
+@media (prefers-reduced-motion:reduce){.an *{transition:none!important;animation:none!important}}
