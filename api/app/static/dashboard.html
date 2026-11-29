@@ -9,26 +9,23 @@
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar">
-    <div class="brandmark"><span class="dot"></span> <span id="sidebar-brand">Branded</span></div>
-    <nav class="nav">
-      <div class="nav-section">Manage</div>
-      <a href="#overview" data-page="overview"><span class="ico">◧</span> Overview</a>
-      <a href="#brand" data-page="brand"><span class="ico">✦</span> Brand</a>
-      <a href="#assets" data-page="assets"><span class="ico">▣</span> Assets</a>
-      <a href="analytics.html"><span class="ico">◔</span> Analytics</a>
-      <a href="#files" data-page="files"><span class="ico">▤</span> Files</a>
-      <a href="#employees" data-page="employees"><span class="ico">◍</span> Employees</a>
-      <a href="#requests" data-page="requests"><span class="ico">⇄</span> Requests <span class="count hidden" id="req-count">0</span></a>
-      <div class="nav-section">Developers</div>
-      <a href="#playground" data-page="playground"><span class="ico">›_</span> Employee API</a>
+  <aside class="sidebar rail">
+    <a class="brandmark" href="analytics.html" aria-label="Branded home"><span class="dot"></span><span id="sidebar-brand" class="sr">Branded</span></a>
+    <nav class="nav" aria-label="Main">
+          <a href="analytics.html" title="Home / Analytics" aria-label="Home / Analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9h9"/><path d="M20.5 15A9 9 0 119 3.5"/></svg><span class="lbl">Home / Analytics</span></a>
+          <a href="#brand" data-page="brand" title="Brand" aria-label="Brand"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><path d="M12 21c-1.5 0-2-1.2-1.4-2.2.7-1.2 0-2.3-1.3-2.3H8"/></svg><span class="lbl">Brand</span></a>
+          <a href="#assets" data-page="assets" title="Assets" aria-label="Assets"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 16l5-4 4 3 3-2 4 3"/></svg><span class="lbl">Assets</span></a>
+          <a href="#files" data-page="files" title="Files" aria-label="Files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v11a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span class="lbl">Files</span></a>
+          <a href="#employees" data-page="employees" title="Employees" aria-label="Employees"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.4 3-5 6-5s5.2 1.6 6 5"/><path d="M16 5.5a3 3 0 010 5.6M18 14.4c1.5.6 2.6 2.2 3 4.6"/></svg><span class="lbl">Employees</span></a>
+          <a href="#requests" data-page="requests" title="Requests" aria-label="Requests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1.5 1.5 0 011.5 1.5v8A1.5 1.5 0 0119 16h-8l-4.5 3.5V16H5a1.5 1.5 0 01-1.5-1.5v-8A1.5 1.5 0 015 5z"/></svg><span class="lbl">Requests</span> <span class="count hidden" id="req-count">0</span></a>
+          <a href="#playground" data-page="playground" title="Employee API" aria-label="Employee API"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg><span class="lbl">Employee API</span></a>
     </nav>
     <div class="sidebar-foot">
       <div class="user">
-        <div class="avatar" id="avatar">?</div>
-        <div class="user-meta"><div id="me-name"><strong>…</strong></div><div class="muted small" id="me-email"></div></div>
+        <div class="avatar" id="avatar" title="Account">?</div>
+        <div class="user-meta sr"><div id="me-name"><strong>…</strong></div><div class="muted small" id="me-email"></div></div>
       </div>
-      <button class="btn ghost sm block" data-action="logout">Log out</button>
+      <button class="rail-out" data-action="logout" title="Log out" aria-label="Log out"><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4M10 8l-4 4 4 4M6 12h10"/></svg></button>
     </div>
   </aside>
 
@@ -441,6 +438,7 @@ const fail = (err) => toast(err.message, "error");
 const PAGES = ["overview", "brand", "assets", "files", "employees", "requests", "playground"];
 function route() {
   let raw = location.hash.slice(1);
+  if (!raw || raw === "overview") { location.replace("analytics.html"); return; }
   if (raw === "logos") raw = "assets";
   const page = PAGES.includes(raw) ? raw : "overview";
   document.querySelectorAll("[data-section]").forEach((s) => s.classList.toggle("hidden", s.dataset.section !== page));

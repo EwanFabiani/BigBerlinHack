@@ -30,3 +30,32 @@ a{color:#234dd1}
 .btn:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #234dd1;outline-offset:2px}
 @media (max-width:860px){.app{grid-template-columns:1fr;padding:0}.sidebar{position:static;height:auto;border-radius:0}.content{border-radius:0;padding:24px 18px}}
 .grid>.card,.split>.card,.grid.cols-2>.card{margin-top:0}
+
+/* ---- icon rail: same sidebar as analytics.html ---- */
+.app{grid-template-columns:104px 1fr}
+.sidebar.rail{align-items:center;padding:34px 0 24px;gap:0;width:104px}
+.rail .brandmark{padding:0;margin-bottom:44px;display:block}
+.rail .brandmark .dot{display:block;width:44px;height:44px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.rail .nav{display:flex;flex-direction:column;gap:6px;width:100%;align-items:center}
+.rail .nav a{width:56px;height:50px;padding:0;justify-content:center;border-radius:25px;position:relative;color:#fff;opacity:.8}
+.rail .nav a:hover{opacity:1;background:rgba(255,255,255,.08)}
+.rail .nav a svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rail .nav a .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.rail .nav a.active{opacity:1;background:#a3aca7;color:#101713}
+.rail .nav .count{position:absolute;top:2px;right:2px;margin:0;min-width:17px;height:17px;padding:0 4px;font-size:10px;display:grid;place-items:center;background:#f04b4b;color:#fff}
+.rail .nav .count.hidden{display:none}
+.rail .sidebar-foot{margin-top:auto;border:0;padding:0;display:grid;justify-items:center;gap:16px}
+.rail .user{padding:0}
+.rail .avatar{width:48px;height:48px;border-radius:12px;border:3px solid #fff;font-size:14px}
+.rail-out{background:none;border:0;color:#fff;opacity:.85;cursor:pointer;padding:6px;border-radius:10px}
+.rail-out:hover{opacity:1;background:rgba(255,255,255,.1)}
+.rail-out svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+@media (max-width:860px){.app{grid-template-columns:64px 1fr}.sidebar.rail{width:64px;position:sticky;top:0;height:100vh;border-radius:0}.rail .nav a{width:44px}}
+.btn.ghost[style*="--danger"],.btn.ghost[data-action=revoke],.btn.ghost[data-action=delete-block],.btn.ghost[data-action=delete-asset],.btn.ghost[data-action=delete-ws-item]{color:#b3261e!important;border-color:#e3b5b2}
+input:not([type=checkbox]):not([type=file]),select{height:44px;padding:0 16px}
+textarea{padding:12px 16px}
+.btn{height:44px}.btn.sm{height:34px;padding:0 14px}
+th{color:#4d5852}.muted{color:#5d6761}
+.color-field input[type=color]{width:44px;height:44px;padding:4px;border-radius:14px}
+select{padding:0 14px}

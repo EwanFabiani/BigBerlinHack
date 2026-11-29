@@ -190,3 +190,5 @@
 .an :focus-visible{outline:3px solid #6484ed;outline-offset:2px}
 .an-logo-img{width:44px;height:44px;border-radius:14px;margin:0 auto 46px;display:block;object-fit:cover}
 @media (prefers-reduced-motion:reduce){.an *{transition:none!important;animation:none!important}}
+
+.an-menu a .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
