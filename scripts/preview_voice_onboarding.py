@@ -114,7 +114,13 @@ def main() -> int:
 
     import uvicorn
 
-    uvicorn.run("app.main:app", host=args.host, port=args.port, reload=False)
+    uvicorn.run(
+        "app.main:app",
+        host=args.host,
+        port=args.port,
+        reload=True,
+        reload_dirs=[str(API_DIR / "app")],
+    )
     return 0
 
 

@@ -311,11 +311,25 @@ def test_dynamic_script_parallel_raw_doc_and_preend_shortcuts(client: TestClient
     assert len(pdata["blocks"]) == 7
     assert pdata["blocks"][0]["exit_condition"]
 
-    # 2. Preview HTML page serves cleanly with Pre-End shortcut UI
+    # 2. Preview HTML page serves cleanly with Pre-End shortcut UI & valid preview email
     preview = client.get("/preview/voice")
     assert preview.status_code == 200
     assert "Gradium Onboarding Interview Preview" in preview.text
     assert "Pre-End" in preview.text
+    assert "@brandhome.local" not in preview.text
+    assert "formatApiError" in preview.text
+
+    preview_email = "preview_founder@brandhome.dev"
+    reg_prev = client.post(
+        "/api/v1/auth/register",
+        json={"username": "preview_founder", "email": preview_email, "password": "PreviewPass123!"},
+    )
+    assert reg_prev.status_code == 201, reg_prev.text
+    login_prev = client.post(
+        "/api/v1/auth/login",
+        json={"email": preview_email, "password": "PreviewPass123!"},
+    )
+    assert login_prev.status_code == 200, login_prev.text
 
     hdr = _admin_headers(client, "preview@kestrel.dev")
     start = client.post("/api/v1/admin/brand/voice/sessions", headers=hdr)

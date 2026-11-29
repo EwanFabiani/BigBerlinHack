@@ -277,13 +277,31 @@ _PREVIEW_HTML = r"""<!doctype html>
       rec: null,
     };
 
+    function formatApiError(detail, status) {
+      if (typeof detail === "string" && detail.trim()) return detail;
+      if (Array.isArray(detail)) {
+        const parts = detail.map((d) => {
+          if (d && typeof d === "object") {
+            const loc = (d.loc || []).filter((x) => x !== "body").join(".") || "error";
+            return `${loc}: ${d.msg || JSON.stringify(d)}`;
+          }
+          return String(d);
+        });
+        if (parts.length) return parts.join(" · ");
+      }
+      if (detail && typeof detail === "object") {
+        return detail.message || detail.error || JSON.stringify(detail);
+      }
+      return `HTTP ${status}`;
+    }
+
     async function api(method, url, body) {
       const headers = {};
       if (body !== undefined) headers["Content-Type"] = "application/json";
       if (S.token) headers["Authorization"] = `Bearer ${S.token}`;
       const res = await fetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      if (!res.ok) throw new Error(formatApiError(data.detail, res.status));
       return data;
     }
 
@@ -291,14 +309,19 @@ _PREVIEW_HTML = r"""<!doctype html>
       if (S.token) {
         try { await api("GET", "/api/v1/auth/me"); return; } catch { S.token = ""; }
       }
-      const email = "preview_founder@brandhome.local";
+      const email = "preview_founder@brandhome.dev";
       const password = "PreviewPass123!";
       try {
         const reg = await api("POST", "/api/v1/auth/register", { username: "preview_founder", email, password });
         S.token = reg.access_token;
       } catch {
-        const login = await api("POST", "/api/v1/auth/login", { email, password, otp: "123456" });
-        S.token = login.access_token;
+        try {
+          const login = await api("POST", "/api/v1/auth/login", { email, password });
+          S.token = login.access_token;
+        } catch {
+          const loginOtp = await api("POST", "/api/v1/auth/login", { email, password, otp: "123456" });
+          S.token = loginOtp.access_token;
+        }
       }
       sessionStorage.setItem("preview_admin_jwt", S.token);
     }
