@@ -64,12 +64,12 @@ Transcript / 00_interview_raw.json / README     Brandit URL/CSS/SVG Extractor
 
 | Component | Current State | Remaining Work |
 |---|---|---|
-| **Central Brand API** (`api/`) | **~85% built.** Auth, Postgres/SQLModel, logos, employee tokens, `/skills/BRAND.md`, `dimensions`, OCC `version`, `/brand/import`. | Add `Vonage` Verify v2 2FA endpoints, `brand_dna` + `exemplars` column (**3A**), `/admin/brand/onboard`, `/admin/brand/crawl`, `/employee/context?task_type=&mode=`, `/employee/verify`, Aikido hardening. |
-| **BrandDNA Formula** (`../src/brandpipe/` $\to$ `brandpipe/`) | **100% built & passing 6/6 smoke tests** in workspace root (`ingest`, `stage1–5`, `zlib` NCD + `coloraide` $\Delta E_{2000}$, WCAG AA, SVG Board). | Port into `BigBerlinHack/brandpipe/`, add Inbound Shortcut Sorter + `<=2` `exemplars`, and expose via `api/` + Frontend. |
-| **URL Crawler** (`brandit-onboarding/`) | **~80% built.** HTML/CSS/SVG scraper, `vtracer` vectorization, `/api/compare`, `publish()` to central API. | Wire `Tavily` enrichment & Shortcut Sorter via `/admin/brand/crawl` + replace `urlopen` for Aikido scan. |
-| **Live Updater** (`brand-updating/`) | **~85% built.** SQLite WAL, HMAC webhooks, `Tavily`/feed/IMAP, 2-stage Gemini evaluator, review queue, undo, `CentralApiBrandSyncAdapter`. | Move off port `8000` to **`:8002`**, add company-app release webhook bridge, support `exemplars` / bottom-up promotion, add to `docker-compose.yml`. |
-| **MCP & Verifier** (`mcp_server/`) | **~50% built.** 4 employee tools (`stdio` + `streamable-http` `:8001`). | Add `task_type` + `mode` (`80_guardrail`/`20_creative`), add `verify_brand_output` tool, extend `propose_brand_change` to `dimensions`/`exemplars`. |
-| **Frontend UI** (`api/app/static/`, `brand-updating/frontend/`, `brandit-onboarding/index.html`) | **Split across 3 static UIs.** Core dashboard lacks `dimensions`, `brand_dna`, `1–2σ` slider, 2FA modal, and verifier demo. | Unify or wire all new endpoints cleanly on `sync/frontend` (no voice/mic UI). |
+| **Central Brand API** (`api/`) | **100% Backend Sprint Complete (`8/8` tests passing).** Auth + **Vonage 1A Verify v2 2FA**, Postgres/SQLModel (**3A** `brand_dna` + `anchors` + `exemplars`), vendored `brandpipe/`, `/admin/brand/onboard`, `<50ms` `/admin/brand/slider`, SSRF-safe `/admin/brand/crawl` + Shortcut Sorter, `/employee/context?task_type=&mode=`, `/employee/verify`, Aikido headers/CORS/non-root Dockerfile. | Live smoke check once `.env` keys (`GEMINI_API_KEY`, `VONAGE_API_KEY/SECRET`, `TAVILY_API_KEY`) are populated. |
+| **BrandDNA Formula** (`api/app/brandpipe/`) | **100% Integrated.** Quote-verified `01_profile`, 5-anchor `02_brand_dna` with `<=2` contrastive `exemplars`, `zlib` NCD + `coloraide` $\Delta E_{2000}$ `1.0σ–2.0σ`, WCAG AA, `sorter.py`, `verifier.py`. | — |
+| **URL Crawler** (`brandit-onboarding/`) | **Hardened & Port Fixed (`:8003`).** `B310` `urlopen` scheme checks fixed, CSS single-occurrence outlier filter in `brand_payload()`, SSRF-safe HTML/SVG extraction. | Frontend UI Publish button (`brandit-onboarding/index.html`, owned by `sync/frontend`). |
+| **Live Updater** (`brand-updating/`) | **100% Backend Complete (`:8002`, `57/58` tests passing; 1 pre-existing dist miss).** Added `POST /api/webhooks/company-app` (GitHub/Slack/Generic + HMAC), Belief $\times$ User-Review Friction detector, CORS + security headers, `Dockerfile`, and `docker-compose.yml` service. | Build `brand-updating/frontend/dist` or wire into unified Frontend UI (`sync/frontend`). |
+| **MCP & Verifier** (`mcp_server/`) | **100% Complete (`:8001`, `8/8` tests passing).** 5 tools: `get_brand_context(task_type, mode)`, `get_brand_guidelines`, `verify_brand_output`, `propose_brand_change` (14 labels incl. `dimensions` & `"exemplar"`), `list_my_change_requests`; non-root Dockerfile. | — |
+| **Frontend UI** (`api/app/static/`, `brand-updating/frontend/`, `brandit-onboarding/index.html`) | **In progress on `sync/frontend`.** | Wire unified UI to live endpoints in Section 4 below (no voice/mic UI). |
 
 ---
 
@@ -112,8 +112,14 @@ Sync branches: **`sync/backend`** $\leftrightarrow$ **`sync/frontend`** (both li
 
 ---
 
-## 5. `⚑ DECISIONS` Gate
+## 5. `⚑ DECISIONS` Status (All Wave 1 Decisions Locked & Shipped)
 
-* **#2 Locked:** No live Gradium voice integration; integrate existing repo modules + DeepMind + Tavily + Aikido hardening.
-* **#3 Locked (`3A`):** Embed `BrandDNA` + `<=2` contrastive `exemplars` directly inside `CompanyBrand` and auto-sync flat fields.
-* **#1 Pending:** `Vonage Verify v2` implementation (`1A`: direct `httpx` REST vs. `1B`: official `vonage` Python SDK) $\to$ unlocks Wave 1 parallel backend build (`B1`, `B2`, `B3`).
+* **#1 Locked (`1A`):** `Vonage Verify v2` via direct async `httpx` REST (`api/app/vonage_2fa.py`) with 0 new dependencies + `DEMO_2FA_BYPASS` sandbox fallback (`123456`).
+* **#2 Locked:** No live Gradium voice integration; existing repo modules + DeepMind Gemini + Tavily + Aikido hardening shipped.
+* **#3 Locked (`3A`):** `BrandDNA` + `<=2` contrastive `exemplars` embedded directly inside `CompanyBrand` with auto-synced flat fields.
+* **#4 Locked & Complete:** Wave 1 parallel backend sprint (`B1`, `B2`, `B3`) implemented, cross-service E2E verified, and pushed to `origin/sync/backend`.
+* **Additional Backend Endpoints Live for `sync/frontend`:**
+  * `POST /api/v1/auth/2fa/enroll` (auth required) `{destination}` — enrolls account for login & positioning-approval 2FA.
+  * `POST /api/v1/admin/brand/onboard` `{raw_text?, fixture_id?, working_name?, sector_override?, slider_value?, publish?}` — returns `{run_id, profile, brand_dna, scores, quarantined_items, board_html, saved, brand}`.
+  * `POST /api/v1/admin/brand/slider` `{slider_value, publish?}` — `<50ms` deterministic re-score & board HTML update.
+  * `POST /api/webhooks/company-app?run_cycle=true|false` on **`:8002`** — GitHub Release / Slack / generic webhook intake with HMAC (`X-Webhook-Secret` or `X-Hub-Signature-256`).

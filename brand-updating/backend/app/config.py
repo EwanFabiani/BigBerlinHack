@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     cycle_scheduler_enabled: bool = True
     ingest_webhook_secret: str = ""
     simulator_enabled: bool | None = None
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000,http://localhost:8002"
 
     imap_host: str = ""
     imap_port: int = 993
@@ -61,11 +62,10 @@ class Settings(BaseSettings):
     def is_simulator_enabled(self) -> bool:
         if self.simulator_enabled is not None:
             return self.simulator_enabled
-        if self.ingest_webhook_secret.strip() and not (
-            self.use_mock_tavily and self.use_mock_llm
-        ):
-            return False
-        return True
+        return not (
+            self.ingest_webhook_secret.strip()
+            and not (self.use_mock_tavily and self.use_mock_llm)
+        )
 
     @property
     def resolved_db_path(self) -> Path:

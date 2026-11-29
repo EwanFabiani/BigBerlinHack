@@ -25,6 +25,11 @@ _RUMOR_RE = re.compile(
     r"|100%\s+guaranteed\s+viral",
     re.IGNORECASE,
 )
+_REVIEW_FRICTION_RE = re.compile(
+    r"\b(?:customer(?:s)?\s+(?:report|say|complain)|user\s+review|belief\s+friction"
+    r"|mismatch\s+with\s+claim|broken\s+promise|confusing\s+onboarding)\b",
+    re.IGNORECASE,
+)
 _PIVOT_RE = re.compile(
     r"\b(?:ai[-\s]?first|rebrand(?:ing)?|reposition(?:ing)?|pivot(?:ing)?|new\s+target\s+market|strategic\s+shift)\b",
     re.IGNORECASE,
@@ -164,6 +169,33 @@ class BrandSignalEvaluator:
         combined = f"{signal.title}\n{signal.content}"
         channel = signal.channel_hint.strip().lower()
         citations = [signal.url] if signal.url else [signal.source_label]
+
+        if channel in ("reviews", "customer_feedback") or (
+            not _RUMOR_RE.search(combined) and _REVIEW_FRICTION_RE.search(combined)
+        ):
+            return self._build_single_draft_evaluation(
+                brand_context=brand_context,
+                dimension=BrandDimension.CLAIMS_AND_FACTS,
+                reliability_score=0.78,
+                reliability_reason=(
+                    "Customer review or feedback indicates belief friction against stated brand claims."
+                ),
+                title="Belief × Customer Review Friction",
+                summary=(
+                    "Customer review/feedback diverges from documented brand claims and needs human review."
+                ),
+                after_value=_crisp_after_value(
+                    signal, "Review friction detected against stated brand claims."
+                ),
+                rationale=(
+                    "Observed user feedback highlights friction or mismatch with current claims_and_facts."
+                ),
+                citations=citations,
+                risk_level=RiskLevel.MEDIUM,
+                risk_reason=(
+                    "Belief × Customer Review Friction carries moderate reputational risk and requires human review."
+                ),
+            )
 
         if _RUMOR_RE.search(combined):
             return SignalEvaluation(

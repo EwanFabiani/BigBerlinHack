@@ -1,17 +1,27 @@
-from datetime import datetime, timezone
-from typing import Annotated
+import json
+from datetime import UTC, datetime
+from typing import Annotated, Any, Literal
 from urllib.parse import urlparse
 from uuid import UUID
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, PlainSerializer, field_validator, model_validator
+
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    PlainSerializer,
+    field_validator,
+    model_validator,
+)
 
 
 def _serialize_utc(dt: datetime | None) -> str | None:
     if dt is None:
         return None
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
+        dt = dt.replace(tzinfo=UTC)
     else:
-        dt = dt.astimezone(timezone.utc)
+        dt = dt.astimezone(UTC)
     return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
@@ -22,14 +32,64 @@ OptionalUTCDatetime = Annotated[
 ]
 
 
-def _parse_dimensions(v):
-    import json
+def _parse_dimensions(v: Any) -> dict[str, str]:
     if isinstance(v, str):
         try:
             v = json.loads(v or "{}")
         except ValueError:
             return {}
     return v if isinstance(v, dict) else {}
+
+
+def _parse_brand_dna_json(raw: Any) -> dict[str, Any] | None:
+    if isinstance(raw, dict):
+        return raw
+    if isinstance(raw, str) and raw.strip():
+        try:
+            parsed = json.loads(raw)
+            return parsed if isinstance(parsed, dict) else None
+        except ValueError:
+            return None
+    return None
+
+
+def _hydrate_brand_payload(data: Any) -> Any:
+    """Hydrate brand_dna and exemplars from CompanyBrand ORM fields or dict payloads."""
+    if isinstance(data, dict):
+        payload = dict(data)
+    elif hasattr(data, "name") and hasattr(data, "dimensions"):
+        payload = {
+            "name": data.name,
+            "font": data.font,
+            "primary_color": data.primary_color,
+            "secondary_color": data.secondary_color,
+            "story": data.story,
+            "target_customers": data.target_customers,
+            "values": data.values,
+            "dimensions": data.dimensions,
+            "version": data.version,
+        }
+        if hasattr(data, "company_id"):
+            payload["company_id"] = data.company_id
+        if hasattr(data, "updated_at"):
+            payload["updated_at"] = data.updated_at
+        if hasattr(data, "brand_dna_json"):
+            payload["brand_dna"] = _parse_brand_dna_json(data.brand_dna_json)
+    else:
+        return data
+
+    if payload.get("brand_dna") is None and "brand_dna_json" in payload:
+        payload["brand_dna"] = _parse_brand_dna_json(payload.get("brand_dna_json"))
+
+    brand_dna = payload.get("brand_dna")
+    if isinstance(brand_dna, dict) and not payload.get("exemplars"):
+        raw_ex = brand_dna.get("exemplars")
+        if isinstance(raw_ex, list):
+            payload["exemplars"] = raw_ex
+    elif payload.get("exemplars") is None:
+        payload["exemplars"] = []
+
+    return payload
 
 
 DIMENSION_KEYS = (
@@ -47,7 +107,7 @@ class HealthResponse(BaseModel):
     database: str
 
 
-# --- Auth Schemas ---
+# --- Auth & Vonage 2FA Schemas ---
 
 
 class RegisterRequest(BaseModel):
@@ -72,11 +132,61 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=1, max_length=128)
+    step_up_token: str | None = None
 
     @field_validator("email")
     @classmethod
     def normalize_email(cls, v: EmailStr) -> str:
         return str(v).strip().lower()
+
+
+class TwoFactorStartRequest(BaseModel):
+    destination: str = Field(min_length=3, max_length=255)
+    channel: Literal["sms", "email"] = "sms"
+    purpose: Literal["login", "approve_change", "enroll"] = "login"
+
+    @field_validator("destination")
+    @classmethod
+    def clean_destination(cls, v: str) -> str:
+        cleaned = v.strip()
+        if len(cleaned) < 3:
+            raise ValueError("Destination must be at least 3 characters")
+        return cleaned
+
+
+class TwoFactorStartResponse(BaseModel):
+    request_id: str
+    channel: str
+    purpose: str
+    demo_mode: bool
+
+
+class TwoFactorVerifyRequest(BaseModel):
+    request_id: str = Field(min_length=1, max_length=128)
+    code: str = Field(min_length=1, max_length=32)
+
+
+class TwoFactorVerifyResponse(BaseModel):
+    verified: bool
+    step_up_token: str
+    expires_in: int
+
+
+class TwoFactorEnrollRequest(BaseModel):
+    destination: str = Field(min_length=3, max_length=255)
+
+    @field_validator("destination")
+    @classmethod
+    def clean_destination(cls, v: str) -> str:
+        cleaned = v.strip()
+        if len(cleaned) < 3:
+            raise ValueError("Destination must be at least 3 characters")
+        return cleaned
+
+
+class TwoFactorEnrollResponse(BaseModel):
+    enrolled: bool
+    two_factor_destination: str
 
 
 class CompanyProfileResponse(BaseModel):
@@ -173,13 +283,65 @@ class AdminBrandResponse(BaseModel):
     target_customers: str
     values: str
     dimensions: dict[str, str] = Field(default_factory=dict)
+    brand_dna: dict[str, Any] | None = None
+    exemplars: list[dict[str, Any]] = Field(default_factory=list)
     version: int = 1
+    updated_at: UTCDatetime
+
+    @model_validator(mode="before")
+    @classmethod
+    def hydrate_brand_dna(cls, data: Any) -> Any:
+        return _hydrate_brand_payload(data)
 
     @field_validator("dimensions", mode="before")
     @classmethod
-    def parse_dimensions(cls, v):
+    def parse_dimensions(cls, v: Any) -> dict[str, str]:
         return _parse_dimensions(v)
-    updated_at: UTCDatetime
+
+
+class BrandOnboardRequest(BaseModel):
+    raw_text: str = ""
+    fixture_id: str | None = None
+    working_name: str | None = None
+    sector_override: str | None = None
+    slider_value: int | None = Field(default=None, ge=0, le=100)
+    publish: bool = True
+
+
+class BrandOnboardResponse(BaseModel):
+    run_id: str
+    profile: dict[str, Any]
+    brand_dna: dict[str, Any]
+    scores: dict[str, Any]
+    quarantined_items: list[dict[str, Any]] = Field(default_factory=list)
+    board_html: str
+    saved: bool
+    brand: AdminBrandResponse | None = None
+
+
+class BrandSliderRequest(BaseModel):
+    slider_value: int = Field(ge=0, le=100)
+    publish: bool = True
+
+
+class BrandSliderResponse(BaseModel):
+    brand_dna: dict[str, Any]
+    scores: dict[str, Any]
+    board_html: str
+    version: int
+
+
+class BrandCrawlRequest(BaseModel):
+    url: str = Field(min_length=1, max_length=2048)
+    publish: bool = False
+
+
+class BrandCrawlResponse(BaseModel):
+    url: str
+    accepted: list[dict[str, Any]] = Field(default_factory=list)
+    quarantined: list[dict[str, Any]] = Field(default_factory=list)
+    extracted: dict[str, Any] = Field(default_factory=dict)
+    brand: AdminBrandResponse | None = None
 
 
 # --- Admin Logo Schemas ---
@@ -254,7 +416,7 @@ class EmployeeListItemResponse(BaseModel):
     revoked_at: OptionalUTCDatetime
 
 
-# --- Employee Read-Only Schemas ---
+# --- Employee Read-Only & Verification Schemas ---
 
 
 class EmployeeBrandResponse(BaseModel):
@@ -268,13 +430,20 @@ class EmployeeBrandResponse(BaseModel):
     target_customers: str
     values: str
     dimensions: dict[str, str] = Field(default_factory=dict)
+    brand_dna: dict[str, Any] | None = None
+    exemplars: list[dict[str, Any]] = Field(default_factory=list)
     version: int = 1
+    updated_at: UTCDatetime
+
+    @model_validator(mode="before")
+    @classmethod
+    def hydrate_brand_dna(cls, data: Any) -> Any:
+        return _hydrate_brand_payload(data)
 
     @field_validator("dimensions", mode="before")
     @classmethod
-    def parse_dimensions(cls, v):
+    def parse_dimensions(cls, v: Any) -> dict[str, str]:
         return _parse_dimensions(v)
-    updated_at: UTCDatetime
 
 
 class EmployeeLogoResponse(BaseModel):
@@ -296,11 +465,18 @@ class EmployeeContextBrand(BaseModel):
     target_customers: str
     values: str
     dimensions: dict[str, str] = Field(default_factory=dict)
+    brand_dna: dict[str, Any] | None = None
+    exemplars: list[dict[str, Any]] = Field(default_factory=list)
     version: int = 1
+
+    @model_validator(mode="before")
+    @classmethod
+    def hydrate_brand_dna(cls, data: Any) -> Any:
+        return _hydrate_brand_payload(data)
 
     @field_validator("dimensions", mode="before")
     @classmethod
-    def parse_dimensions(cls, v):
+    def parse_dimensions(cls, v: Any) -> dict[str, str]:
         return _parse_dimensions(v)
 
 
@@ -308,6 +484,25 @@ class EmployeeContextResponse(BaseModel):
     company_username: str
     brand: EmployeeContextBrand | None
     logos: list[EmployeeLogoResponse]
+    playbook: dict[str, Any] = Field(default_factory=dict)
+
+
+class EmployeeVerifyRequest(BaseModel):
+    content: str = Field(min_length=1)
+    task_type: str = "general"
+    mode: Literal["80_guardrail", "20_creative"] = "80_guardrail"
+
+
+class EmployeeVerifyResponse(BaseModel):
+    passed: bool
+    score: float
+    mode: str
+    task_type: str
+    hard_violations: list[dict[str, Any]] = Field(default_factory=list)
+    soft_notes: list[str] = Field(default_factory=list)
+    human_review_required: bool
+    escalation_reason: str | None = None
+    auto_fixes: list[str] = Field(default_factory=list)
 
 
 # --- Brand Change Request Schemas ---
@@ -323,12 +518,19 @@ BRAND_FIELD_MAX_LENGTHS: dict[str, int | None] = {
     "values": None,
 }
 
+ALLOWED_CHANGE_LABELS: dict[str, int | None] = {
+    **BRAND_FIELD_MAX_LENGTHS,
+    **{k: None for k in DIMENSION_KEYS},
+    "exemplar": None,
+}
+
 BRAND_LABEL_ALIASES: dict[str, str] = {
     "company_name": "name",
     "companyname": "name",
     "primarycolor": "primary_color",
     "secondarycolor": "secondary_color",
     "targetcustomers": "target_customers",
+    "exemplars": "exemplar",
 }
 
 
@@ -341,8 +543,8 @@ class ChangeRequestCreateRequest(BaseModel):
     def normalize_and_validate_label(cls, v: str) -> str:
         normalized = v.strip().lower().replace("-", "_").replace(" ", "_")
         normalized = BRAND_LABEL_ALIASES.get(normalized, normalized)
-        if normalized not in BRAND_FIELD_MAX_LENGTHS:
-            allowed = ", ".join(BRAND_FIELD_MAX_LENGTHS.keys())
+        if normalized not in ALLOWED_CHANGE_LABELS:
+            allowed = ", ".join(ALLOWED_CHANGE_LABELS.keys())
             raise ValueError(f"Invalid label. Allowed labels: {allowed}")
         return normalized
 
@@ -351,7 +553,7 @@ class ChangeRequestCreateRequest(BaseModel):
         cleaned = self.new_value.strip()
         if not cleaned:
             raise ValueError("new_value cannot be empty")
-        max_len = BRAND_FIELD_MAX_LENGTHS[self.label]
+        max_len = ALLOWED_CHANGE_LABELS[self.label]
         if max_len is not None and len(cleaned) > max_len:
             raise ValueError(
                 f"new_value for '{self.label}' cannot exceed {max_len} characters"

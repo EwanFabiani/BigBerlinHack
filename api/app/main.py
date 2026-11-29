@@ -1,9 +1,8 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
@@ -32,13 +31,24 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Dev-friendly CORS so the frontend also works when opened from another origin.
+settings = get_settings()
+allowed_origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=allowed_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next) -> Response:
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    return response
 
 
 @app.get("/health", response_model=HealthResponse, tags=["System"])
@@ -60,10 +70,10 @@ def health_check(session: DbSession) -> HealthResponse:
     tags=["Onboarding"],
 )
 def get_brand_skill() -> PlainTextResponse:
-    settings = get_settings()
+    cfg = get_settings()
     content = render_brand_skill_markdown(
-        public_api_url=settings.public_api_url,
-        public_mcp_url=settings.public_mcp_url,
+        public_api_url=cfg.public_api_url,
+        public_mcp_url=cfg.public_mcp_url,
     )
     return PlainTextResponse(content=content, media_type="text/markdown; charset=utf-8")
 

@@ -118,18 +118,17 @@ class CycleRunner:
         async with self._lock:
             cycle_id = f"cyc-{uuid.uuid4().hex[:10]}"
             started_at = utc_now_iso()
-            with self.db.connect() as conn:
-                with self.db.immediate_transaction(conn):
-                    conn.execute(
-                        """
+            with self.db.connect() as conn, self.db.immediate_transaction(conn):
+                conn.execute(
+                    """
                         INSERT INTO cycle_runs (
                             id, trigger, status, signals_fetched, signals_new,
                             updates_created, auto_applied_count, pending_review_count,
                             filtered_count, error_message, started_at, finished_at
                         ) VALUES (?, ?, ?, 0, 0, 0, 0, 0, 0, NULL, ?, NULL)
                         """,
-                        (cycle_id, trigger.value, "running", started_at),
-                    )
+                    (cycle_id, trigger.value, "running", started_at),
+                )
 
             signals_fetched = 0
             signals_new = 0
@@ -149,7 +148,7 @@ class CycleRunner:
                 for source in sources:
                     try:
                         candidates = await self.registry.fetch_source(source, brand_ctx)
-                    except Exception as exc:
+                    except Exception as exc:  # noqa: BLE001
                         logger.warning(
                             "Source '%s' (%s) failed during cycle %s: %s",
                             source.id,
@@ -181,10 +180,9 @@ class CycleRunner:
                                 filtered_count += 1
 
                 finished_at = utc_now_iso()
-                with self.db.connect() as conn:
-                    with self.db.immediate_transaction(conn):
-                        conn.execute(
-                            """
+                with self.db.connect() as conn, self.db.immediate_transaction(conn):
+                    conn.execute(
+                        """
                             UPDATE cycle_runs
                             SET status = ?, signals_fetched = ?, signals_new = ?,
                                 updates_created = ?, auto_applied_count = ?,
@@ -192,30 +190,29 @@ class CycleRunner:
                                 finished_at = ?
                             WHERE id = ?
                             """,
-                            (
-                                "completed",
-                                signals_fetched,
-                                signals_new,
-                                updates_created,
-                                auto_applied_count,
-                                pending_review_count,
-                                filtered_count,
-                                finished_at,
-                                cycle_id,
-                            ),
-                        )
-                        row = conn.execute(
-                            "SELECT * FROM cycle_runs WHERE id = ?", (cycle_id,)
-                        ).fetchone()
+                        (
+                            "completed",
+                            signals_fetched,
+                            signals_new,
+                            updates_created,
+                            auto_applied_count,
+                            pending_review_count,
+                            filtered_count,
+                            finished_at,
+                            cycle_id,
+                        ),
+                    )
+                    row = conn.execute(
+                        "SELECT * FROM cycle_runs WHERE id = ?", (cycle_id,)
+                    ).fetchone()
                 assert row is not None
                 return self.db._row_to_cycle_run(row)
 
             except Exception as exc:
                 finished_at = utc_now_iso()
-                with self.db.connect() as conn:
-                    with self.db.immediate_transaction(conn):
-                        conn.execute(
-                            """
+                with self.db.connect() as conn, self.db.immediate_transaction(conn):
+                    conn.execute(
+                        """
                             UPDATE cycle_runs
                             SET status = ?, signals_fetched = ?, signals_new = ?,
                                 updates_created = ?, auto_applied_count = ?,
@@ -223,17 +220,17 @@ class CycleRunner:
                                 error_message = ?, finished_at = ?
                             WHERE id = ?
                             """,
-                            (
-                                "failed",
-                                signals_fetched,
-                                signals_new,
-                                updates_created,
-                                auto_applied_count,
-                                pending_review_count,
-                                filtered_count,
-                                str(exc),
-                                finished_at,
-                                cycle_id,
-                            ),
-                        )
+                        (
+                            "failed",
+                            signals_fetched,
+                            signals_new,
+                            updates_created,
+                            auto_applied_count,
+                            pending_review_count,
+                            filtered_count,
+                            str(exc),
+                            finished_at,
+                            cycle_id,
+                        ),
+                    )
                 raise

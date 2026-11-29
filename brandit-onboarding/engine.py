@@ -494,8 +494,10 @@ def history_agent(job, cid, url, ctx):
     host = ctx["host"]
     q = "https://web.archive.org/cdx/search/cdx?" + urllib.parse.urlencode({"url": host, "output": "json", "limit": 1, "fl": "timestamp,original", "filter": "statuscode:200", "collapse": "timestamp:6"})
     try:
+        if urllib.parse.urlparse(q).scheme not in ("http", "https"):
+            raise ValueError("Invalid archive URL scheme")
         req = urllib.request.Request(q, headers={"User-Agent": S["UA"]})
-        with urllib.request.urlopen(req, timeout=12) as r: rows = json.loads(r.read())
+        with urllib.request.urlopen(req, timeout=12) as r: rows = json.loads(r.read())  # nosec B310
         src(job, "history", q, "Internet Archive CDX (first snapshot)", "ok")
     except Exception as e:
         src(job, "history", q, "Internet Archive CDX (first snapshot)", "failed", detail=str(e)[:100])
@@ -538,9 +540,12 @@ def llm(messages):
     key = os.environ.get("LLM_API_KEY")
     if not key: return None
     base = os.environ.get("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+    target_url = base + "/chat/completions"
+    if urllib.parse.urlparse(target_url).scheme not in ("http", "https"):
+        raise ValueError("LLM_BASE_URL must use http or https")
     body = json.dumps({"model": os.environ.get("LLM_MODEL", "gpt-4o-mini"), "messages": messages, "max_tokens": 400, "temperature": 0.7}).encode()
-    req = urllib.request.Request(base + "/chat/completions", body, {"Content-Type": "application/json", "Authorization": "Bearer " + key})
-    with urllib.request.urlopen(req, timeout=40) as r: return json.loads(r.read())["choices"][0]["message"]["content"].strip()
+    req = urllib.request.Request(target_url, body, {"Content-Type": "application/json", "Authorization": "Bearer " + key})
+    with urllib.request.urlopen(req, timeout=40) as r: return json.loads(r.read())["choices"][0]["message"]["content"].strip()  # nosec B310
 
 
 
@@ -554,7 +559,13 @@ def brand_payload(cid):
     nv = lambda r: json.loads(r["normalized_value"]) if r["normalized_value"] else {}
     cols = sorted((nv(r) for r in g("color_palettes")), key=lambda x: -x.get("css_occurrences", 0))
     prim = [x["hex"] for x in cols if x.get("role") == "primary"]
-    other = [x["hex"] for x in cols if x["hex"] not in prim[:1]]
+    has_two_recurring = sum(1 for x in cols if x.get("css_occurrences", 0) >= 2) >= 2
+    other = [
+        x["hex"]
+        for x in cols
+        if x["hex"] not in prim[:1]
+        and not (has_two_recurring and x.get("css_occurrences", 0) == 1)
+    ]
     pos = next((r["content"] for r in g("brand_strategy")), "") or ""
     rules = [r["title"] for r in g("writing_rules")]
     pats = {r["sub"]: nv(r) for r in g("copywriting_patterns")}
@@ -578,11 +589,14 @@ def publish(cid):
     """POST an das zentrale Brand-API. Zugang nur über Umgebungsvariablen BRAND_API_URL und BRAND_API_TOKEN."""
     base, tok = os.environ.get("BRAND_API_URL", "").rstrip("/"), os.environ.get("BRAND_API_TOKEN", "")
     if not base or not tok: return 503, {"error": "Central Brand API not configured (set BRAND_API_URL and BRAND_API_TOKEN). Nothing was sent."}
+    target_url = base + "/api/v1/admin/brand/import"
+    if urllib.parse.urlparse(target_url).scheme not in ("http", "https"):
+        return 400, {"error": "BRAND_API_URL must use http or https"}
     payload = brand_payload(cid)
-    req = urllib.request.Request(base + "/api/v1/admin/brand/import", data=json.dumps(payload).encode(), method="POST",
+    req = urllib.request.Request(target_url, data=json.dumps(payload).encode(), method="POST",
                                  headers={"Content-Type": "application/json", "Authorization": "Bearer " + tok})
     try:
-        with urllib.request.urlopen(req, timeout=20) as r: return 200, {"sent": payload, "central": json.loads(r.read())}
+        with urllib.request.urlopen(req, timeout=20) as r: return 200, {"sent": payload, "central": json.loads(r.read())}  # nosec B310
     except urllib.error.HTTPError as e: return e.code, {"error": "Central API rejected the import", "detail": e.read().decode()[:400]}
     except Exception as e: return 502, {"error": "Central API unreachable: " + str(e)[:120]}
 

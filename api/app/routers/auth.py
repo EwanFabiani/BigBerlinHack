@@ -1,4 +1,7 @@
-from fastapi import APIRouter, HTTPException, status
+from datetime import UTC, timedelta
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import or_, select
 
@@ -6,17 +9,26 @@ from app.auth import (
     CurrentCompany,
     DbSession,
     create_admin_access_token,
+    create_step_up_token,
     hash_password,
     verify_password,
+    verify_step_up_token,
 )
-from app.models import CompanyAccount, CompanyPassword
+from app.models import CompanyAccount, CompanyPassword, TwoFactorChallenge, utc_now
 from app.schemas import (
     CompanyProfileResponse,
     LoginRequest,
     LoginResponse,
     RegisterRequest,
     RegisterResponse,
+    TwoFactorEnrollRequest,
+    TwoFactorEnrollResponse,
+    TwoFactorStartRequest,
+    TwoFactorStartResponse,
+    TwoFactorVerifyRequest,
+    TwoFactorVerifyResponse,
 )
+from app.vonage_2fa import VonageVerifyClient, VonageVerifyError, get_vonage_client
 
 router = APIRouter(prefix="/api/v1/auth", tags=["Company Authentication"])
 
@@ -103,6 +115,9 @@ def login_company(payload: LoginRequest, session: DbSession) -> LoginResponse:
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+    if (company_password.two_factor_destination or "").strip():
+        verify_step_up_token(payload.step_up_token)
+
     access_token, expires_in = create_admin_access_token(company.id)
     return LoginResponse(
         access_token=access_token,
@@ -118,3 +133,134 @@ def login_company(payload: LoginRequest, session: DbSession) -> LoginResponse:
 )
 def get_me(current_company: CurrentCompany) -> CompanyProfileResponse:
     return CompanyProfileResponse.model_validate(current_company)
+
+
+@router.post(
+    "/2fa/start",
+    response_model=TwoFactorStartResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def start_two_factor(
+    payload: TwoFactorStartRequest,
+    session: DbSession,
+    vonage: Annotated[VonageVerifyClient, Depends(get_vonage_client)],
+) -> TwoFactorStartResponse:
+    try:
+        request_id, demo_mode = await vonage.start_verification(
+            destination=payload.destination,
+            channel=payload.channel,
+        )
+    except VonageVerifyError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=str(exc),
+        ) from exc
+
+    challenge = TwoFactorChallenge(
+        request_id=request_id,
+        destination=payload.destination,
+        channel=payload.channel,
+        purpose=payload.purpose,
+        is_demo=demo_mode,
+        expires_at=utc_now() + timedelta(minutes=10),
+    )
+    session.add(challenge)
+    session.commit()
+
+    return TwoFactorStartResponse(
+        request_id=request_id,
+        channel=payload.channel,
+        purpose=payload.purpose,
+        demo_mode=demo_mode,
+    )
+
+
+@router.post(
+    "/2fa/verify",
+    response_model=TwoFactorVerifyResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def verify_two_factor(
+    payload: TwoFactorVerifyRequest,
+    session: DbSession,
+    vonage: Annotated[VonageVerifyClient, Depends(get_vonage_client)],
+) -> TwoFactorVerifyResponse:
+    challenge = session.exec(
+        select(TwoFactorChallenge).where(
+            TwoFactorChallenge.request_id == payload.request_id.strip()
+        )
+    ).first()
+    if challenge is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="2FA challenge not found",
+        )
+
+    expires_at = challenge.expires_at
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=UTC)
+    if expires_at < utc_now():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="2FA challenge has expired",
+        )
+
+    try:
+        verified = await vonage.check_verification(
+            request_id=challenge.request_id,
+            code=payload.code,
+            is_demo=challenge.is_demo,
+        )
+    except VonageVerifyError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=str(exc),
+        ) from exc
+
+    if not verified:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid verification code",
+        )
+
+    challenge.verified_at = utc_now()
+    session.add(challenge)
+    session.commit()
+
+    step_up_token, expires_in = create_step_up_token(
+        subject=challenge.destination,
+        purpose=challenge.purpose,
+        expires_in=600,
+    )
+    return TwoFactorVerifyResponse(
+        verified=True,
+        step_up_token=step_up_token,
+        expires_in=expires_in,
+    )
+
+
+@router.post(
+    "/2fa/enroll",
+    response_model=TwoFactorEnrollResponse,
+    status_code=status.HTTP_200_OK,
+)
+def enroll_two_factor(
+    payload: TwoFactorEnrollRequest,
+    current_company: CurrentCompany,
+    session: DbSession,
+) -> TwoFactorEnrollResponse:
+    company_password = session.get(CompanyPassword, current_company.id)
+    if company_password is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Company credentials not found",
+        )
+    company_password.two_factor_destination = payload.destination
+    company_password.updated_at = utc_now()
+    session.add(company_password)
+    session.commit()
+
+    return TwoFactorEnrollResponse(
+        enrolled=True,
+        two_factor_destination=company_password.two_factor_destination,
+    )

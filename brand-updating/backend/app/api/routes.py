@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import hashlib
 import hmac
-from typing import Literal
+import json
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Body, Header, HTTPException, Query, Request, Response
 
@@ -16,6 +18,7 @@ from app.schemas import (
     BrandContextSnapshot,
     BrandUpdateOut,
     CandidateSignal,
+    CompanyAppWebhookResponse,
     CycleRunOut,
     CycleRunRequest,
     CycleStatusOut,
@@ -67,6 +70,157 @@ def _verify_webhook_secret(settings: Settings, provided_secret: str | None) -> b
     if not configured or provided_secret is None:
         return False
     return hmac.compare_digest(provided_secret, configured)
+
+
+def _verify_company_app_auth(
+    settings: Settings,
+    raw_body: bytes,
+    provided_secret: str | None,
+    hub_signature_256: str | None,
+) -> bool:
+    configured = settings.ingest_webhook_secret.strip()
+    if not configured:
+        return True
+    if provided_secret is not None and hmac.compare_digest(provided_secret, configured):
+        return True
+    if hub_signature_256 is not None:
+        sig = hub_signature_256.strip().lower()
+        if sig.startswith("sha256="):
+            expected = (
+                "sha256="
+                + hmac.new(
+                    configured.encode("utf-8"),
+                    raw_body,
+                    hashlib.sha256,
+                ).hexdigest()
+            )
+            return hmac.compare_digest(sig, expected)
+    return False
+
+
+def _normalize_company_app_payload(payload: dict[str, Any]) -> CandidateSignal:
+    now = utc_now_iso()
+
+    # (a) GitHub Release payload
+    release = payload.get("release")
+    if isinstance(release, dict):
+        action = str(payload.get("action") or "published").strip()
+        tag_name = str(release.get("tag_name") or "").strip()
+        rel_name = str(release.get("name") or tag_name or "Release").strip()
+        body = str(release.get("body") or "").strip()
+        html_url = release.get("html_url")
+        repo = (
+            payload.get("repository")
+            if isinstance(payload.get("repository"), dict)
+            else {}
+        )
+        repo_name = str(repo.get("full_name") or "").strip()
+        author_obj = (
+            release.get("author") if isinstance(release.get("author"), dict) else {}
+        )
+        author = str(author_obj.get("login") or repo_name or "GitHub Release").strip()
+        base_title = f"{repo_name} {rel_name}".strip() if repo_name else rel_name
+        title = (
+            f"{base_title} ({tag_name})"
+            if tag_name and tag_name not in base_title
+            else base_title
+        )
+        content = body or f"GitHub release {action}: {rel_name} ({tag_name or 'untagged'})."
+        published_at = str(
+            release.get("published_at") or release.get("created_at") or now
+        )
+        source_label = (
+            f"GitHub Release ({repo_name})" if repo_name else "GitHub Release"
+        )
+        return CandidateSignal(
+            source_id=payload.get("source_id"),
+            source_label=source_label,
+            channel_hint="github",
+            author=author,
+            url=str(html_url) if html_url else None,
+            title=title[:300],
+            content=content,
+            published_at=published_at,
+            provenance_verified=True,
+            raw_meta={
+                "ingest_type": "company_app",
+                "provider": "github_release",
+                "action": action,
+                "tag_name": tag_name,
+            },
+        )
+
+    # (b) Slack Announcement payload
+    event_obj = payload.get("event") if isinstance(payload.get("event"), dict) else None
+    slack_text: str | None = None
+    if event_obj is not None and isinstance(event_obj.get("text"), str):
+        slack_text = event_obj["text"]
+    elif isinstance(payload.get("text"), str) and not payload.get("content"):
+        slack_text = payload["text"]
+
+    if slack_text is not None and slack_text.strip():
+        cleaned_text = slack_text.strip()
+        channel = str(
+            (event_obj or {}).get("channel") or payload.get("channel") or "announcements"
+        ).strip()
+        user = str(
+            (event_obj or {}).get("user")
+            or payload.get("user")
+            or payload.get("username")
+            or "slack-bot"
+        ).strip()
+        first_line = cleaned_text.splitlines()[0][:100]
+        title = str(payload.get("title") or f"Slack #{channel}: {first_line}").strip()
+        return CandidateSignal(
+            source_id=payload.get("source_id"),
+            source_label=f"Slack #{channel}",
+            channel_hint=str(payload.get("channel_hint") or "slack").strip(),
+            author=user,
+            url=str(payload["url"]) if payload.get("url") else None,
+            title=title[:300],
+            content=cleaned_text,
+            published_at=str(payload.get("published_at") or now),
+            provenance_verified=True,
+            raw_meta={
+                "ingest_type": "company_app",
+                "provider": "slack",
+                "channel": channel,
+                "ts": (event_obj or {}).get("ts") or payload.get("ts"),
+            },
+        )
+
+    # (c) Generic app event payload
+    title_val = str(payload.get("title") or "").strip()
+    content_val = str(payload.get("content") or payload.get("summary") or "").strip()
+    if not title_val and not content_val:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Unsupported company-app webhook payload: provide a GitHub release, "
+                "Slack text, or title/content."
+            ),
+        )
+    source_app = str(
+        payload.get("source_app") or payload.get("source_label") or "Company App"
+    ).strip()
+    channel_hint = str(payload.get("channel_hint") or "company_app").strip()
+    author = str(payload.get("author") or source_app).strip()
+    return CandidateSignal(
+        source_id=payload.get("source_id"),
+        source_label=source_app,
+        channel_hint=channel_hint,
+        author=author,
+        sender_email=payload.get("sender_email"),
+        url=str(payload["url"]) if payload.get("url") else None,
+        title=(title_val or content_val[:120])[:300],
+        content=content_val or title_val,
+        published_at=str(payload.get("published_at") or now),
+        provenance_verified=True,
+        raw_meta={
+            "ingest_type": "company_app",
+            "provider": source_app,
+        },
+    )
 
 
 def _build_simulator_signal(payload: SimulatorInjectRequest) -> CandidateSignal:
@@ -244,7 +398,8 @@ async def get_cycle_status(request: Request) -> CycleStatusOut:
 
 @router.post("/cycle/run", response_model=CycleRunOut)
 async def trigger_cycle_run(
-    request: Request, payload: CycleRunRequest | None = Body(default=None)
+    request: Request,
+    payload: Annotated[CycleRunRequest | None, Body()] = None,
 ) -> CycleRunOut:
     try:
         return await _cycle_runner(request).run_cycle(
@@ -291,6 +446,60 @@ async def ingest_event(
     return await _cycle_runner(request).ingest_signal(candidate)
 
 
+@router.post("/webhooks/company-app", response_model=CompanyAppWebhookResponse)
+async def ingest_company_app_webhook(
+    request: Request,
+    run_cycle: Annotated[bool, Query()] = False,
+    x_webhook_secret: Annotated[
+        str | None, Header(alias="X-Webhook-Secret")
+    ] = None,
+    x_hub_signature_256: Annotated[
+        str | None, Header(alias="X-Hub-Signature-256")
+    ] = None,
+) -> CompanyAppWebhookResponse:
+    raw_body = await request.body()
+    settings = _settings(request)
+    if not _verify_company_app_auth(
+        settings, raw_body, x_webhook_secret, x_hub_signature_256
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or missing company-app webhook authentication.",
+        )
+
+    try:
+        payload = json.loads(raw_body.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise HTTPException(
+            status_code=422, detail="Request body must be valid JSON."
+        ) from exc
+
+    if not isinstance(payload, dict):
+        raise HTTPException(
+            status_code=422, detail="Request body must be a JSON object."
+        )
+
+    candidate = _normalize_company_app_payload(payload)
+    runner = _cycle_runner(request)
+    ingest_res = await runner.ingest_signal(candidate)
+
+    cycle_id: str | None = None
+    should_run_cycle = bool(run_cycle or payload.get("run_cycle"))
+    if should_run_cycle:
+        try:
+            cycle_run = await runner.run_cycle(trigger=CycleTrigger.WEBHOOK)
+            cycle_id = cycle_run.id
+        except CycleAlreadyRunningError:
+            cycle_id = None
+
+    return CompanyAppWebhookResponse(
+        accepted=True,
+        deduplicated=ingest_res.deduplicated,
+        signal_id=ingest_res.signal_id,
+        cycle_id=cycle_id,
+    )
+
+
 @router.post("/simulator/inject", response_model=IngestResponse)
 async def simulator_inject(
     request: Request, payload: SimulatorInjectRequest
@@ -318,7 +527,7 @@ async def list_updates(
 async def approve_update(
     request: Request,
     update_id: str,
-    payload: ApproveRequest | None = Body(default=None),
+    payload: Annotated[ApproveRequest | None, Body()] = None,
 ) -> BrandUpdateOut:
     req = payload or ApproveRequest()
     try:
@@ -339,7 +548,7 @@ async def approve_update(
 async def reject_update(
     request: Request,
     update_id: str,
-    payload: RejectRequest | None = Body(default=None),
+    payload: Annotated[RejectRequest | None, Body()] = None,
 ) -> BrandUpdateOut:
     req = payload or RejectRequest()
     try:
@@ -354,7 +563,7 @@ async def reject_update(
 async def undo_update(
     request: Request,
     update_id: str,
-    payload: UndoRequest | None = Body(default=None),
+    payload: Annotated[UndoRequest | None, Body()] = None,
 ) -> BrandUpdateOut:
     req = payload or UndoRequest()
     try:

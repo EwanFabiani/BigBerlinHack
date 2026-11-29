@@ -1,4 +1,4 @@
-"""MCP server exposing strictly 4 employee-scoped Brand API tools."""
+"""MCP server exposing strictly 5 employee-scoped Brand API tools."""
 
 import os
 import sys
@@ -10,9 +10,8 @@ _CURRENT_DIR = Path(__file__).resolve().parent
 if str(_CURRENT_DIR) not in sys.path:
     sys.path.insert(0, str(_CURRENT_DIR))
 
-from mcp.server.fastmcp import Context, FastMCP  # noqa: E402
-
-from client import BrandApiClient  # noqa: E402
+from client import BrandApiClient
+from mcp.server.fastmcp import Context, FastMCP
 
 BrandLabel = Literal[
     "name",
@@ -22,7 +21,17 @@ BrandLabel = Literal[
     "story",
     "target_customers",
     "values",
+    "positioning",
+    "tone_of_voice",
+    "messaging_pillars",
+    "visual_social_style",
+    "claims_and_facts",
+    "dos_and_donts",
+    "exemplar",
 ]
+
+TaskType = Literal["general", "ui", "copy", "social", "deck"]
+BrandMode = Literal["80_guardrail", "20_creative"]
 
 mcp = FastMCP(
     "b2b-company-brand",
@@ -36,13 +45,15 @@ def _resolve_client(ctx: Context | None) -> BrandApiClient:
     token = ""
     if ctx is not None:
         try:
-            request = ctx.request_context.request
-            if request is not None and hasattr(request, "headers"):
-                auth_header = request.headers.get("authorization", "")
-                if auth_header.lower().startswith("bearer "):
-                    token = auth_header[7:].strip()
-        except Exception:
-            pass
+            request_context = ctx.request_context
+        except (AttributeError, LookupError, ValueError):
+            request_context = None
+        request = getattr(request_context, "request", None) if request_context is not None else None
+        headers = getattr(request, "headers", None) if request is not None else None
+        if headers is not None:
+            auth_header = str(headers.get("authorization", ""))
+            if auth_header.lower().startswith("bearer "):
+                token = auth_header[7:].strip()
 
     if not token:
         token = os.environ.get("BRAND_EMPLOYEE_TOKEN", "").strip()
@@ -51,15 +62,34 @@ def _resolve_client(ctx: Context | None) -> BrandApiClient:
 
 
 @mcp.tool()
-async def get_brand_context(ctx: Context) -> dict[str, Any]:
-    """Fetch the company's username, full brand profile, and all logos in one round-trip."""
-    return await _resolve_client(ctx).get_context()
+async def get_brand_context(
+    ctx: Context,
+    task_type: TaskType = "general",
+    mode: BrandMode = "80_guardrail",
+) -> dict[str, Any]:
+    """Fetch the company's username, full brand profile, logos, and task-scoped brand playbook."""
+    return await _resolve_client(ctx).get_context(task_type=task_type, mode=mode)
 
 
 @mcp.tool()
 async def get_brand_guidelines(ctx: Context) -> dict[str, Any]:
     """Fetch the company's brand identity, typography, colors, story, target customers, and values."""
     return await _resolve_client(ctx).get_brand()
+
+
+@mcp.tool()
+async def verify_brand_output(
+    content: str,
+    ctx: Context,
+    task_type: TaskType = "general",
+    mode: BrandMode = "80_guardrail",
+) -> dict[str, Any]:
+    """Run deterministic token, contrast, and refusal validation plus taste/human-escalation gating."""
+    return await _resolve_client(ctx).verify_output(
+        content=content,
+        task_type=task_type,
+        mode=mode,
+    )
 
 
 @mcp.tool()

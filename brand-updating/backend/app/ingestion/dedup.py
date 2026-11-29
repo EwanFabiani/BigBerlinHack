@@ -75,10 +75,9 @@ def insert_signal_if_new(
     ingested_at = utc_now_iso()
     raw_meta_json = json.dumps(signal.raw_meta)
 
-    with db.connect() as conn:
-        with db.immediate_transaction(conn):
-            cursor = conn.execute(
-                """
+    with db.connect() as conn, db.immediate_transaction(conn):
+        cursor = conn.execute(
+            """
                 INSERT INTO raw_signals (
                     id, source_id, source_label, channel_hint, author, sender_email,
                     url, title, content, content_hash, published_at, ingested_at,
@@ -87,28 +86,28 @@ def insert_signal_if_new(
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(content_hash) DO NOTHING
                 """,
-                (
-                    signal_id,
-                    signal.source_id,
-                    signal.source_label,
-                    signal.channel_hint,
-                    signal.author,
-                    signal.sender_email,
-                    signal.url,
-                    signal.title,
-                    signal.content,
-                    content_hash,
-                    signal.published_at,
-                    ingested_at,
-                    cycle_run_id,
-                    int(signal.provenance_verified),
-                    int(is_trusted_source),
-                    matched_trust_rule,
-                    raw_meta_json,
-                ),
-            )
-            if cursor.rowcount != 1:
-                return None, False
+            (
+                signal_id,
+                signal.source_id,
+                signal.source_label,
+                signal.channel_hint,
+                signal.author,
+                signal.sender_email,
+                signal.url,
+                signal.title,
+                signal.content,
+                content_hash,
+                signal.published_at,
+                ingested_at,
+                cycle_run_id,
+                int(signal.provenance_verified),
+                int(is_trusted_source),
+                matched_trust_rule,
+                raw_meta_json,
+            ),
+        )
+        if cursor.rowcount != 1:
+            return None, False
 
     record = RawSignalRecord(
         id=signal_id,

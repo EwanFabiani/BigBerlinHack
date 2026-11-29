@@ -1,0 +1,1505 @@
+{
+  "corpus_version": "1.0",
+  "sectors": {
+    "healthtech": {
+      "sector_id": "healthtech",
+      "display_name": "HealthTech",
+      "aliases": [
+        "health tech",
+        "healthcare",
+        "medtech",
+        "digital health",
+        "clinic"
+      ],
+      "description": "Digital health platforms, clinical workflow software, telehealth clinics, and patient-facing medical technology.",
+      "peers": [
+        {
+          "peer_name": "KlaraCare",
+          "font_class": "humanist-warm",
+          "palette": {
+            "primary": "#0F766E",
+            "secondary": "#5EEAD4",
+            "accent": "#0EA5E9",
+            "background": "#F8FAFC",
+            "surface": "#EEF6F6",
+            "text_primary": "#0F172A",
+            "wcag_contrast_ratio": 17.06
+          },
+          "tone_tags": [
+            "clinical",
+            "warm",
+            "transparent"
+          ],
+          "belief_categories": [
+            "clinical_rigor",
+            "privacy",
+            "accessibility"
+          ],
+          "motif_primitive": "wave"
+        },
+        {
+          "peer_name": "VitaPulse Health",
+          "font_class": "geometric-sans",
+          "palette": {
+            "primary": "#1D4ED8",
+            "secondary": "#93C5FD",
+            "accent": "#10B981",
+            "background": "#FFFFFF",
+            "surface": "#F1F5F9",
+            "text_primary": "#0F172A",
+            "wcag_contrast_ratio": 17.85
+          },
+          "tone_tags": [
+            "clinical",
+            "precise",
+            "institutional"
+          ],
+          "belief_categories": [
+            "clinical_rigor",
+            "reliability",
+            "privacy"
+          ],
+          "motif_primitive": "node"
+        },
+        {
+          "peer_name": "MedBridge Clinic",
+          "font_class": "humanist-warm",
+          "palette": {
+            "primary": "#0D9488",
+            "secondary": "#99F6E4",
+            "accent": "#2563EB",
+            "background": "#F7FAFC",
+            "surface": "#E6F4F1",
+            "text_primary": "#1E293B",
+            "wcag_contrast_ratio": 13.96
+          },
+          "tone_tags": [
+            "warm",
+            "clinical",
+            "grounded"
+          ],
+          "belief_categories": [
+            "accessibility",
+            "clinical_rigor",
+            "privacy"
+          ],
+          "motif_primitive": "orbit"
+        },
+        {
+          "peer_name": "AuraMed Diagnostics",
+          "font_class": "geometric-sans",
+          "palette": {
+            "primary": "#0369A1",
+            "secondary": "#7DD3FC",
+            "accent": "#14B8A6",
+            "background": "#FFFFFF",
+            "surface": "#F0F9FF",
+            "text_primary": "#0C4A6E",
+            "wcag_contrast_ratio": 9.46
+          },
+          "tone_tags": [
+            "clinical",
+            "transparent",
+            "precise"
+          ],
+          "belief_categories": [
+            "clinical_rigor",
+            "privacy",
+            "reliability"
+          ],
+          "motif_primitive": "grid"
+        },
+        {
+          "peer_name": "NordicCare Digital",
+          "font_class": "humanist-warm",
+          "palette": {
+            "primary": "#115E59",
+            "secondary": "#A7F3D0",
+            "accent": "#0284C7",
+            "background": "#F9FBFB",
+            "surface": "#ECFDF5",
+            "text_primary": "#132A2E",
+            "wcag_contrast_ratio": 14.46
+          },
+          "tone_tags": [
+            "warm",
+            "transparent",
+            "minimal"
+          ],
+          "belief_categories": [
+            "privacy",
+            "accessibility",
+            "clinical_rigor"
+          ],
+          "motif_primitive": "wave"
+        },
+        {
+          "peer_name": "SanaPath Labs",
+          "font_class": "geometric-sans",
+          "palette": {
+            "primary": "#1E40AF",
+            "secondary": "#BFDBFE",
+            "accent": "#0D9488",
+            "background": "#F8FAFC",
+            "surface": "#EFF6FF",
+            "text_primary": "#1E293B",
+            "wcag_contrast_ratio": 13.98
+          },
+          "tone_tags": [
+            "institutional",
+            "clinical",
+            "precise"
+          ],
+          "belief_categories": [
+            "clinical_rigor",
+            "reliability",
+            "privacy"
+          ],
+          "motif_primitive": "node"
+        },
+        {
+          "peer_name": "TheraFlow",
+          "font_class": "humanist-warm",
+          "palette": {
+            "primary": "#0F766E",
+            "secondary": "#CBD5E1",
+            "accent": "#3B82F6",
+            "background": "#FFFFFF",
+            "surface": "#F4F8F8",
+            "text_primary": "#1E293B",
+            "wcag_contrast_ratio": 14.63
+          },
+          "tone_tags": [
+            "warm",
+            "clinical",
+            "grounded"
+          ],
+          "belief_categories": [
+            "accessibility",
+            "privacy",
+            "clinical_rigor"
+          ],
+          "motif_primitive": "orbit"
+        },
+        {
+          "peer_name": "CareLoop",
+          "font_class": "geometric-sans",
+          "palette": {
+            "primary": "#0284C7",
+            "secondary": "#BAE6FD",
+            "accent": "#10B981",
+            "background": "#F8FAFC",
+            "surface": "#F0F9FF",
+            "text_primary": "#0F172A",
+            "wcag_contrast_ratio": 17.06
+          },
+          "tone_tags": [
+            "clinical",
+            "warm",
+            "minimal"
+          ],
+          "belief_categories": [
+            "accessibility",
+            "clinical_rigor",
+            "transparency"
+          ],
+          "motif_primitive": "orbit"
+        },
+        {
+          "peer_name": "CuraLine",
+          "font_class": "humanist-warm",
+          "palette": {
+            "primary": "#0E7490",
+            "secondary": "#A5F3FC",
+            "accent": "#2563EB",
+            "background": "#FFFFFF",
+            "surface": "#ECFEFF",
+            "text_primary": "#164E63",
+            "wcag_contrast_ratio": 9.11
+          },
+          "tone_tags": [
+            "clinical",
+            "transparent",
+            "warm"
+          ],
+          "belief_categories": [
+            "clinical_rigor",
+            "privacy",
+            "accessibility"
+          ],
+          "motif_primitive": "wave"
+        },
+        {
+          "peer_name": "Alba Diagnostics",
+          "font_class": "geometric-sans",
+          "palette": {
+            "primary": "#1D4ED8",
+            "secondary": "#C7D2FE",
+            "accent": "#14B8A6",
+            "background": "#F9FAFB",
+            "surface": "#EEF2FF",
+            "text_primary": "#111827",
+            "wcag_contrast_ratio": 16.98
+          },
+          "tone_tags": [
+            "institutional",
+            "precise",
+            "clinical"
+          ],
+          "belief_categories": [
+            "clinical_rigor",
+            "reliability",
+            "privacy"
+          ],
+          "motif_primitive": "grid"
+        },
+        {
+          "peer_name": "Helios Patient Portal",
+          "font_class": "humanist-warm",
+          "palette": {
+            "primary": "#047857",
+            "secondary": "#A7F3D0",
+            "accent": "#0284C7",
+            "background": "#FFFFFF",
+            "surface": "#ECFDF5",
+            "text_primary": "#064E3B",
+            "wcag_contrast_ratio": 9.72
+          },
+          "tone_tags": [
+            "warm",
+            "grounded",
+            "transparent"
+          ],
+          "belief_categories": [
+            "accessibility",
+            "privacy",
+            "clinical_rigor"
+          ],
+          "motif_primitive": "node"
+        },
+        {
+          "peer_name": "WellSpring Telehealth",
+          "font_class": "humanist-warm",
+          "palette": {
+            "primary": "#0F766E",
+            "secondary": "#99F6E4",
+            "accent": "#0EA5E9",
+            "background": "#F7FAFC",
+            "surface": "#F0FDFA",
+            "text_primary": "#0F172A",
+            "wcag_contrast_ratio": 17.03
+          },
+          "tone_tags": [
+            "warm",
+            "clinical",
+            "transparent"
+          ],
+          "belief_categories": [
+            "accessibility",
+            "clinical_rigor",
+            "privacy"
+          ],
+          "motif_primitive": "wave"
+        }
+      ]
+    },
+    "baeckerei_meisterbetriebe": {
+      "sector_id": "baeckerei_meisterbetriebe",
+      "display_name": "Bäckerei Meisterbetriebe",
+      "aliases": [
+        "bäckerei",
+        "baeckerei",
+        "bakery",
+        "handwerksbäckerei",
+        "meisterbetrieb",
+        "artisan bakery"
+      ],
+      "description": "Traditional and craft German master bakeries emphasizing sourdough fermentation, regional grain, and artisanal baking heritage.",
+      "peers": [
+        {
+          "peer_name": "Bäckerei Mühlenstein",
+          "font_class": "editorial-serif",
+          "palette": {
+            "primary": "#5C3A21",
+            "secondary": "#D4A373",
+            "accent": "#B45309",
+            "background": "#FBF7F0",
+            "surface": "#F3E8D6",
+            "text_primary": "#2B1B12",
+            "wcag_contrast_ratio": 15.51
+          },
+          "tone_tags": [
+            "warm",
+            "craft-led",
+            "local-heritage"
+          ],
+          "belief_categories": [
+            "craft",
+            "local_sourcing",
+            "transparency"
+          ],
+          "motif_primitive": "orbit"
+        },
+        {
+          "peer_name": "Hofbäckerei Ährenkraft",
+          "font_class": "humanist-warm",
+          "palette": {
+            "primary": "#9A3412",
+            "secondary": "#DDB892",
+            "accent": "#F59E0B",
+            "background": "#FAF3E8",
+            "surface": "#EFE4D2",
+            "text_primary": "#321E12",
+            "wcag_contrast_ratio": 14.32
+          },
+          "tone_tags": [
+            "warm",
+            "grounded",
+            "local-heritage"
+          ],
+          "belief_categories": [
+            "local_sourcing",
+            "craft",
+            "sustainability"
+          ],
+          "motif_primitive": "wave"
+        },
+        {
+          "peer_name": "Meisterbackstube Brezel & Korn",
+          "font_class": "editorial-serif",
+          "palette": {
+            "primary": "#4A2C1D",
+            "secondary": "#C69C6D",
+            "accent": "#9A3412",
+            "background": "#FFFDF9",
+            "surface": "#F5ECE0",
+            "text_primary": "#26160D",
+            "wcag_contrast_ratio": 17.18
+          },
+          "tone_tags": [
+            "craft-led",
+            "warm",
+            "local-heritage"
+          ],
+          "belief_categories": [
+            "craft",
+            "local_sourcing",
+            "transparency"
+          ],
+          "motif_primitive": "orbit"
+        },
+        {
+          "peer_name": "Sauerteigwerk Albstadt",
+          "font_class": "editorial-serif",
+          "palette": {
+            "primary": "#7C2D12",
+            "secondary": "#E2C097",
+            "accent": "#B45309",
+            "background": "#FAF6EE",
+            "surface": "#EFE6D8",
+            "text_primary": "#291810",
+            "wcag_contrast_ratio": 15.81
+          },
+          "tone_tags": [
+            "craft-led",
+            "editorial",
+            "grounded"
+          ],
+          "belief_categories": [
+            "craft",
+            "transparency",
+            "local_sourcing"
+          ],
+          "motif_primitive": "monolith"
+        },
+        {
+          "peer_name": "Landbäckerei Goldkruste",
+          "font_class": "humanist-warm",
+          "palette": {
+            "primary": "#B45309",
+            "secondary": "#E6CCB2",
+            "accent": "#D97706",
+            "background": "#FDF8F1",
+            "surface": "#F4E9DA",
+            "text_primary": "#331D0E",
+            "wcag_contrast_ratio": 15.02
+          },
+          "tone_tags": [
+            "warm",
+            "local-heritage",
+            "grounded"
+          ],
+          "belief_categories": [
+            "local_sourcing",
+            "craft",
+            "transparency"
+          ],
+          "motif_primitive": "wave"
+        },
+        {
+          "peer_name": "Bäckerei Lindenhof",
+          "font_class": "humanist-warm",
+          "palette": {
+            "primary": "#58351E",
+            "secondary": "#D6B58E",
+            "accent": "#A84A28",
+            "background": "#FAF5EC",
+            "surface": "#EFE5D5",
+            "text_primary": "#2C1B10",
+            "wcag_contrast_ratio": 15.21
+          },
+          "tone_tags": [
+            "warm",
+            "local-heritage",
+            "craft-led"
+          ],
+          "belief_categories": [
+            "craft",
+            "local_sourcing",
+            "sustainability"
+          ],
+          "motif_primitive": "orbit"
+        },
+        {
+          "peer_name": "Backhaus Teigzeit",
+          "font_class": "editorial-serif",
+          "palette": {
+            "primary": "#4E2F1E",
+            "secondary": "#CCA47A",
+            "accent": "#B45309",
+            "background": "#FBF6EE",
+            "surface": "#F2E6D6",
+            "text_primary": "#28170F",
+            "wcag_contrast_ratio": 16.0
+          },
+          "tone_tags": [
+            "craft-led",
+            "warm",
+            "editorial"
+          ],
+          "belief_categories": [
+            "craft",
+            "transparency",
+            "local_sourcing"
+          ],
+          "motif_primitive": "monolith"
+        },
+        {
+          "peer_name": "Kornkammer Meisterbetrieb",
+          "font_class": "editorial-serif",
+          "palette": {
+            "primary": "#3B2820",
+            "secondary": "#D9B38C",
+            "accent": "#C2410C",
+            "background": "#EFE6D8",
+            "surface": "#E5D8C5",
+            "text_primary": "#2D1910",
+            "wcag_contrast_ratio": 13.5
+          },
+          "tone_tags": [
+            "local-heritage",
+            "craft-led",
+            "grounded"
+          ],
+          "belief_categories": [
+            "local_sourcing",
+            "craft",
+            "transparency"
+          ],
+          "motif_primitive": "grid"
+        },
+        {
+          "peer_name": "Holzofenbäckerei Eiche",
+          "font_class": "humanist-warm",
+          "palette": {
+            "primary": "#54321D",
+            "secondary": "#CEAA82",
+            "accent": "#C2410C",
+            "background": "#FCF8F2",
+            "surface": "#F3E9DB",
+            "text_primary": "#2B1A0F",
+            "wcag_contrast_ratio": 15.79
+          },
+          "tone_tags": [
+            "warm",
+            "craft-led",
+            "local-heritage"
+          ],
+          "belief_categories": [
+            "craft",
+            "local_sourcing",
+            "transparency"
+          ],
+          "motif_primitive": "wave"
+        },
+        {
+          "peer_name": "Stadtbäckerei Roggenherz",
+          "font_class": "editorial-serif",
+          "palette": {
+            "primary": "#6E3B23",
+            "secondary": "#DFBD96",
+            "accent": "#B45309",
+            "background": "#FAF5ED",
+            "surface": "#EFE6D7",
+            "text_primary": "#311B11",
+            "wcag_contrast_ratio": 14.94
+          },
+          "tone_tags": [
+            "warm",
+            "grounded",
+            "craft-led"
+          ],
+          "belief_categories": [
+            "craft",
+            "transparency",
+            "local_sourcing"
+          ],
+          "motif_primitive": "orbit"
+        },
+        {
+          "peer_name": "Dinkelhaus Tradition",
+          "font_class": "humanist-warm",
+          "palette": {
+            "primary": "#78350F",
+            "secondary": "#D5B187",
+            "accent": "#E07A5F",
+            "background": "#FFFBF5",
+            "surface": "#F4EBDC",
+            "text_primary": "#29180E",
+            "wcag_contrast_ratio": 16.54
+          },
+          "tone_tags": [
+            "local-heritage",
+            "warm",
+            "transparent"
+          ],
+          "belief_categories": [
+            "local_sourcing",
+            "craft",
+            "transparency"
+          ],
+          "motif_primitive": "wave"
+        },
+        {
+          "peer_name": "Bäckerei Steinmühle",
+          "font_class": "editorial-serif",
+          "palette": {
+            "primary": "#4F2E1A",
+            "secondary": "#CBA278",
+            "accent": "#9A3412",
+            "background": "#FBF6EC",
+            "surface": "#F0E4D2",
+            "text_primary": "#27160C",
+            "wcag_contrast_ratio": 16.16
+          },
+          "tone_tags": [
+            "craft-led",
+            "local-heritage",
+            "warm"
+          ],
+          "belief_categories": [
+            "craft",
+            "local_sourcing",
+            "transparency"
+          ],
+          "motif_primitive": "orbit"
+        }
+      ]
+    },
+    "b2b_devtools": {
+      "sector_id": "b2b_devtools",
+      "display_name": "B2B DevTools",
+      "aliases": [
+        "devtools",
+        "developer tools",
+        "ci/cd",
+        "saas devtools",
+        "infrastructure",
+        "b2b saas"
+      ],
+      "description": "Developer infrastructure, CI/CD runners, observability, API tooling, and engineering workflow platforms.",
+      "peers": [
+        {
+          "peer_name": "BuildGrid",
+          "font_class": "technical-mono",
+          "palette": {
+            "primary": "#6366F1",
+            "secondary": "#334155",
+            "accent": "#06B6D4",
+            "background": "#0F172A",
+            "surface": "#1E293B",
+            "text_primary": "#F8FAFC",
+            "wcag_contrast_ratio": 17.06
+          },
+          "tone_tags": [
+            "technical",
+            "precise",
+            "minimal"
+          ],
+          "belief_categories": [
+            "speed",
+            "developer_control",
+            "reliability"
+          ],
+          "motif_primitive": "grid"
+        },
+        {
+          "peer_name": "LogPulse",
+          "font_class": "geometric-sans",
+          "palette": {
+            "primary": "#3B82F6",
+            "secondary": "#1E293B",
+            "accent": "#10B981",
+            "background": "#0B0F19",
+            "surface": "#131A2A",
+            "text_primary": "#F1F5F9",
+            "wcag_contrast_ratio": 17.48
+          },
+          "tone_tags": [
+            "technical",
+            "transparent",
+            "precise"
+          ],
+          "belief_categories": [
+            "reliability",
+            "speed",
+            "developer_control"
+          ],
+          "motif_primitive": "node"
+        },
+        {
+          "peer_name": "ShipFast CI",
+          "font_class": "technical-mono",
+          "palette": {
+            "primary": "#0EA5E9",
+            "secondary": "#374151",
+            "accent": "#10B981",
+            "background": "#111827",
+            "surface": "#1F2937",
+            "text_primary": "#F9FAFB",
+            "wcag_contrast_ratio": 16.98
+          },
+          "tone_tags": [
+            "technical",
+            "minimal",
+            "precise"
+          ],
+          "belief_categories": [
+            "speed",
+            "reliability",
+            "developer_control"
+          ],
+          "motif_primitive": "grid"
+        },
+        {
+          "peer_name": "StackForge",
+          "font_class": "geometric-sans",
+          "palette": {
+            "primary": "#818CF8",
+            "secondary": "#334155",
+            "accent": "#38BDF8",
+            "background": "#0F172A",
+            "surface": "#1E293B",
+            "text_primary": "#E2E8F0",
+            "wcag_contrast_ratio": 14.48
+          },
+          "tone_tags": [
+            "technical",
+            "precise",
+            "minimal"
+          ],
+          "belief_categories": [
+            "developer_control",
+            "speed",
+            "reliability"
+          ],
+          "motif_primitive": "prism"
+        },
+        {
+          "peer_name": "MetricVault",
+          "font_class": "technical-mono",
+          "palette": {
+            "primary": "#10B981",
+            "secondary": "#1F2937",
+            "accent": "#06B6D4",
+            "background": "#0A0E17",
+            "surface": "#141B29",
+            "text_primary": "#F8FAFC",
+            "wcag_contrast_ratio": 18.45
+          },
+          "tone_tags": [
+            "technical",
+            "transparent",
+            "precise"
+          ],
+          "belief_categories": [
+            "reliability",
+            "privacy",
+            "developer_control"
+          ],
+          "motif_primitive": "node"
+        },
+        {
+          "peer_name": "DeployNode",
+          "font_class": "geometric-sans",
+          "palette": {
+            "primary": "#4F46E5",
+            "secondary": "#CBD5E1",
+            "accent": "#0EA5E9",
+            "background": "#FFFFFF",
+            "surface": "#F8FAFC",
+            "text_primary": "#0F172A",
+            "wcag_contrast_ratio": 17.85
+          },
+          "tone_tags": [
+            "minimal",
+            "technical",
+            "precise"
+          ],
+          "belief_categories": [
+            "speed",
+            "reliability",
+            "developer_control"
+          ],
+          "motif_primitive": "node"
+        },
+        {
+          "peer_name": "QueryBench",
+          "font_class": "technical-mono",
+          "palette": {
+            "primary": "#38BDF8",
+            "secondary": "#334155",
+            "accent": "#6366F1",
+            "background": "#0D1117",
+            "surface": "#161B22",
+            "text_primary": "#F0F6FC",
+            "wcag_contrast_ratio": 17.39
+          },
+          "tone_tags": [
+            "technical",
+            "precise",
+            "transparent"
+          ],
+          "belief_categories": [
+            "speed",
+            "developer_control",
+            "reliability"
+          ],
+          "motif_primitive": "grid"
+        },
+        {
+          "peer_name": "RepoGuard",
+          "font_class": "geometric-sans",
+          "palette": {
+            "primary": "#0284C7",
+            "secondary": "#E2E8F0",
+            "accent": "#10B981",
+            "background": "#F8FAFC",
+            "surface": "#F1F5F9",
+            "text_primary": "#0F172A",
+            "wcag_contrast_ratio": 17.06
+          },
+          "tone_tags": [
+            "institutional",
+            "technical",
+            "precise"
+          ],
+          "belief_categories": [
+            "privacy",
+            "reliability",
+            "developer_control"
+          ],
+          "motif_primitive": "monolith"
+        },
+        {
+          "peer_name": "PipelineOps",
+          "font_class": "technical-mono",
+          "palette": {
+            "primary": "#6366F1",
+            "secondary": "#1E293B",
+            "accent": "#22D3EE",
+            "background": "#0B0F1A",
+            "surface": "#151C2C",
+            "text_primary": "#F8FAFC",
+            "wcag_contrast_ratio": 18.29
+          },
+          "tone_tags": [
+            "technical",
+            "minimal",
+            "precise"
+          ],
+          "belief_categories": [
+            "speed",
+            "reliability",
+            "developer_control"
+          ],
+          "motif_primitive": "grid"
+        },
+        {
+          "peer_name": "DocStream",
+          "font_class": "geometric-sans",
+          "palette": {
+            "primary": "#4F46E5",
+            "secondary": "#CBD5E1",
+            "accent": "#06B6D4",
+            "background": "#FFFFFF",
+            "surface": "#F1F5F9",
+            "text_primary": "#1E293B",
+            "wcag_contrast_ratio": 14.63
+          },
+          "tone_tags": [
+            "minimal",
+            "transparent",
+            "technical"
+          ],
+          "belief_categories": [
+            "developer_control",
+            "accessibility",
+            "speed"
+          ],
+          "motif_primitive": "prism"
+        },
+        {
+          "peer_name": "EdgeTrace",
+          "font_class": "technical-mono",
+          "palette": {
+            "primary": "#14B8A6",
+            "secondary": "#334155",
+            "accent": "#6366F1",
+            "background": "#0F172A",
+            "surface": "#1E293B",
+            "text_primary": "#F1F5F9",
+            "wcag_contrast_ratio": 16.3
+          },
+          "tone_tags": [
+            "technical",
+            "precise",
+            "transparent"
+          ],
+          "belief_categories": [
+            "speed",
+            "reliability",
+            "developer_control"
+          ],
+          "motif_primitive": "node"
+        },
+        {
+          "peer_name": "TestMatrix",
+          "font_class": "technical-mono",
+          "palette": {
+            "primary": "#38BDF8",
+            "secondary": "#1F2937",
+            "accent": "#10B981",
+            "background": "#111827",
+            "surface": "#1E2532",
+            "text_primary": "#F8FAFC",
+            "wcag_contrast_ratio": 16.96
+          },
+          "tone_tags": [
+            "technical",
+            "precise",
+            "minimal"
+          ],
+          "belief_categories": [
+            "reliability",
+            "developer_control",
+            "speed"
+          ],
+          "motif_primitive": "grid"
+        }
+      ]
+    },
+    "bigtech_startup": {
+      "sector_id": "bigtech_startup",
+      "display_name": "BigTech Startup",
+      "aliases": [
+        "bigtech",
+        "ai startup",
+        "tech startup",
+        "consumer tech",
+        "platform"
+      ],
+      "description": "High-growth AI, consumer platform, and venture-backed technology startups optimizing for scale and modern polish.",
+      "peers": [
+        {
+          "peer_name": "VectorFlow AI",
+          "font_class": "geometric-sans",
+          "palette": {
+            "primary": "#4F46E5",
+            "secondary": "#E2E8F0",
+            "accent": "#7C3AED",
+            "background": "#FFFFFF",
+            "surface": "#F8FAFC",
+            "text_primary": "#0F172A",
+            "wcag_contrast_ratio": 17.85
+          },
+          "tone_tags": [
+            "minimal",
+            "precise",
+            "technical"
+          ],
+          "belief_categories": [
+            "speed",
+            "reliability",
+            "accessibility"
+          ],
+          "motif_primitive": "prism"
+        },
+        {
+          "peer_name": "Lumina Labs",
+          "font_class": "grotesque-bold",
+          "palette": {
+            "primary": "#7C3AED",
+            "secondary": "#DDD6FE",
+            "accent": "#2563EB",
+            "background": "#FAFAFA",
+            "surface": "#F4F4F5",
+            "text_primary": "#18181B",
+            "wcag_contrast_ratio": 16.97
+          },
+          "tone_tags": [
+            "minimal",
+            "playful",
+            "precise"
+          ],
+          "belief_categories": [
+            "speed",
+            "accessibility",
+            "reliability"
+          ],
+          "motif_primitive": "orbit"
+        },
+        {
+          "peer_name": "PulseOS",
+          "font_class": "geometric-sans",
+          "palette": {
+            "primary": "#2563EB",
+            "secondary": "#CBD5E1",
+            "accent": "#6D28D9",
+            "background": "#FFFFFF",
+            "surface": "#F1F5F9",
+            "text_primary": "#0F172A",
+            "wcag_contrast_ratio": 17.85
+          },
+          "tone_tags": [
+            "minimal",
+            "precise",
+            "transparent"
+          ],
+          "belief_categories": [
+            "speed",
+            "reliability",
+            "accessibility"
+          ],
+          "motif_primitive": "grid"
+        },
+        {
+          "peer_name": "Aether Cloud",
+          "font_class": "geometric-sans",
+          "palette": {
+            "primary": "#6366F1",
+            "secondary": "#E0E7FF",
+            "accent": "#3B82F6",
+            "background": "#F8FAFC",
+            "surface": "#EEF2FF",
+            "text_primary": "#1E1B4B",
+            "wcag_contrast_ratio": 15.28
+          },
+          "tone_tags": [
+            "minimal",
+            "technical",
+            "precise"
+          ],
+          "belief_categories": [
+            "reliability",
+            "speed",
+            "privacy"
+          ],
+          "motif_primitive": "node"
+        },
+        {
+          "peer_name": "Kinetix AI",
+          "font_class": "grotesque-bold",
+          "palette": {
+            "primary": "#5B21B6",
+            "secondary": "#E2E8F0",
+            "accent": "#2563EB",
+            "background": "#FFFFFF",
+            "surface": "#F5F3FF",
+            "text_primary": "#111827",
+            "wcag_contrast_ratio": 17.74
+          },
+          "tone_tags": [
+            "minimal",
+            "precise",
+            "technical"
+          ],
+          "belief_categories": [
+            "speed",
+            "reliability",
+            "accessibility"
+          ],
+          "motif_primitive": "prism"
+        },
+        {
+          "peer_name": "Veloce Platform",
+          "font_class": "geometric-sans",
+          "palette": {
+            "primary": "#2563EB",
+            "secondary": "#DBEAFE",
+            "accent": "#7C3AED",
+            "background": "#F8FAFC",
+            "surface": "#EFF6FF",
+            "text_primary": "#0F172A",
+            "wcag_contrast_ratio": 17.06
+          },
+          "tone_tags": [
+            "minimal",
+            "playful",
+            "precise"
+          ],
+          "belief_categories": [
+            "speed",
+            "accessibility",
+            "reliability"
+          ],
+          "motif_primitive": "orbit"
+        },
+        {
+          "peer_name": "Strata Compute",
+          "font_class": "geometric-sans",
+          "palette": {
+            "primary": "#4338CA",
+            "secondary": "#CBD5E1",
+            "accent": "#0EA5E9",
+            "background": "#FFFFFF",
+            "surface": "#F8FAFC",
+            "text_primary": "#1E293B",
+            "wcag_contrast_ratio": 14.63
+          },
+          "tone_tags": [
+            "technical",
+            "institutional",
+            "precise"
+          ],
+          "belief_categories": [
+            "reliability",
+            "speed",
+            "privacy"
+          ],
+          "motif_primitive": "grid"
+        },
+        {
+          "peer_name": "NovaSync",
+          "font_class": "grotesque-bold",
+          "palette": {
+            "primary": "#6D28D9",
+            "secondary": "#E5E7EB",
+            "accent": "#3B82F6",
+            "background": "#F9FAFB",
+            "surface": "#F3F4F6",
+            "text_primary": "#111827",
+            "wcag_contrast_ratio": 16.98
+          },
+          "tone_tags": [
+            "minimal",
+            "precise",
+            "playful"
+          ],
+          "belief_categories": [
+            "speed",
+            "accessibility",
+            "reliability"
+          ],
+          "motif_primitive": "node"
+        },
+        {
+          "peer_name": "VertexOne",
+          "font_class": "geometric-sans",
+          "palette": {
+            "primary": "#1D4ED8",
+            "secondary": "#E2E8F0",
+            "accent": "#8B5CF6",
+            "background": "#FFFFFF",
+            "surface": "#F1F5F9",
+            "text_primary": "#0F172A",
+            "wcag_contrast_ratio": 17.85
+          },
+          "tone_tags": [
+            "minimal",
+            "precise",
+            "transparent"
+          ],
+          "belief_categories": [
+            "reliability",
+            "speed",
+            "accessibility"
+          ],
+          "motif_primitive": "prism"
+        },
+        {
+          "peer_name": "CortexGrid",
+          "font_class": "grotesque-bold",
+          "palette": {
+            "primary": "#4F46E5",
+            "secondary": "#334155",
+            "accent": "#8B5CF6",
+            "background": "#0F172A",
+            "surface": "#1E293B",
+            "text_primary": "#F8FAFC",
+            "wcag_contrast_ratio": 17.06
+          },
+          "tone_tags": [
+            "technical",
+            "minimal",
+            "precise"
+          ],
+          "belief_categories": [
+            "speed",
+            "reliability",
+            "developer_control"
+          ],
+          "motif_primitive": "grid"
+        },
+        {
+          "peer_name": "PrismCloud",
+          "font_class": "geometric-sans",
+          "palette": {
+            "primary": "#3B82F6",
+            "secondary": "#E0E7FF",
+            "accent": "#7C3AED",
+            "background": "#F8FAFC",
+            "surface": "#F1F5F9",
+            "text_primary": "#0F172A",
+            "wcag_contrast_ratio": 17.06
+          },
+          "tone_tags": [
+            "minimal",
+            "precise",
+            "transparent"
+          ],
+          "belief_categories": [
+            "reliability",
+            "accessibility",
+            "speed"
+          ],
+          "motif_primitive": "prism"
+        },
+        {
+          "peer_name": "OrbitOps",
+          "font_class": "grotesque-bold",
+          "palette": {
+            "primary": "#2563EB",
+            "secondary": "#D1D5DB",
+            "accent": "#6D28D9",
+            "background": "#FFFFFF",
+            "surface": "#F4F4F5",
+            "text_primary": "#18181B",
+            "wcag_contrast_ratio": 17.72
+          },
+          "tone_tags": [
+            "minimal",
+            "playful",
+            "precise"
+          ],
+          "belief_categories": [
+            "speed",
+            "reliability",
+            "accessibility"
+          ],
+          "motif_primitive": "orbit"
+        }
+      ]
+    }
+  },
+  "fallback_sector": {
+    "sector_id": "general_startup",
+    "display_name": "General Startup (Estimated Fallback)",
+    "aliases": [
+      "general",
+      "startup",
+      "other",
+      "smb",
+      "saas"
+    ],
+    "description": "Cross-industry baseline representing a diverse mix of modern SaaS, commerce, service, and craft businesses.",
+    "peers": [
+      {
+        "peer_name": "SignalDesk",
+        "font_class": "geometric-sans",
+        "palette": {
+          "primary": "#2563EB",
+          "secondary": "#CBD5E1",
+          "accent": "#0EA5E9",
+          "background": "#FFFFFF",
+          "surface": "#F8FAFC",
+          "text_primary": "#0F172A",
+          "wcag_contrast_ratio": 17.85
+        },
+        "tone_tags": [
+          "minimal",
+          "precise",
+          "transparent"
+        ],
+        "belief_categories": [
+          "speed",
+          "reliability"
+        ],
+        "motif_primitive": "grid"
+      },
+      {
+        "peer_name": "Verdant Loop",
+        "font_class": "humanist-warm",
+        "palette": {
+          "primary": "#15803D",
+          "secondary": "#BBF7D0",
+          "accent": "#CA8A04",
+          "background": "#FAFDF9",
+          "surface": "#F0FDF4",
+          "text_primary": "#14532D",
+          "wcag_contrast_ratio": 8.89
+        },
+        "tone_tags": [
+          "warm",
+          "grounded",
+          "transparent"
+        ],
+        "belief_categories": [
+          "sustainability",
+          "local_sourcing"
+        ],
+        "motif_primitive": "wave"
+      },
+      {
+        "peer_name": "LedgerCraft",
+        "font_class": "editorial-serif",
+        "palette": {
+          "primary": "#1E293B",
+          "secondary": "#D6CFC2",
+          "accent": "#B45309",
+          "background": "#FAF8F5",
+          "surface": "#F2EDE4",
+          "text_primary": "#1C1917",
+          "wcag_contrast_ratio": 16.5
+        },
+        "tone_tags": [
+          "editorial",
+          "institutional",
+          "transparent"
+        ],
+        "belief_categories": [
+          "transparency",
+          "reliability"
+        ],
+        "motif_primitive": "monolith"
+      },
+      {
+        "peer_name": "HexaCore",
+        "font_class": "technical-mono",
+        "palette": {
+          "primary": "#06B6D4",
+          "secondary": "#334155",
+          "accent": "#10B981",
+          "background": "#0F172A",
+          "surface": "#1E293B",
+          "text_primary": "#F8FAFC",
+          "wcag_contrast_ratio": 17.06
+        },
+        "tone_tags": [
+          "technical",
+          "precise",
+          "minimal"
+        ],
+        "belief_categories": [
+          "developer_control",
+          "speed"
+        ],
+        "motif_primitive": "node"
+      },
+      {
+        "peer_name": "Kiosk Studio",
+        "font_class": "grotesque-bold",
+        "palette": {
+          "primary": "#DC2626",
+          "secondary": "#E5E7EB",
+          "accent": "#F59E0B",
+          "background": "#FFFFFF",
+          "surface": "#F9FAFB",
+          "text_primary": "#111827",
+          "wcag_contrast_ratio": 17.74
+        },
+        "tone_tags": [
+          "blunt",
+          "playful",
+          "minimal"
+        ],
+        "belief_categories": [
+          "accessibility",
+          "craft"
+        ],
+        "motif_primitive": "prism"
+      },
+      {
+        "peer_name": "HarborPay",
+        "font_class": "geometric-sans",
+        "palette": {
+          "primary": "#0F766E",
+          "secondary": "#99F6E4",
+          "accent": "#2563EB",
+          "background": "#F8FAFC",
+          "surface": "#F0FDFA",
+          "text_primary": "#0F172A",
+          "wcag_contrast_ratio": 17.06
+        },
+        "tone_tags": [
+          "institutional",
+          "transparent",
+          "precise"
+        ],
+        "belief_categories": [
+          "privacy",
+          "reliability"
+        ],
+        "motif_primitive": "orbit"
+      },
+      {
+        "peer_name": "Atelier Nord",
+        "font_class": "editorial-serif",
+        "palette": {
+          "primary": "#4A2C1D",
+          "secondary": "#D4A373",
+          "accent": "#9A3412",
+          "background": "#FBF7F0",
+          "surface": "#F3E8D6",
+          "text_primary": "#26160D",
+          "wcag_contrast_ratio": 16.35
+        },
+        "tone_tags": [
+          "craft-led",
+          "warm",
+          "local-heritage"
+        ],
+        "belief_categories": [
+          "craft",
+          "local_sourcing"
+        ],
+        "motif_primitive": "orbit"
+      },
+      {
+        "peer_name": "CivicRoute",
+        "font_class": "humanist-warm",
+        "palette": {
+          "primary": "#1D4ED8",
+          "secondary": "#BFDBFE",
+          "accent": "#0D9488",
+          "background": "#FFFFFF",
+          "surface": "#EFF6FF",
+          "text_primary": "#1E293B",
+          "wcag_contrast_ratio": 14.63
+        },
+        "tone_tags": [
+          "warm",
+          "transparent",
+          "grounded"
+        ],
+        "belief_categories": [
+          "accessibility",
+          "transparency"
+        ],
+        "motif_primitive": "wave"
+      },
+      {
+        "peer_name": "VoltGrid",
+        "font_class": "technical-mono",
+        "palette": {
+          "primary": "#F59E0B",
+          "secondary": "#374151",
+          "accent": "#10B981",
+          "background": "#111827",
+          "surface": "#1F2937",
+          "text_primary": "#F9FAFB",
+          "wcag_contrast_ratio": 16.98
+        },
+        "tone_tags": [
+          "technical",
+          "blunt",
+          "precise"
+        ],
+        "belief_categories": [
+          "sustainability",
+          "reliability"
+        ],
+        "motif_primitive": "grid"
+      },
+      {
+        "peer_name": "PebbleWorks",
+        "font_class": "humanist-warm",
+        "palette": {
+          "primary": "#7C2D12",
+          "secondary": "#E7E5E4",
+          "accent": "#D97706",
+          "background": "#FAFAF9",
+          "surface": "#F5F5F4",
+          "text_primary": "#292524",
+          "wcag_contrast_ratio": 14.52
+        },
+        "tone_tags": [
+          "warm",
+          "craft-led",
+          "grounded"
+        ],
+        "belief_categories": [
+          "craft",
+          "sustainability"
+        ],
+        "motif_primitive": "monolith"
+      },
+      {
+        "peer_name": "PulseWave",
+        "font_class": "grotesque-bold",
+        "palette": {
+          "primary": "#7C3AED",
+          "secondary": "#DDD6FE",
+          "accent": "#EC4899",
+          "background": "#0F172A",
+          "surface": "#1E293B",
+          "text_primary": "#F8FAFC",
+          "wcag_contrast_ratio": 17.06
+        },
+        "tone_tags": [
+          "playful",
+          "rebellious",
+          "minimal"
+        ],
+        "belief_categories": [
+          "speed",
+          "accessibility"
+        ],
+        "motif_primitive": "prism"
+      },
+      {
+        "peer_name": "AnchorStack",
+        "font_class": "geometric-sans",
+        "palette": {
+          "primary": "#334155",
+          "secondary": "#CBD5E1",
+          "accent": "#4F46E5",
+          "background": "#F8FAFC",
+          "surface": "#F1F5F9",
+          "text_primary": "#0F172A",
+          "wcag_contrast_ratio": 17.06
+        },
+        "tone_tags": [
+          "institutional",
+          "minimal",
+          "precise"
+        ],
+        "belief_categories": [
+          "reliability",
+          "privacy"
+        ],
+        "motif_primitive": "node"
+      }
+    ]
+  }
+}

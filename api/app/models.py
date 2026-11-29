@@ -1,11 +1,12 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID, uuid4
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, Text, Uuid
+
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, Text, Uuid
 from sqlmodel import Field, SQLModel
 
 
 def utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class CompanyAccount(SQLModel, table=True):
@@ -35,6 +36,7 @@ class CompanyPassword(SQLModel, table=True):
         )
     )
     password_hash: str = Field(nullable=False)
+    two_factor_destination: str = Field(default="", max_length=255)
     updated_at: datetime = Field(
         default_factory=utc_now,
         sa_column=Column(DateTime(timezone=True), nullable=False),
@@ -61,6 +63,9 @@ class CompanyBrand(SQLModel, table=True):
     values: str = Field(default="", sa_column=Column(Text, nullable=False))
     # JSON object: brand dimensions (positioning, tone_of_voice, ...) maintained by brand-updating / Brandit
     dimensions: str = Field(default="{}", sa_column=Column(Text, nullable=False, server_default="{}"))
+    # Embedded BrandDNA (with <=2 contrastive exemplars) and full BrandAnchorSet/DeviationReport JSON (Decision 3A)
+    brand_dna_json: str = Field(default="", sa_column=Column(Text, nullable=False, server_default=""))
+    anchors_json: str = Field(default="", sa_column=Column(Text, nullable=False, server_default=""))
     # Monotonic counter, bumped on every PATCH/PUT; used for optimistic concurrency
     version: int = Field(default=1, sa_column=Column(Integer, nullable=False, server_default="1"))
     updated_at: datetime = Field(
@@ -149,6 +154,43 @@ class BrandChangeRequest(SQLModel, table=True):
     )
     label: str = Field(max_length=64, nullable=False)
     new_value: str = Field(sa_column=Column(Text, nullable=False))
+    created_at: datetime = Field(
+        default_factory=utc_now,
+        sa_column=Column(DateTime(timezone=True), nullable=False),
+    )
+
+
+class TwoFactorChallenge(SQLModel, table=True):
+    __tablename__ = "two_factor_challenges"
+
+    id: UUID = Field(
+        default_factory=uuid4,
+        sa_column=Column(Uuid(as_uuid=True), primary_key=True, nullable=False),
+    )
+    request_id: str = Field(index=True, unique=True, max_length=128, nullable=False)
+    company_id: UUID | None = Field(
+        default=None,
+        sa_column=Column(
+            Uuid(as_uuid=True),
+            ForeignKey("company_accounts.id", ondelete="CASCADE"),
+            index=True,
+            nullable=True,
+        ),
+    )
+    destination: str = Field(max_length=255, nullable=False)
+    channel: str = Field(default="sms", max_length=32, nullable=False)
+    purpose: str = Field(default="login", max_length=64, nullable=False)
+    is_demo: bool = Field(
+        default=False,
+        sa_column=Column(Boolean, nullable=False, server_default="false"),
+    )
+    verified_at: datetime | None = Field(
+        default=None,
+        sa_column=Column(DateTime(timezone=True), nullable=True),
+    )
+    expires_at: datetime = Field(
+        sa_column=Column(DateTime(timezone=True), nullable=False),
+    )
     created_at: datetime = Field(
         default_factory=utc_now,
         sa_column=Column(DateTime(timezone=True), nullable=False),

@@ -57,5 +57,5 @@ class CycleScheduler:
                 await self.cycle_runner.run_cycle(trigger=CycleTrigger.SCHEDULED)
             except CycleAlreadyRunningError:
                 logger.info("Scheduled cycle skipped because a cycle is already running.")
-            except Exception as exc:
-                logger.exception("Scheduled cycle failed: %s", exc)
+            except Exception:
+                logger.exception("Scheduled cycle failed")

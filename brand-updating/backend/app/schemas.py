@@ -261,6 +261,13 @@ class IngestResponse(BaseModel):
     updates: list[BrandUpdateOut] = Field(default_factory=list)
 
 
+class CompanyAppWebhookResponse(BaseModel):
+    accepted: bool
+    deduplicated: bool
+    signal_id: str | None = None
+    cycle_id: str | None = None
+
+
 class ApproveRequest(BaseModel):
     edited_after_value: str | None = None
     edited_summary: str | None = None

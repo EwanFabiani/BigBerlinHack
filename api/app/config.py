@@ -1,4 +1,5 @@
 from functools import lru_cache
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -9,6 +10,20 @@ class Settings(BaseSettings):
     jwt_expire_seconds: int = 86400
     public_api_url: str = "http://localhost:8000"
     public_mcp_url: str = "http://localhost:8001/mcp"
+
+    vonage_api_key: str = ""
+    vonage_api_secret: str = ""
+    vonage_jwt: str = ""
+    vonage_brand_name: str = "BrandHome"
+    vonage_demo_otp: str = "123456"
+    vonage_sandbox_fallback: bool = True
+
+    gemini_api_key: str = ""
+    tavily_api_key: str = ""
+    cors_origins: str = (
+        "http://localhost:5173,http://127.0.0.1:5173,"
+        "http://localhost:8000,http://127.0.0.1:8000"
+    )
 
     model_config = SettingsConfigDict(
         env_file=".env",

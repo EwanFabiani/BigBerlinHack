@@ -103,10 +103,9 @@ class GovernanceService:
     ) -> BrandUpdateOut:
         update_id = f"upd-{uuid.uuid4().hex[:10]}"
         now = utc_now_iso()
-        with self.db.connect() as conn:
-            with self.db.immediate_transaction(conn):
-                conn.execute(
-                    """
+        with self.db.connect() as conn, self.db.immediate_transaction(conn):
+            conn.execute(
+                """
                     INSERT INTO brand_updates (
                         id, signal_id, dimension, title, summary, before_value, after_value,
                         rationale, citations_json, reliability_score, reliability_reason,
@@ -114,40 +113,40 @@ class GovernanceService:
                         reviewed_by, created_at, applied_at, reverted_at, external_sync_ref
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
-                    (
-                        update_id,
-                        signal_id,
-                        dimension.value,
-                        title,
-                        summary,
-                        before_value,
-                        after_value,
-                        rationale,
-                        json.dumps(citations),
-                        reliability_score,
-                        reliability_reason,
-                        risk_level.value,
-                        risk_reason,
-                        status.value,
-                        base_version,
-                        int(conflict_detected),
-                        reviewed_by,
-                        now,
-                        applied_at,
-                        None,
-                        external_sync_ref,
-                    ),
-                )
-                self._insert_audit_in_tx(
-                    conn,
-                    update_id=update_id,
-                    action=audit_action,
-                    actor=audit_actor,
-                    note=audit_note,
-                    before_snapshot=before_snapshot,
-                    after_snapshot=after_snapshot,
-                    created_at=now,
-                )
+                (
+                    update_id,
+                    signal_id,
+                    dimension.value,
+                    title,
+                    summary,
+                    before_value,
+                    after_value,
+                    rationale,
+                    json.dumps(citations),
+                    reliability_score,
+                    reliability_reason,
+                    risk_level.value,
+                    risk_reason,
+                    status.value,
+                    base_version,
+                    int(conflict_detected),
+                    reviewed_by,
+                    now,
+                    applied_at,
+                    None,
+                    external_sync_ref,
+                ),
+            )
+            self._insert_audit_in_tx(
+                conn,
+                update_id=update_id,
+                action=audit_action,
+                actor=audit_actor,
+                note=audit_note,
+                before_snapshot=before_snapshot,
+                after_snapshot=after_snapshot,
+                created_at=now,
+            )
         created = self.db.get_update(update_id)
         if created is None:
             raise RuntimeError(f"Failed to load newly inserted update '{update_id}'")
@@ -359,16 +358,15 @@ class GovernanceService:
                 },
             )
             if sync_res.conflict or not sync_res.applied:
-                with self.db.connect() as conn:
-                    with self.db.immediate_transaction(conn):
-                        conn.execute(
-                            """
+                with self.db.connect() as conn, self.db.immediate_transaction(conn):
+                    conn.execute(
+                        """
                             UPDATE brand_updates
                             SET conflict_detected = 1
                             WHERE id = ? AND status = ?
                             """,
-                            (update_id, UpdateStatus.PENDING_REVIEW.value),
-                        )
+                        (update_id, UpdateStatus.PENDING_REVIEW.value),
+                    )
                 raise ConflictError(
                     sync_res.message
                     or f"OCC conflict detected while approving '{update_id}'."
@@ -380,10 +378,9 @@ class GovernanceService:
                 AuditAction.EDITED_AND_APPROVED if is_edited else AuditAction.APPROVED
             )
 
-            with self.db.connect() as conn:
-                with self.db.immediate_transaction(conn):
-                    cur = conn.execute(
-                        """
+            with self.db.connect() as conn, self.db.immediate_transaction(conn):
+                cur = conn.execute(
+                    """
                         UPDATE brand_updates
                         SET status = ?,
                             before_value = ?,
@@ -396,33 +393,33 @@ class GovernanceService:
                             external_sync_ref = ?
                         WHERE id = ? AND status = ?
                         """,
-                        (
-                            UpdateStatus.APPROVED.value,
-                            expected_before,
-                            final_after,
-                            final_summary,
-                            sync_res.new_version or after_ctx.version,
-                            actor,
-                            now,
-                            sync_res.sync_ref,
-                            update_id,
-                            UpdateStatus.PENDING_REVIEW.value,
-                        ),
+                    (
+                        UpdateStatus.APPROVED.value,
+                        expected_before,
+                        final_after,
+                        final_summary,
+                        sync_res.new_version or after_ctx.version,
+                        actor,
+                        now,
+                        sync_res.sync_ref,
+                        update_id,
+                        UpdateStatus.PENDING_REVIEW.value,
+                    ),
+                )
+                if cur.rowcount != 1:
+                    raise ConflictError(
+                        f"Concurrent state change prevented approving '{update_id}'."
                     )
-                    if cur.rowcount != 1:
-                        raise ConflictError(
-                            f"Concurrent state change prevented approving '{update_id}'."
-                        )
-                    self._insert_audit_in_tx(
-                        conn,
-                        update_id=update_id,
-                        action=action,
-                        actor=actor,
-                        note=note,
-                        before_snapshot=before_ctx.model_dump(),
-                        after_snapshot=after_ctx.model_dump(),
-                        created_at=now,
-                    )
+                self._insert_audit_in_tx(
+                    conn,
+                    update_id=update_id,
+                    action=action,
+                    actor=actor,
+                    note=note,
+                    before_snapshot=before_ctx.model_dump(),
+                    after_snapshot=after_ctx.model_dump(),
+                    created_at=now,
+                )
 
             updated = self.db.get_update(update_id)
             if updated is None:
@@ -447,33 +444,32 @@ class GovernanceService:
                 )
 
             now = utc_now_iso()
-            with self.db.connect() as conn:
-                with self.db.immediate_transaction(conn):
-                    cur = conn.execute(
-                        """
+            with self.db.connect() as conn, self.db.immediate_transaction(conn):
+                cur = conn.execute(
+                    """
                         UPDATE brand_updates
                         SET status = ?, reviewed_by = ?
                         WHERE id = ? AND status = ?
                         """,
-                        (
-                            UpdateStatus.REJECTED.value,
-                            actor,
-                            update_id,
-                            UpdateStatus.PENDING_REVIEW.value,
-                        ),
+                    (
+                        UpdateStatus.REJECTED.value,
+                        actor,
+                        update_id,
+                        UpdateStatus.PENDING_REVIEW.value,
+                    ),
+                )
+                if cur.rowcount != 1:
+                    raise ConflictError(
+                        f"Concurrent state change prevented rejecting '{update_id}'."
                     )
-                    if cur.rowcount != 1:
-                        raise ConflictError(
-                            f"Concurrent state change prevented rejecting '{update_id}'."
-                        )
-                    self._insert_audit_in_tx(
-                        conn,
-                        update_id=update_id,
-                        action=AuditAction.REJECTED,
-                        actor=actor,
-                        note=note,
-                        created_at=now,
-                    )
+                self._insert_audit_in_tx(
+                    conn,
+                    update_id=update_id,
+                    action=AuditAction.REJECTED,
+                    actor=actor,
+                    note=note,
+                    created_at=now,
+                )
 
             updated = self.db.get_update(update_id)
             if updated is None:
@@ -516,37 +512,36 @@ class GovernanceService:
             after_ctx = await self.adapter.fetch_brand_context()
             now = utc_now_iso()
 
-            with self.db.connect() as conn:
-                with self.db.immediate_transaction(conn):
-                    cur = conn.execute(
-                        """
+            with self.db.connect() as conn, self.db.immediate_transaction(conn):
+                cur = conn.execute(
+                    """
                         UPDATE brand_updates
                         SET status = ?, reverted_at = ?, external_sync_ref = ?
                         WHERE id = ? AND status IN (?, ?)
                         """,
-                        (
-                            UpdateStatus.REVERTED.value,
-                            now,
-                            sync_res.sync_ref or upd.external_sync_ref,
-                            update_id,
-                            UpdateStatus.AUTO_APPLIED.value,
-                            UpdateStatus.APPROVED.value,
-                        ),
+                    (
+                        UpdateStatus.REVERTED.value,
+                        now,
+                        sync_res.sync_ref or upd.external_sync_ref,
+                        update_id,
+                        UpdateStatus.AUTO_APPLIED.value,
+                        UpdateStatus.APPROVED.value,
+                    ),
+                )
+                if cur.rowcount != 1:
+                    raise ConflictError(
+                        f"Concurrent state change prevented undoing '{update_id}'."
                     )
-                    if cur.rowcount != 1:
-                        raise ConflictError(
-                            f"Concurrent state change prevented undoing '{update_id}'."
-                        )
-                    self._insert_audit_in_tx(
-                        conn,
-                        update_id=update_id,
-                        action=AuditAction.UNDONE,
-                        actor=actor,
-                        note=note,
-                        before_snapshot=before_ctx.model_dump(),
-                        after_snapshot=after_ctx.model_dump(),
-                        created_at=now,
-                    )
+                self._insert_audit_in_tx(
+                    conn,
+                    update_id=update_id,
+                    action=AuditAction.UNDONE,
+                    actor=actor,
+                    note=note,
+                    before_snapshot=before_ctx.model_dump(),
+                    after_snapshot=after_ctx.model_dump(),
+                    created_at=now,
+                )
 
             updated = self.db.get_update(update_id)
             if updated is None:

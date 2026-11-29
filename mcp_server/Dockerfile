@@ -8,11 +8,17 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+RUN groupadd --system mcpuser && \
+    useradd --system --gid mcpuser --home-dir /app --shell /usr/sbin/nologin mcpuser
+
 COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
 
 COPY . .
+RUN chown -R mcpuser:mcpuser /app
+
+USER mcpuser
 
 EXPOSE 8001
 

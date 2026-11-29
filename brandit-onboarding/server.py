@@ -52,8 +52,10 @@ def safe_url(u):
 
 def fetch(url, binary=False):
     url = safe_url(url)
+    if urllib.parse.urlparse(url).scheme not in ("http", "https"):
+        raise ValueError("Nur http/https erlaubt")
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*", "Accept-Language": "de,en;q=0.8"})
-    with OPENER.open(req, timeout=10) as r:
+    with OPENER.open(req, timeout=10) as r:  # nosec B310
         data = r.read(MAX_BYTES)
         ctype = r.headers.get("Content-Type", "")
         final = r.geturl()
@@ -323,6 +325,6 @@ engine.bind(dict(fetch=fetch, safe_url=safe_url, Page=Page, logo_candidates=logo
 engine.init_db()
 
 if __name__ == "__main__":
-    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8003
     print(f"http://localhost:{port}/", flush=True)
     ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()

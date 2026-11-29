@@ -39,6 +39,7 @@ class BrandApiClient:
         method: str,
         path: str,
         json_body: dict[str, Any] | None = None,
+        params: dict[str, Any] | None = None,
     ) -> Any:
         headers = {
             "Authorization": f"Bearer {self.token}",
@@ -58,6 +59,7 @@ class BrandApiClient:
                     url=path,
                     headers=headers,
                     json=json_body,
+                    params=params,
                 )
                 response.raise_for_status()
                 return response.json()
@@ -67,14 +69,38 @@ class BrandApiClient:
                 payload = exc.response.json()
                 raw_detail = payload.get("detail") if isinstance(payload, dict) else None
                 detail = str(raw_detail) if raw_detail is not None else exc.response.text
-            except Exception:
+            except (ValueError, TypeError):
                 detail = exc.response.text or str(exc)
             raise BrandApiError(f"Brand API error ({exc.response.status_code}): {detail}") from exc
         except httpx.RequestError as exc:
             raise BrandApiError(f"Could not connect to Brand API at {self.base_url}: {exc}") from exc
 
-    async def get_context(self) -> dict[str, Any]:
-        return await self._request("GET", "/api/v1/employee/context")
+    async def get_context(
+        self,
+        task_type: str = "general",
+        mode: str = "80_guardrail",
+    ) -> dict[str, Any]:
+        return await self._request(
+            "GET",
+            "/api/v1/employee/context",
+            params={"task_type": task_type, "mode": mode},
+        )
+
+    async def verify_output(
+        self,
+        content: str,
+        task_type: str = "general",
+        mode: str = "80_guardrail",
+    ) -> dict[str, Any]:
+        return await self._request(
+            "POST",
+            "/api/v1/employee/verify",
+            json_body={
+                "content": content,
+                "task_type": task_type,
+                "mode": mode,
+            },
+        )
 
     async def get_brand(self) -> dict[str, Any]:
         return await self._request("GET", "/api/v1/employee/brand")

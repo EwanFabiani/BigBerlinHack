@@ -5,6 +5,7 @@ import email
 import email.policy
 import imaplib
 import inspect
+import logging
 from collections import defaultdict
 from collections.abc import Awaitable, Callable
 from email.utils import parseaddr
@@ -20,6 +21,8 @@ from app.config import Settings
 from app.db import utc_now_iso
 from app.models import ConnectorKind
 from app.schemas import BrandContextSnapshot, CandidateSignal, InformationSourceOut
+
+logger = logging.getLogger(__name__)
 
 ConnectorFn = Callable[
     [InformationSourceOut, BrandContextSnapshot],
@@ -504,6 +507,6 @@ class ConnectorRegistry:
         finally:
             try:
                 mailbox.logout()
-            except Exception:
-                pass
+            except (imaplib.IMAP4.error, OSError) as exc:
+                logger.debug("IMAP logout failed cleanly: %s", exc)
         return signals

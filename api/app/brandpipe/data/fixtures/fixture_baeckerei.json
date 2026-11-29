@@ -1,0 +1,546 @@
+{
+  "fixture_id": "baeckerei",
+  "title": "Meisterbäckerei Korn & Glut",
+  "raw_input_text": "We run a neighborhood Meisterbetrieb bakery called Korn & Glut in Berlin-Kreuzberg. Forget branding—what we actually make is naturally leavened Sauerteig bread and pastries built around slow fermentation and stone-hearth baking. Customers come to us because they are tired of supermarket loaves that go stale overnight or leave them bloated from fast yeast. Usually people switch to us after a friend brings a loaf of our crusty spelt bread to Sunday breakfast and they notice it still tastes moist on Wednesday. Inside our bakehouse, we keep our process intentionally strict. Every sourdough loaf ferments for a full thirty-six hours in cool stone troughs before it ever touches the hearth. That long Teigruhe breaks down phytic acid naturally and builds a deep caramelized crust without malt syrup or browning agents. We mill regional organic Dinkel and rye from three farms within forty kilometers of our Meisterbetrieb. You can literally read the harvest lot and mill date on our chalkboard behind the counter. What drives me crazy about modern chain bakeries is how much industrial chemistry gets hidden behind rustic wooden shelves. We refuse to use commercial Backmischungen, dough conditioners, or frozen par-baked blanks from industrial suppliers. Even if a rainy Tuesday looks slow, we will never pad our margins with pre-mixed doughs or artificial improvers. At the same time, we are honest about what we cannot do. Our loaves sell out by four in the afternoon because we bake in small batch cycles rather than overproducing for shelf display. If you want white toast at eight p.m., we are simply the wrong bakery, and we point you to our batch schedule instead of baking bland filler loaves. After someone buys from us and slices into their bread at home, I want them to feel grounded, unhurried, and confident they know exactly what went onto their family table. No nostalgic fairy tales—just honest grain, patient fermentation, and a blistered crust from a real hearth. For now we use the working name Korn & Glut, and while we respect German Meisterbetrieb craft, we definitely want to stand out clearly from sleepy beige neighborhood bakeries.",
+  "interview_raw": {
+    "schema_version": "1.0",
+    "session_id": "demo-baeckerei-001",
+    "duration_sec": 495,
+    "turns": [
+      {
+        "block_id": "B1_VALUE_AND_MECHANIC",
+        "question_type": "primary",
+        "speaker": "founder",
+        "timestamp_ms": 18000,
+        "transcript": "We run a neighborhood Meisterbetrieb bakery called Korn & Glut in Berlin-Kreuzberg. Forget branding—what we actually make is naturally leavened Sauerteig bread and pastries built around slow fermentation and stone-hearth baking."
+      },
+      {
+        "block_id": "B2_TARGET_AND_TRIGGER",
+        "question_type": "primary",
+        "speaker": "founder",
+        "timestamp_ms": 84000,
+        "transcript": "Customers come to us because they are tired of supermarket loaves that go stale overnight or leave them bloated from fast yeast. Usually people switch to us after a friend brings a loaf of our crusty spelt bread to Sunday breakfast and they notice it still tastes moist on Wednesday."
+      },
+      {
+        "block_id": "B3_INTERNAL_PROCEDURE",
+        "question_type": "primary",
+        "speaker": "founder",
+        "timestamp_ms": 162000,
+        "transcript": "Inside our bakehouse, we keep our process intentionally strict. Every sourdough loaf ferments for a full thirty-six hours in cool stone troughs before it ever touches the hearth. That long Teigruhe breaks down phytic acid naturally and builds a deep caramelized crust without malt syrup or browning agents. We mill regional organic Dinkel and rye from three farms within forty kilometers of our Meisterbetrieb. You can literally read the harvest lot and mill date on our chalkboard behind the counter."
+      },
+      {
+        "block_id": "B4_DELIBERATE_REFUSALS",
+        "question_type": "primary",
+        "speaker": "founder",
+        "timestamp_ms": 258000,
+        "transcript": "What drives me crazy about modern chain bakeries is how much industrial chemistry gets hidden behind rustic wooden shelves. We refuse to use commercial Backmischungen, dough conditioners, or frozen par-baked blanks from industrial suppliers. Even if a rainy Tuesday looks slow, we will never pad our margins with pre-mixed doughs or artificial improvers."
+      },
+      {
+        "block_id": "B5_REAL_PROOF_AND_TRADEOFF",
+        "question_type": "primary",
+        "speaker": "founder",
+        "timestamp_ms": 344000,
+        "transcript": "At the same time, we are honest about what we cannot do. Our loaves sell out by four in the afternoon because we bake in small batch cycles rather than overproducing for shelf display. If you want white toast at eight p.m., we are simply the wrong bakery, and we point you to our batch schedule instead of baking bland filler loaves."
+      },
+      {
+        "block_id": "B6_EMOTIONAL_AFTERSTATE",
+        "question_type": "primary",
+        "speaker": "founder",
+        "timestamp_ms": 421000,
+        "transcript": "After someone buys from us and slices into their bread at home, I want them to feel grounded, unhurried, and confident they know exactly what went onto their family table. No nostalgic fairy tales—just honest grain, patient fermentation, and a blistered crust from a real hearth."
+      },
+      {
+        "block_id": "B7_META_AND_WRAP",
+        "question_type": "primary",
+        "speaker": "founder",
+        "timestamp_ms": 472000,
+        "transcript": "For now we use the working name Korn & Glut, and while we respect German Meisterbetrieb craft, we definitely want to stand out clearly from sleepy beige neighborhood bakeries."
+      }
+    ],
+    "timeouts_or_skips": []
+  },
+  "profile": {
+    "schema_version": "1.0",
+    "run_id": "fixture_baeckerei",
+    "input_hash": "8f2a9c4d1e7b03a5",
+    "inferred_sector": "baeckerei_meisterbetriebe",
+    "sector_confidence": 0.96,
+    "target_group": "Neighborhood regulars, families, and ingredient-conscious home cooks in Berlin-Kreuzberg seeking digestible slow-fermented bread",
+    "working_name": "Korn & Glut",
+    "product_core_value": "36-hour slow-fermented Sauerteig and regional organic Dinkel loaves baked in small stone-hearth batches with zero industrial additives",
+    "switching_trigger": "Tasting a crusty spelt loaf at a friend's Sunday breakfast and noticing it stays moist until Wednesday unlike bloated fast-yeast supermarket bread",
+    "operational_beliefs": [
+      {
+        "claim": "Strict 36-hour cool stone-trough fermentation replaces malt syrup and fast yeast",
+        "source_ref": "B3_INTERNAL_PROCEDURE",
+        "verbatim_quote": "Every sourdough loaf ferments for a full thirty-six hours in cool stone troughs before it ever touches the hearth.",
+        "confidence": "high",
+        "quote_verified": true,
+        "belief_category": "craft"
+      },
+      {
+        "claim": "Regional organic Dinkel and rye sourced within 40 km with transparent harvest lot tracking",
+        "source_ref": "B3_INTERNAL_PROCEDURE",
+        "verbatim_quote": "We mill regional organic Dinkel and rye from three farms within forty kilometers of our Meisterbetrieb.",
+        "confidence": "high",
+        "quote_verified": true,
+        "belief_category": "local_sourcing"
+      },
+      {
+        "claim": "Absolute refusal of commercial Backmischungen, dough conditioners, and frozen blanks",
+        "source_ref": "B4_DELIBERATE_REFUSALS",
+        "verbatim_quote": "We refuse to use commercial Backmischungen, dough conditioners, or frozen par-baked blanks from industrial suppliers.",
+        "confidence": "high",
+        "quote_verified": true,
+        "belief_category": "transparency"
+      },
+      {
+        "claim": "Small-batch hearth cycles prioritize freshness over late-evening shelf abundance",
+        "source_ref": "B5_REAL_PROOF_AND_TRADEOFF",
+        "verbatim_quote": "Our loaves sell out by four in the afternoon because we bake in small batch cycles rather than overproducing for shelf display.",
+        "confidence": "high",
+        "quote_verified": true,
+        "belief_category": "craft"
+      }
+    ],
+    "non_negotiable_refusals": [
+      "No commercial Backmischungen or enzymes",
+      "No dough conditioners or browning malt syrups",
+      "No frozen par-baked blanks from industrial suppliers"
+    ],
+    "tone_signals": [
+      "craft-led",
+      "transparent",
+      "grounded",
+      "local-heritage",
+      "blunt"
+    ],
+    "low_confidence_assumptions": [
+      {
+        "field_name": "wholesale_b2b_mix",
+        "inferred_value": "Primary direct-to-consumer counter sales with optional local restaurant bread supply",
+        "reason": "Interview focused on walk-in neighborhood customers; wholesale volume was not explicitly stated.",
+        "confidence": "low"
+      },
+      {
+        "field_name": "packaging_sustainability_spec",
+        "inferred_value": "Unbleached paper bags with harvest-lot stamp",
+        "reason": "Counter chalkboard transparency was mentioned, but takeaway bag materials were not specified.",
+        "confidence": "low"
+      }
+    ]
+  },
+  "anchors": {
+    "schema_version": "1.0",
+    "run_id": "fixture_baeckerei",
+    "sector_id": "baeckerei_meisterbetriebe",
+    "anchors": [
+      {
+        "schema_version": "1.0",
+        "anchor_level": 0,
+        "brand_name": "Korn & Glut",
+        "tagline": "Traditional Sauerteig & Regional Dinkel from Our Meisterbetrieb",
+        "positioning_statement": "A warm neighborhood Meisterbetrieb baking 36-hour fermented Sauerteig bread from regional Dinkel and rye without commercial Backmischungen.",
+        "messaging_rules": [
+          "Lead with familiar German craft terms like Meisterbetrieb, Sauerteig, and Dinkel.",
+          "Keep copy warm, neighborly, and reassuring about natural ingredients.",
+          "Explain the 4:00 p.m. batch schedule gently as proof of fresh daily baking."
+        ],
+        "belief_pillars": [
+          {
+            "claim": "Strict 36-hour cool stone-trough fermentation replaces malt syrup and fast yeast",
+            "source_ref": "B3_INTERNAL_PROCEDURE",
+            "verbatim_quote": "Every sourdough loaf ferments for a full thirty-six hours in cool stone troughs before it ever touches the hearth.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "craft"
+          },
+          {
+            "claim": "Regional organic Dinkel and rye sourced within 40 km with transparent harvest lot tracking",
+            "source_ref": "B3_INTERNAL_PROCEDURE",
+            "verbatim_quote": "We mill regional organic Dinkel and rye from three farms within forty kilometers of our Meisterbetrieb.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "local_sourcing"
+          },
+          {
+            "claim": "Absolute refusal of commercial Backmischungen, dough conditioners, and frozen blanks",
+            "source_ref": "B4_DELIBERATE_REFUSALS",
+            "verbatim_quote": "We refuse to use commercial Backmischungen, dough conditioners, or frozen par-baked blanks from industrial suppliers.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "transparency"
+          },
+          {
+            "claim": "Small-batch hearth cycles prioritize freshness over late-evening shelf abundance",
+            "source_ref": "B5_REAL_PROOF_AND_TRADEOFF",
+            "verbatim_quote": "Our loaves sell out by four in the afternoon because we bake in small batch cycles rather than overproducing for shelf display.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "craft"
+          }
+        ],
+        "tone_tags": [
+          "warm",
+          "local-heritage",
+          "grounded",
+          "craft-led"
+        ],
+        "font_pairing_id": "lora_nunito_sans",
+        "palette": {
+          "primary": "#5A3921",
+          "secondary": "#D4A373",
+          "accent": "#B45309",
+          "background": "#FAF4EA",
+          "surface": "#F2E7D5",
+          "text_primary": "#2B1B12",
+          "wcag_contrast_ratio": 15.13
+        },
+        "svg_motif": {
+          "primitive": "orbit",
+          "angularity": 0.15,
+          "stroke_weight": 2.0,
+          "density": 3
+        }
+      },
+      {
+        "schema_version": "1.0",
+        "anchor_level": 25,
+        "brand_name": "Korn & Glut",
+        "tagline": "Thirty-Six Hours of Patience. Three Local Farms.",
+        "positioning_statement": "An artisanal Kreuzberg Meisterbetrieb pairing traceable regional Dinkel milling with 36-hour stone-trough fermentation and zero premixes.",
+        "messaging_rules": [
+          "Pair warm craft vocabulary with concrete fermentation hours and farm distances.",
+          "State the refusal of Backmischungen plainly without attacking neighbors.",
+          "Highlight harvest-lot chalkboard transparency on every product card."
+        ],
+        "belief_pillars": [
+          {
+            "claim": "Strict 36-hour cool stone-trough fermentation replaces malt syrup and fast yeast",
+            "source_ref": "B3_INTERNAL_PROCEDURE",
+            "verbatim_quote": "Every sourdough loaf ferments for a full thirty-six hours in cool stone troughs before it ever touches the hearth.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "craft"
+          },
+          {
+            "claim": "Regional organic Dinkel and rye sourced within 40 km with transparent harvest lot tracking",
+            "source_ref": "B3_INTERNAL_PROCEDURE",
+            "verbatim_quote": "We mill regional organic Dinkel and rye from three farms within forty kilometers of our Meisterbetrieb.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "local_sourcing"
+          },
+          {
+            "claim": "Absolute refusal of commercial Backmischungen, dough conditioners, and frozen blanks",
+            "source_ref": "B4_DELIBERATE_REFUSALS",
+            "verbatim_quote": "We refuse to use commercial Backmischungen, dough conditioners, or frozen par-baked blanks from industrial suppliers.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "transparency"
+          },
+          {
+            "claim": "Small-batch hearth cycles prioritize freshness over late-evening shelf abundance",
+            "source_ref": "B5_REAL_PROOF_AND_TRADEOFF",
+            "verbatim_quote": "Our loaves sell out by four in the afternoon because we bake in small batch cycles rather than overproducing for shelf display.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "craft"
+          }
+        ],
+        "tone_tags": [
+          "warm",
+          "craft-led",
+          "editorial",
+          "local-heritage"
+        ],
+        "font_pairing_id": "playfair_source_sans",
+        "palette": {
+          "primary": "#4A2511",
+          "secondary": "#B6895B",
+          "accent": "#9A3412",
+          "background": "#FBF7F2",
+          "surface": "#EFE6DA",
+          "text_primary": "#23140B",
+          "wcag_contrast_ratio": 16.74
+        },
+        "svg_motif": {
+          "primitive": "orbit",
+          "angularity": 0.3,
+          "stroke_weight": 2.4,
+          "density": 3
+        }
+      },
+      {
+        "schema_version": "1.0",
+        "anchor_level": 50,
+        "brand_name": "Korn & Glut",
+        "tagline": "36h Sauerteig. Milled Within 40 km. Zero Backmischungen.",
+        "positioning_statement": "Korn & Glut replaces rustic bakery nostalgia with verifiable craft: 36-hour stone-trough Sauerteig, regional Dinkel milled on site, and charred hearth crust.",
+        "messaging_rules": [
+          "Lead with concrete operational proof: 36h Teigruhe, 40 km grain radius, and 16:00 sell-out window.",
+          "Drop nostalgic bakery clichés; let harvest lot numbers and hearth char carry authority.",
+          "Contrast slow digestion and multi-day moisture against fast-yeast chain loaves."
+        ],
+        "belief_pillars": [
+          {
+            "claim": "Strict 36-hour cool stone-trough fermentation replaces malt syrup and fast yeast",
+            "source_ref": "B3_INTERNAL_PROCEDURE",
+            "verbatim_quote": "Every sourdough loaf ferments for a full thirty-six hours in cool stone troughs before it ever touches the hearth.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "craft"
+          },
+          {
+            "claim": "Regional organic Dinkel and rye sourced within 40 km with transparent harvest lot tracking",
+            "source_ref": "B3_INTERNAL_PROCEDURE",
+            "verbatim_quote": "We mill regional organic Dinkel and rye from three farms within forty kilometers of our Meisterbetrieb.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "local_sourcing"
+          },
+          {
+            "claim": "Absolute refusal of commercial Backmischungen, dough conditioners, and frozen blanks",
+            "source_ref": "B4_DELIBERATE_REFUSALS",
+            "verbatim_quote": "We refuse to use commercial Backmischungen, dough conditioners, or frozen par-baked blanks from industrial suppliers.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "transparency"
+          },
+          {
+            "claim": "Small-batch hearth cycles prioritize freshness over late-evening shelf abundance",
+            "source_ref": "B5_REAL_PROOF_AND_TRADEOFF",
+            "verbatim_quote": "Our loaves sell out by four in the afternoon because we bake in small batch cycles rather than overproducing for shelf display.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "craft"
+          }
+        ],
+        "tone_tags": [
+          "craft-led",
+          "editorial",
+          "transparent",
+          "minimal"
+        ],
+        "font_pairing_id": "fraunces_work_sans",
+        "palette": {
+          "primary": "#2D2926",
+          "secondary": "#8C6D4F",
+          "accent": "#E05A36",
+          "background": "#F2E9DC",
+          "surface": "#E4D7C5",
+          "text_primary": "#1C1917",
+          "wcag_contrast_ratio": 14.54
+        },
+        "svg_motif": {
+          "primitive": "monolith",
+          "angularity": 0.55,
+          "stroke_weight": 3.0,
+          "density": 4
+        }
+      },
+      {
+        "schema_version": "1.0",
+        "anchor_level": 75,
+        "brand_name": "Korn & Glut",
+        "tagline": "No Premix. No Par-Bake. Gone by Four.",
+        "positioning_statement": "An unapologetically strict Kreuzberg bakehouse treating German Meisterbetrieb craft with modern culinary rigor—charred stone-hearth crust, zero Backmischungen.",
+        "messaging_rules": [
+          "State refusals first: no commercial Backmischungen, no conditioners, no 8 p.m. filler loaves.",
+          "Present the batch schedule like a culinary drop rather than an apology.",
+          "Use short, grounded sentences anchored in grain provenance and hearth physics."
+        ],
+        "belief_pillars": [
+          {
+            "claim": "Strict 36-hour cool stone-trough fermentation replaces malt syrup and fast yeast",
+            "source_ref": "B3_INTERNAL_PROCEDURE",
+            "verbatim_quote": "Every sourdough loaf ferments for a full thirty-six hours in cool stone troughs before it ever touches the hearth.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "craft"
+          },
+          {
+            "claim": "Regional organic Dinkel and rye sourced within 40 km with transparent harvest lot tracking",
+            "source_ref": "B3_INTERNAL_PROCEDURE",
+            "verbatim_quote": "We mill regional organic Dinkel and rye from three farms within forty kilometers of our Meisterbetrieb.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "local_sourcing"
+          },
+          {
+            "claim": "Absolute refusal of commercial Backmischungen, dough conditioners, and frozen blanks",
+            "source_ref": "B4_DELIBERATE_REFUSALS",
+            "verbatim_quote": "We refuse to use commercial Backmischungen, dough conditioners, or frozen par-baked blanks from industrial suppliers.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "transparency"
+          },
+          {
+            "claim": "Small-batch hearth cycles prioritize freshness over late-evening shelf abundance",
+            "source_ref": "B5_REAL_PROOF_AND_TRADEOFF",
+            "verbatim_quote": "Our loaves sell out by four in the afternoon because we bake in small batch cycles rather than overproducing for shelf display.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "craft"
+          }
+        ],
+        "tone_tags": [
+          "craft-led",
+          "blunt",
+          "transparent",
+          "minimal"
+        ],
+        "font_pairing_id": "bricolage_instrument_sans",
+        "palette": {
+          "primary": "#332E2A",
+          "secondary": "#6B655E",
+          "accent": "#D94826",
+          "background": "#F7F5F0",
+          "surface": "#E6E1D8",
+          "text_primary": "#141210",
+          "wcag_contrast_ratio": 17.15
+        },
+        "svg_motif": {
+          "primitive": "monolith",
+          "angularity": 0.78,
+          "stroke_weight": 3.5,
+          "density": 4
+        }
+      },
+      {
+        "schema_version": "1.0",
+        "anchor_level": 100,
+        "brand_name": "Korn & Glut",
+        "tagline": "FERMENTED 36H. ZERO BACKMISCHUNG. SOLD OUT AT 16:00.",
+        "positioning_statement": "An obsidian-and-ember fermentation lab dismantling sleepy bakery clichés—raw regional grain, 36-hour acid-balanced dough, and blistered hearth heat.",
+        "messaging_rules": [
+          "Strip all nostalgic bakery softness; speak in stark fermentation specs and explicit refusals.",
+          "Call out industrial chain chemistry directly as the enemy of real bread.",
+          "Treat scarcity after 4:00 p.m. as a badge of non-negotiable process discipline."
+        ],
+        "belief_pillars": [
+          {
+            "claim": "Strict 36-hour cool stone-trough fermentation replaces malt syrup and fast yeast",
+            "source_ref": "B3_INTERNAL_PROCEDURE",
+            "verbatim_quote": "Every sourdough loaf ferments for a full thirty-six hours in cool stone troughs before it ever touches the hearth.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "craft"
+          },
+          {
+            "claim": "Regional organic Dinkel and rye sourced within 40 km with transparent harvest lot tracking",
+            "source_ref": "B3_INTERNAL_PROCEDURE",
+            "verbatim_quote": "We mill regional organic Dinkel and rye from three farms within forty kilometers of our Meisterbetrieb.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "local_sourcing"
+          },
+          {
+            "claim": "Absolute refusal of commercial Backmischungen, dough conditioners, and frozen blanks",
+            "source_ref": "B4_DELIBERATE_REFUSALS",
+            "verbatim_quote": "We refuse to use commercial Backmischungen, dough conditioners, or frozen par-baked blanks from industrial suppliers.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "transparency"
+          },
+          {
+            "claim": "Small-batch hearth cycles prioritize freshness over late-evening shelf abundance",
+            "source_ref": "B5_REAL_PROOF_AND_TRADEOFF",
+            "verbatim_quote": "Our loaves sell out by four in the afternoon because we bake in small batch cycles rather than overproducing for shelf display.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "craft"
+          }
+        ],
+        "tone_tags": [
+          "blunt",
+          "rebellious",
+          "minimal",
+          "technical"
+        ],
+        "font_pairing_id": "archivo_black_inter",
+        "palette": {
+          "primary": "#FF4D29",
+          "secondary": "#A39E93",
+          "accent": "#F59E0B",
+          "background": "#0E0D0C",
+          "surface": "#1A1816",
+          "text_primary": "#F6F2EB",
+          "wcag_contrast_ratio": 17.4
+        },
+        "svg_motif": {
+          "primitive": "prism",
+          "angularity": 0.95,
+          "stroke_weight": 4.2,
+          "density": 5
+        }
+      }
+    ]
+  },
+  "tradeoffs": {
+    "schema_version": "1.0",
+    "rubric_version": "1.0",
+    "slider_evaluated": 60,
+    "criteria": [
+      {
+        "criterion_id": "optimal_distinctiveness_maya",
+        "criterion_name": "Optimal Distinctiveness (MAYA)",
+        "score_1_to_5": 5,
+        "finding": "At slider 60, charred-crust slate (#2D2926) and hearth-ember terracotta (#C84B31) break cleanly away from beige bakery monotony while staying recognizable as craft food."
+      },
+      {
+        "criterion_id": "processing_fluency",
+        "criterion_name": "Processing Fluency",
+        "score_1_to_5": 4,
+        "finding": "Fraunces + Work Sans and warm limestone backgrounds keep counter menus and harvest-lot cards immediately legible without looking clinical."
+      },
+      {
+        "criterion_id": "costly_signaling",
+        "criterion_name": "Costly Signaling",
+        "score_1_to_5": 5,
+        "finding": "Every core claim ties directly to verifiable operational constraints—36-hour Teigruhe, 40 km grain sourcing, and selling out by 16:00."
+      },
+      {
+        "criterion_id": "asset_coherence",
+        "criterion_name": "Asset Coherence",
+        "score_1_to_5": 4,
+        "finding": "The angular monolith hearth mark, ember accent, and blunt anti-Backmischungen messaging reinforce one unified craft posture."
+      }
+    ],
+    "tradeoffs": [
+      {
+        "axis_a": "Distinctive Hearth Aesthetic",
+        "axis_b": "Cozy Neighborhood Familiarity",
+        "gain": "Charred slate and ember terracotta distinguish Korn & Glut from generic wheat-beige chain bakeries.",
+        "cost": "Signals a culinary specialty destination that may feel less casual to impulse supermarket shoppers.",
+        "affected_tokens": [
+          "palette.primary",
+          "palette.accent",
+          "svg_motif.primitive"
+        ]
+      },
+      {
+        "axis_a": "Editorial Serif Authority",
+        "axis_b": "Ultra-Compact Counter Signage",
+        "gain": "Fraunces display typography conveys German Meisterbetrieb permanence and craft credibility.",
+        "cost": "Requires generous whitespace on chalkboard and packaging labels compared to condensed sans faces.",
+        "affected_tokens": [
+          "font_pairing_id",
+          "tone_tags"
+        ]
+      },
+      {
+        "axis_a": "Explicit Scarcity & Refusals",
+        "axis_b": "Broad Late-Evening Convenience",
+        "gain": "Calling out zero Backmischungen and 4 p.m. sell-outs builds deep trust among ingredient-conscious buyers.",
+        "cost": "Deliberately disqualifies commuters looking for uniform white loaves after work.",
+        "affected_tokens": [
+          "tagline",
+          "messaging_rules",
+          "belief_pillars"
+        ]
+      }
+    ],
+    "summary_note": "Slider 60 sits squarely in the MAYA sweet spot: it preserves warm organic materiality while replacing sleepy beige bakery cues with disciplined hearth-charred authority."
+  }
+}

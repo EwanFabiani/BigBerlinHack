@@ -3,10 +3,11 @@ from __future__ import annotations
 import json
 import sqlite3
 import uuid
+from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 from app.models import (
     AuditAction,
@@ -30,7 +31,7 @@ from app.schemas import (
 
 
 def utc_now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 DEFAULT_DIMENSIONS: dict[str, str] = {
@@ -403,76 +404,73 @@ class Database:
     def create_source(self, payload: InformationSourceCreate) -> InformationSourceOut:
         source_id = f"src-{uuid.uuid4().hex[:10]}"
         now = utc_now_iso()
-        with self.connect() as conn:
-            with self.immediate_transaction(conn):
-                conn.execute(
-                    """
-                    INSERT INTO information_sources (id, name, kind, config_json, enabled, default_trusted, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        source_id,
-                        payload.name,
-                        payload.kind.value,
-                        json.dumps(payload.config),
-                        int(payload.enabled),
-                        int(payload.default_trusted),
-                        now,
-                    ),
-                )
-                row = conn.execute(
-                    "SELECT * FROM information_sources WHERE id = ?", (source_id,)
-                ).fetchone()
+        with self.connect() as conn, self.immediate_transaction(conn):
+            conn.execute(
+                """
+                INSERT INTO information_sources (id, name, kind, config_json, enabled, default_trusted, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    source_id,
+                    payload.name,
+                    payload.kind.value,
+                    json.dumps(payload.config),
+                    int(payload.enabled),
+                    int(payload.default_trusted),
+                    now,
+                ),
+            )
+            row = conn.execute(
+                "SELECT * FROM information_sources WHERE id = ?", (source_id,)
+            ).fetchone()
         assert row is not None
         return self._row_to_source(row)
 
     def patch_source(
         self, source_id: str, patch: InformationSourcePatch
     ) -> InformationSourceOut | None:
-        with self.connect() as conn:
-            with self.immediate_transaction(conn):
-                existing = conn.execute(
-                    "SELECT * FROM information_sources WHERE id = ?", (source_id,)
-                ).fetchone()
-                if existing is None:
-                    return None
-                new_name = patch.name if patch.name is not None else existing["name"]
-                new_config = (
-                    json.dumps(patch.config)
-                    if patch.config is not None
-                    else existing["config_json"]
-                )
-                new_enabled = (
-                    int(patch.enabled)
-                    if patch.enabled is not None
-                    else existing["enabled"]
-                )
-                new_trusted = (
-                    int(patch.default_trusted)
-                    if patch.default_trusted is not None
-                    else existing["default_trusted"]
-                )
-                conn.execute(
-                    """
+        with self.connect() as conn, self.immediate_transaction(conn):
+            existing = conn.execute(
+                "SELECT * FROM information_sources WHERE id = ?", (source_id,)
+            ).fetchone()
+            if existing is None:
+                return None
+            new_name = patch.name if patch.name is not None else existing["name"]
+            new_config = (
+                json.dumps(patch.config)
+                if patch.config is not None
+                else existing["config_json"]
+            )
+            new_enabled = (
+                int(patch.enabled)
+                if patch.enabled is not None
+                else existing["enabled"]
+            )
+            new_trusted = (
+                int(patch.default_trusted)
+                if patch.default_trusted is not None
+                else existing["default_trusted"]
+            )
+            conn.execute(
+                """
                     UPDATE information_sources
                     SET name = ?, config_json = ?, enabled = ?, default_trusted = ?
                     WHERE id = ?
                     """,
-                    (new_name, new_config, new_enabled, new_trusted, source_id),
-                )
-                updated = conn.execute(
-                    "SELECT * FROM information_sources WHERE id = ?", (source_id,)
-                ).fetchone()
+                (new_name, new_config, new_enabled, new_trusted, source_id),
+            )
+            updated = conn.execute(
+                "SELECT * FROM information_sources WHERE id = ?", (source_id,)
+            ).fetchone()
         assert updated is not None
         return self._row_to_source(updated)
 
     def delete_source(self, source_id: str) -> bool:
-        with self.connect() as conn:
-            with self.immediate_transaction(conn):
-                cur = conn.execute(
-                    "DELETE FROM information_sources WHERE id = ?", (source_id,)
-                )
-                return cur.rowcount > 0
+        with self.connect() as conn, self.immediate_transaction(conn):
+            cur = conn.execute(
+                "DELETE FROM information_sources WHERE id = ?", (source_id,)
+            )
+            return cur.rowcount > 0
 
     def list_trust_rules(self, enabled_only: bool = False) -> list[TrustRuleOut]:
         sql = "SELECT * FROM trust_rules"
@@ -486,33 +484,31 @@ class Database:
     def create_trust_rule(self, payload: TrustRuleCreate) -> TrustRuleOut:
         rule_id = f"rule-{uuid.uuid4().hex[:10]}"
         now = utc_now_iso()
-        with self.connect() as conn:
-            with self.immediate_transaction(conn):
-                conn.execute(
-                    """
+        with self.connect() as conn, self.immediate_transaction(conn):
+            conn.execute(
+                """
                     INSERT INTO trust_rules (id, name, kind, pattern, enabled, created_at)
                     VALUES (?, ?, ?, ?, ?, ?)
                     """,
-                    (
-                        rule_id,
-                        payload.name,
-                        payload.kind.value,
-                        payload.pattern.strip(),
-                        int(payload.enabled),
-                        now,
-                    ),
-                )
-                row = conn.execute(
-                    "SELECT * FROM trust_rules WHERE id = ?", (rule_id,)
-                ).fetchone()
+                (
+                    rule_id,
+                    payload.name,
+                    payload.kind.value,
+                    payload.pattern.strip(),
+                    int(payload.enabled),
+                    now,
+                ),
+            )
+            row = conn.execute(
+                "SELECT * FROM trust_rules WHERE id = ?", (rule_id,)
+            ).fetchone()
         assert row is not None
         return self._row_to_trust_rule(row)
 
     def delete_trust_rule(self, rule_id: str) -> bool:
-        with self.connect() as conn:
-            with self.immediate_transaction(conn):
-                cur = conn.execute("DELETE FROM trust_rules WHERE id = ?", (rule_id,))
-                return cur.rowcount > 0
+        with self.connect() as conn, self.immediate_transaction(conn):
+            cur = conn.execute("DELETE FROM trust_rules WHERE id = ?", (rule_id,))
+            return cur.rowcount > 0
 
     def get_update(self, update_id: str) -> BrandUpdateOut | None:
         with self.connect() as conn:

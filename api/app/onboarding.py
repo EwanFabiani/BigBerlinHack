@@ -131,7 +131,7 @@ Append the following two bullets to your harness's user-global instruction/memor
 
 1. If the `company-brand` MCP tools are already active in this session, call `get_brand_context`.
 2. Otherwise (most harnesses load new MCP servers on the next session/reload), run a one-time HTTP check against `<API_URL>/api/v1/employee/context` with header `Authorization: Bearer <TOKEN>` (without printing the token).
-3. Confirm to the user which company brand you connected to (company username, brand name, font, primary/secondary colors, and number of logos), list the user-global files updated, and remind them to reload/start a fresh chat once if the 4 MCP tools are not yet visible in the current turn.
+3. Confirm to the user which company brand you connected to (company username, brand name, font, primary/secondary colors, and number of logos), list the user-global files updated, and remind them to reload/start a fresh chat once if the 5 MCP tools are not yet visible in the current turn.
 
 ---
 
@@ -140,24 +140,26 @@ Append the following two bullets to your harness's user-global instruction/memor
 ```markdown
 ---
 name: company-brand
-description: Always apply official company brand colors, typography, logos, story, target customers, and values via the company-brand MCP server, and submit proposed brand updates for manager review.
+description: Always apply official company brand colors, typography, logos, story, target customers, and values via the company-brand MCP server, verify outputs, and submit proposed brand updates for manager review.
 ---
 
 # Company Brand Guidelines
 
 Use the `company-brand` MCP server whenever you build user interfaces, websites, landing pages, slides, emails, or marketing/product copy.
 
-## Available MCP Tools (4 Total)
+## Available MCP Tools (5 Total)
 
-1. `get_brand_context` — Call this first in a task to fetch `company_username`, the full brand profile (`name`, `font`, `primary_color`, `secondary_color`, `story`, `target_customers`, `values`), and all official logo URLs in a single call.
+1. `get_brand_context(task_type, mode)` — Call this first in a task to fetch `company_username`, the full brand profile (`name`, `font`, `primary_color`, `secondary_color`, `story`, `target_customers`, `values`, `brand_dna`, `exemplars`), tailored `playbook` rules (`80_guardrail` vs `20_creative`), and all official logo URLs in a single call.
 2. `get_brand_guidelines` — Fetch the latest brand identity, typography, colors, story, target customers, and values without logos.
-3. `propose_brand_change(label, new_value)` — Submit a brand update proposal to the company manager's approval queue (`label` must be one of `name`, `font`, `primary_color`, `secondary_color`, `story`, `target_customers`, `values`).
-4. `list_my_change_requests` — Check pending brand change proposals you previously submitted.
+3. `verify_brand_output(content, task_type, mode)` — Run deterministic science checks (CIEDE2000 ΔE color distance, WCAG 2.1 contrast, typography, and brand refusals/AI slop) plus soft taste & human-escalation checks before delivering output.
+4. `propose_brand_change(label, new_value)` — Submit a brand update or bottom-up `exemplar` proposal to the company manager's approval queue (`label` supports core brand fields, dimensions, or `exemplar`).
+5. `list_my_change_requests` — Check pending brand change proposals you previously submitted.
 
 ## Rules
 
 - **Ground visuals in real data:** Always use the exact `font`, `primary_color`, `secondary_color`, and official logo URLs returned by `get_brand_context` rather than inventing colors or placeholder logos.
-- **Ground copy in brand voice:** Align messaging with `name`, `story`, `target_customers`, and `values`.
-- **Propose, don't invent changes:** If the user asks to change a brand guideline, call `propose_brand_change` and inform them that it awaits manager approval.
+- **Ground copy in brand voice:** Align messaging with `name`, `story`, `target_customers`, `values`, `playbook`, and contrastive `exemplars`.
+- **Verify before shipping:** Run `verify_brand_output` on generated UI, copy, or decks and respect `human_review_required` escalations in `20_creative` mode.
+- **Propose, don't invent changes:** If the user asks to change a brand guideline or promote a strong `20_creative` pattern, call `propose_brand_change` and inform them that it awaits manager approval.
 ```
 """

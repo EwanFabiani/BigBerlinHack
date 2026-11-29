@@ -1,0 +1,546 @@
+{
+  "fixture_id": "devtools",
+  "title": "TraceZero — Deterministic CI Replay",
+  "raw_input_text": "We build TraceZero, a deterministic CI replay CLI for backend and infrastructure teams. Forget branding—when a build passes on a developer's laptop and fails inside CI, our tool captures the exact process tree, filesystem inputs, and syscall timing so you can reproduce that exact CI failure locally in seconds. The people who actually pay for this are senior platform engineers and staff backend developers who lose half an afternoon every week chasing flaky integration tests. Usually they find us right after a Friday release gets blocked by a heisenbug that vanishes the moment someone adds debug logging or reruns the pipeline. Behind the scenes, our capture engine sits at the container boundary rather than parsing noisy text logs. Every failed CI job writes a content-addressed execution snapshot that replays byte-for-byte on a developer laptop. That means no guessing which dependency cache or race condition caused the red build. What annoys us most about existing observability and CI analytics vendors is how casually they hoover up customer repositories and secrets into multi-tenant SaaS dashboards. We never upload proprietary source code or environment secrets to a third-party cloud runner. Developers refuse black-box log summaries when they can inspect the exact syscall and filesystem diff locally. We could close enterprise deals faster if we bolted on glossy management reporting, but we draw a hard line there. We intentionally skip project dashboards and velocity charts so the CLI stays under forty milliseconds per invocation. If a VP of Engineering wants burndown graphs or AI flakiness scores, TraceZero is simply the wrong product. After an engineer finishes debugging with us, I want that frantic helpless feeling replaced by calm, surgical control—no magic, just deterministic proof they can verify on their own machine. Working name is TraceZero, and we are tired of looking like every dark-mode purple-gradient DevTool landing page on the internet.",
+  "interview_raw": {
+    "schema_version": "1.0",
+    "session_id": "demo-devtools-001",
+    "duration_sec": 510,
+    "turns": [
+      {
+        "block_id": "B1_VALUE_AND_MECHANIC",
+        "question_type": "primary",
+        "speaker": "founder",
+        "timestamp_ms": 15000,
+        "transcript": "We build TraceZero, a deterministic CI replay CLI for backend and infrastructure teams. Forget branding—when a build passes on a developer's laptop and fails inside CI, our tool captures the exact process tree, filesystem inputs, and syscall timing so you can reproduce that exact CI failure locally in seconds."
+      },
+      {
+        "block_id": "B2_TARGET_AND_TRIGGER",
+        "question_type": "primary",
+        "speaker": "founder",
+        "timestamp_ms": 88000,
+        "transcript": "The people who actually pay for this are senior platform engineers and staff backend developers who lose half an afternoon every week chasing flaky integration tests. Usually they find us right after a Friday release gets blocked by a heisenbug that vanishes the moment someone adds debug logging or reruns the pipeline."
+      },
+      {
+        "block_id": "B3_INTERNAL_PROCEDURE",
+        "question_type": "primary",
+        "speaker": "founder",
+        "timestamp_ms": 168000,
+        "transcript": "Behind the scenes, our capture engine sits at the container boundary rather than parsing noisy text logs. Every failed CI job writes a content-addressed execution snapshot that replays byte-for-byte on a developer laptop. That means no guessing which dependency cache or race condition caused the red build."
+      },
+      {
+        "block_id": "B4_DELIBERATE_REFUSALS",
+        "question_type": "primary",
+        "speaker": "founder",
+        "timestamp_ms": 255000,
+        "transcript": "What annoys us most about existing observability and CI analytics vendors is how casually they hoover up customer repositories and secrets into multi-tenant SaaS dashboards. We never upload proprietary source code or environment secrets to a third-party cloud runner. Developers refuse black-box log summaries when they can inspect the exact syscall and filesystem diff locally."
+      },
+      {
+        "block_id": "B5_REAL_PROOF_AND_TRADEOFF",
+        "question_type": "primary",
+        "speaker": "founder",
+        "timestamp_ms": 342000,
+        "transcript": "We could close enterprise deals faster if we bolted on glossy management reporting, but we draw a hard line there. We intentionally skip project dashboards and velocity charts so the CLI stays under forty milliseconds per invocation. If a VP of Engineering wants burndown graphs or AI flakiness scores, TraceZero is simply the wrong product."
+      },
+      {
+        "block_id": "B6_EMOTIONAL_AFTERSTATE",
+        "question_type": "primary",
+        "speaker": "founder",
+        "timestamp_ms": 425000,
+        "transcript": "After an engineer finishes debugging with us, I want that frantic helpless feeling replaced by calm, surgical control—no magic, just deterministic proof they can verify on their own machine."
+      },
+      {
+        "block_id": "B7_META_AND_WRAP",
+        "question_type": "primary",
+        "speaker": "founder",
+        "timestamp_ms": 488000,
+        "transcript": "Working name is TraceZero, and we are tired of looking like every dark-mode purple-gradient DevTool landing page on the internet."
+      }
+    ],
+    "timeouts_or_skips": []
+  },
+  "profile": {
+    "schema_version": "1.0",
+    "run_id": "fixture_devtools",
+    "input_hash": "4c7e1a8b9d20f316",
+    "inferred_sector": "b2b_devtools",
+    "sector_confidence": 0.97,
+    "target_group": "Senior platform engineers and staff backend developers debugging non-deterministic CI pipeline failures",
+    "working_name": "TraceZero",
+    "product_core_value": "Deterministic CI failure capture producing content-addressed execution snapshots that replay byte-for-byte locally in seconds",
+    "switching_trigger": "A Friday release is blocked by a flaky CI heisenbug that disappears when debug logging is added or the job is rerun",
+    "operational_beliefs": [
+      {
+        "claim": "Content-addressed execution snapshots guarantee byte-for-byte local replay of CI failures",
+        "source_ref": "B3_INTERNAL_PROCEDURE",
+        "verbatim_quote": "Every failed CI job writes a content-addressed execution snapshot that replays byte-for-byte on a developer laptop.",
+        "confidence": "high",
+        "quote_verified": true,
+        "belief_category": "reliability"
+      },
+      {
+        "claim": "Zero-upload architecture keeps source code and secrets strictly off third-party SaaS runners",
+        "source_ref": "B4_DELIBERATE_REFUSALS",
+        "verbatim_quote": "We never upload proprietary source code or environment secrets to a third-party cloud runner.",
+        "confidence": "high",
+        "quote_verified": true,
+        "belief_category": "privacy"
+      },
+      {
+        "claim": "Raw inspectable syscall and filesystem diffs replace opaque AI log summaries",
+        "source_ref": "B4_DELIBERATE_REFUSALS",
+        "verbatim_quote": "Developers refuse black-box log summaries when they can inspect the exact syscall and filesystem diff locally.",
+        "confidence": "high",
+        "quote_verified": true,
+        "belief_category": "developer_control"
+      },
+      {
+        "claim": "Sub-40ms CLI speed achieved by deliberately omitting velocity charts and management dashboards",
+        "source_ref": "B5_REAL_PROOF_AND_TRADEOFF",
+        "verbatim_quote": "We intentionally skip project dashboards and velocity charts so the CLI stays under forty milliseconds per invocation.",
+        "confidence": "high",
+        "quote_verified": true,
+        "belief_category": "speed"
+      }
+    ],
+    "non_negotiable_refusals": [
+      "No uploading source code or secrets to third-party cloud runners",
+      "No black-box AI log summaries hiding raw diffs",
+      "No bloated management dashboards or velocity charts"
+    ],
+    "tone_signals": [
+      "technical",
+      "precise",
+      "blunt",
+      "transparent"
+    ],
+    "low_confidence_assumptions": [
+      {
+        "field_name": "enterprise_compliance_tier",
+        "inferred_value": "Self-hosted air-gapped binary distribution with optional SOC2 enterprise license",
+        "reason": "Zero-cloud privacy stance was explicit, while enterprise procurement packaging was not discussed.",
+        "confidence": "low"
+      },
+      {
+        "field_name": "ide_extension_priority",
+        "inferred_value": "CLI-first workflow with VS Code / JetBrains DAP bridge later",
+        "reason": "Founder emphasized terminal invocation latency (<40ms) without specifying IDE plugin roadmap.",
+        "confidence": "low"
+      }
+    ]
+  },
+  "anchors": {
+    "schema_version": "1.0",
+    "run_id": "fixture_devtools",
+    "sector_id": "b2b_devtools",
+    "anchors": [
+      {
+        "schema_version": "1.0",
+        "anchor_level": 0,
+        "brand_name": "TraceZero",
+        "tagline": "Deterministic CI Replay for Modern Engineering Teams",
+        "positioning_statement": "TraceZero captures failed CI runs as content-addressed snapshots so backend teams can replay failures locally without uploading secrets.",
+        "messaging_rules": [
+          "Use standard developer SaaS phrasing focused on reliability, speed, and zero-trust security.",
+          "Lead with familiar CI/CD workflow integration before diving into syscall-level internals.",
+          "Keep tone calm, concise, and approachable for engineering managers and staff engineers."
+        ],
+        "belief_pillars": [
+          {
+            "claim": "Content-addressed execution snapshots guarantee byte-for-byte local replay of CI failures",
+            "source_ref": "B3_INTERNAL_PROCEDURE",
+            "verbatim_quote": "Every failed CI job writes a content-addressed execution snapshot that replays byte-for-byte on a developer laptop.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "reliability"
+          },
+          {
+            "claim": "Zero-upload architecture keeps source code and secrets strictly off third-party SaaS runners",
+            "source_ref": "B4_DELIBERATE_REFUSALS",
+            "verbatim_quote": "We never upload proprietary source code or environment secrets to a third-party cloud runner.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "privacy"
+          },
+          {
+            "claim": "Raw inspectable syscall and filesystem diffs replace opaque AI log summaries",
+            "source_ref": "B4_DELIBERATE_REFUSALS",
+            "verbatim_quote": "Developers refuse black-box log summaries when they can inspect the exact syscall and filesystem diff locally.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "developer_control"
+          },
+          {
+            "claim": "Sub-40ms CLI speed achieved by deliberately omitting velocity charts and management dashboards",
+            "source_ref": "B5_REAL_PROOF_AND_TRADEOFF",
+            "verbatim_quote": "We intentionally skip project dashboards and velocity charts so the CLI stays under forty milliseconds per invocation.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "speed"
+          }
+        ],
+        "tone_tags": [
+          "technical",
+          "minimal",
+          "precise",
+          "transparent"
+        ],
+        "font_pairing_id": "plus_jakarta_inter",
+        "palette": {
+          "primary": "#6366F1",
+          "secondary": "#334155",
+          "accent": "#38BDF8",
+          "background": "#0F172A",
+          "surface": "#1E293B",
+          "text_primary": "#F8FAFC",
+          "wcag_contrast_ratio": 17.06
+        },
+        "svg_motif": {
+          "primitive": "node",
+          "angularity": 0.35,
+          "stroke_weight": 2.0,
+          "density": 3
+        }
+      },
+      {
+        "schema_version": "1.0",
+        "anchor_level": 25,
+        "brand_name": "TraceZero",
+        "tagline": "Byte-for-Byte Local Replay for Failed CI Jobs",
+        "positioning_statement": "A zero-cloud CI replay CLI that snapshots container execution boundaries so engineers inspect exact filesystem and syscall diffs locally.",
+        "messaging_rules": [
+          "Foreground terminal ergonomics and sub-40ms CLI execution metrics.",
+          "Explain content-addressed snapshots and container boundary capture in plain systems terms.",
+          "Highlight zero third-party code upload as a core architectural guarantee."
+        ],
+        "belief_pillars": [
+          {
+            "claim": "Content-addressed execution snapshots guarantee byte-for-byte local replay of CI failures",
+            "source_ref": "B3_INTERNAL_PROCEDURE",
+            "verbatim_quote": "Every failed CI job writes a content-addressed execution snapshot that replays byte-for-byte on a developer laptop.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "reliability"
+          },
+          {
+            "claim": "Zero-upload architecture keeps source code and secrets strictly off third-party SaaS runners",
+            "source_ref": "B4_DELIBERATE_REFUSALS",
+            "verbatim_quote": "We never upload proprietary source code or environment secrets to a third-party cloud runner.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "privacy"
+          },
+          {
+            "claim": "Raw inspectable syscall and filesystem diffs replace opaque AI log summaries",
+            "source_ref": "B4_DELIBERATE_REFUSALS",
+            "verbatim_quote": "Developers refuse black-box log summaries when they can inspect the exact syscall and filesystem diff locally.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "developer_control"
+          },
+          {
+            "claim": "Sub-40ms CLI speed achieved by deliberately omitting velocity charts and management dashboards",
+            "source_ref": "B5_REAL_PROOF_AND_TRADEOFF",
+            "verbatim_quote": "We intentionally skip project dashboards and velocity charts so the CLI stays under forty milliseconds per invocation.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "speed"
+          }
+        ],
+        "tone_tags": [
+          "technical",
+          "precise",
+          "blunt",
+          "minimal"
+        ],
+        "font_pairing_id": "jetbrains_mono_inter",
+        "palette": {
+          "primary": "#0284C7",
+          "secondary": "#334155",
+          "accent": "#F59E0B",
+          "background": "#0B1120",
+          "surface": "#162032",
+          "text_primary": "#F1F5F9",
+          "wcag_contrast_ratio": 17.19
+        },
+        "svg_motif": {
+          "primitive": "grid",
+          "angularity": 0.55,
+          "stroke_weight": 2.2,
+          "density": 4
+        }
+      },
+      {
+        "schema_version": "1.0",
+        "anchor_level": 50,
+        "brand_name": "TraceZero",
+        "tagline": "Byte-for-Byte CI Replay. Zero Cloud Upload. Under 40ms.",
+        "positioning_statement": "TraceZero replaces flaky CI guesswork and SaaS log dashboards with local, content-addressed syscall replay under 40 milliseconds.",
+        "messaging_rules": [
+          "Drop dark-mode purple gradients and generic SaaS superlatives completely.",
+          "Anchor every headline in deterministic mechanics: byte-for-byte replay, <40ms CLI, zero cloud upload.",
+          "State clearly that management dashboards are intentionally omitted."
+        ],
+        "belief_pillars": [
+          {
+            "claim": "Content-addressed execution snapshots guarantee byte-for-byte local replay of CI failures",
+            "source_ref": "B3_INTERNAL_PROCEDURE",
+            "verbatim_quote": "Every failed CI job writes a content-addressed execution snapshot that replays byte-for-byte on a developer laptop.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "reliability"
+          },
+          {
+            "claim": "Zero-upload architecture keeps source code and secrets strictly off third-party SaaS runners",
+            "source_ref": "B4_DELIBERATE_REFUSALS",
+            "verbatim_quote": "We never upload proprietary source code or environment secrets to a third-party cloud runner.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "privacy"
+          },
+          {
+            "claim": "Raw inspectable syscall and filesystem diffs replace opaque AI log summaries",
+            "source_ref": "B4_DELIBERATE_REFUSALS",
+            "verbatim_quote": "Developers refuse black-box log summaries when they can inspect the exact syscall and filesystem diff locally.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "developer_control"
+          },
+          {
+            "claim": "Sub-40ms CLI speed achieved by deliberately omitting velocity charts and management dashboards",
+            "source_ref": "B5_REAL_PROOF_AND_TRADEOFF",
+            "verbatim_quote": "We intentionally skip project dashboards and velocity charts so the CLI stays under forty milliseconds per invocation.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "speed"
+          }
+        ],
+        "tone_tags": [
+          "technical",
+          "blunt",
+          "precise",
+          "transparent"
+        ],
+        "font_pairing_id": "ibm_plex_mono_sans",
+        "palette": {
+          "primary": "#E5E7EB",
+          "secondary": "#4B5563",
+          "accent": "#F97316",
+          "background": "#111315",
+          "surface": "#1C1F24",
+          "text_primary": "#F9FAFB",
+          "wcag_contrast_ratio": 17.82
+        },
+        "svg_motif": {
+          "primitive": "grid",
+          "angularity": 0.72,
+          "stroke_weight": 2.8,
+          "density": 4
+        }
+      },
+      {
+        "schema_version": "1.0",
+        "anchor_level": 75,
+        "brand_name": "TraceZero",
+        "tagline": "No Dashboards. No Cloud Runners. Just Exact Syscall Proof.",
+        "positioning_statement": "Designed like an archival systems manual instead of a SaaS ad—TraceZero gives staff engineers local, deterministic CI failure snapshots.",
+        "messaging_rules": [
+          "Break from dark-navy SaaS tropes with crisp archival paper and vermilion fault markers.",
+          "Speak engineer-to-engineer with zero marketing cushioning or AI hype.",
+          "Emphasize what TraceZero refuses to build as proof of focus and speed."
+        ],
+        "belief_pillars": [
+          {
+            "claim": "Content-addressed execution snapshots guarantee byte-for-byte local replay of CI failures",
+            "source_ref": "B3_INTERNAL_PROCEDURE",
+            "verbatim_quote": "Every failed CI job writes a content-addressed execution snapshot that replays byte-for-byte on a developer laptop.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "reliability"
+          },
+          {
+            "claim": "Zero-upload architecture keeps source code and secrets strictly off third-party SaaS runners",
+            "source_ref": "B4_DELIBERATE_REFUSALS",
+            "verbatim_quote": "We never upload proprietary source code or environment secrets to a third-party cloud runner.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "privacy"
+          },
+          {
+            "claim": "Raw inspectable syscall and filesystem diffs replace opaque AI log summaries",
+            "source_ref": "B4_DELIBERATE_REFUSALS",
+            "verbatim_quote": "Developers refuse black-box log summaries when they can inspect the exact syscall and filesystem diff locally.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "developer_control"
+          },
+          {
+            "claim": "Sub-40ms CLI speed achieved by deliberately omitting velocity charts and management dashboards",
+            "source_ref": "B5_REAL_PROOF_AND_TRADEOFF",
+            "verbatim_quote": "We intentionally skip project dashboards and velocity charts so the CLI stays under forty milliseconds per invocation.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "speed"
+          }
+        ],
+        "tone_tags": [
+          "blunt",
+          "precise",
+          "editorial",
+          "transparent"
+        ],
+        "font_pairing_id": "space_grotesk_dm_sans",
+        "palette": {
+          "primary": "#F4F4F5",
+          "secondary": "#52525B",
+          "accent": "#EF4444",
+          "background": "#1C1917",
+          "surface": "#292524",
+          "text_primary": "#FAFAF9",
+          "wcag_contrast_ratio": 16.74
+        },
+        "svg_motif": {
+          "primitive": "monolith",
+          "angularity": 0.85,
+          "stroke_weight": 3.4,
+          "density": 3
+        }
+      },
+      {
+        "schema_version": "1.0",
+        "anchor_level": 100,
+        "brand_name": "TraceZero",
+        "tagline": "ZERO CLOUD. ZERO GRAPHS. BYTE-FOR-BYTE PROOF.",
+        "positioning_statement": "A brutalist engineering instrument in stark paper and vermilion—built exclusively for engineers who want raw syscall truth instead of DevTool theater.",
+        "messaging_rules": [
+          "Reject every visual and verbal convention of venture-funded DevTools SaaS.",
+          "Lead with explicit disqualifiers: if you want management charts, walk away.",
+          "Use stark, high-contrast tabular copy that reads like a kernel panic postmortem."
+        ],
+        "belief_pillars": [
+          {
+            "claim": "Content-addressed execution snapshots guarantee byte-for-byte local replay of CI failures",
+            "source_ref": "B3_INTERNAL_PROCEDURE",
+            "verbatim_quote": "Every failed CI job writes a content-addressed execution snapshot that replays byte-for-byte on a developer laptop.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "reliability"
+          },
+          {
+            "claim": "Zero-upload architecture keeps source code and secrets strictly off third-party SaaS runners",
+            "source_ref": "B4_DELIBERATE_REFUSALS",
+            "verbatim_quote": "We never upload proprietary source code or environment secrets to a third-party cloud runner.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "privacy"
+          },
+          {
+            "claim": "Raw inspectable syscall and filesystem diffs replace opaque AI log summaries",
+            "source_ref": "B4_DELIBERATE_REFUSALS",
+            "verbatim_quote": "Developers refuse black-box log summaries when they can inspect the exact syscall and filesystem diff locally.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "developer_control"
+          },
+          {
+            "claim": "Sub-40ms CLI speed achieved by deliberately omitting velocity charts and management dashboards",
+            "source_ref": "B5_REAL_PROOF_AND_TRADEOFF",
+            "verbatim_quote": "We intentionally skip project dashboards and velocity charts so the CLI stays under forty milliseconds per invocation.",
+            "confidence": "high",
+            "quote_verified": true,
+            "belief_category": "speed"
+          }
+        ],
+        "tone_tags": [
+          "blunt",
+          "rebellious",
+          "minimal",
+          "precise"
+        ],
+        "font_pairing_id": "archivo_black_inter",
+        "palette": {
+          "primary": "#09090B",
+          "secondary": "#52525B",
+          "accent": "#E11D48",
+          "background": "#FAF9F5",
+          "surface": "#EAE6DC",
+          "text_primary": "#09090B",
+          "wcag_contrast_ratio": 18.89
+        },
+        "svg_motif": {
+          "primitive": "prism",
+          "angularity": 0.96,
+          "stroke_weight": 4.5,
+          "density": 5
+        }
+      }
+    ]
+  },
+  "tradeoffs": {
+    "schema_version": "1.0",
+    "rubric_version": "1.0",
+    "slider_evaluated": 68,
+    "criteria": [
+      {
+        "criterion_id": "optimal_distinctiveness_maya",
+        "criterion_name": "Optimal Distinctiveness (MAYA)",
+        "score_1_to_5": 5,
+        "finding": "Moving away from dark-navy indigo gradients toward warm engineering paper (#F4F1EA) and crimson fault markers achieves immediate category separation without sacrificing technical seriousness."
+      },
+      {
+        "criterion_id": "processing_fluency",
+        "criterion_name": "Processing Fluency",
+        "score_1_to_5": 4,
+        "finding": "High-contrast dark ink on paper plus crisp geometric-sans and monospace tokens keep CLI snippets and syscall diffs effortless to scan."
+      },
+      {
+        "criterion_id": "costly_signaling",
+        "criterion_name": "Costly Signaling",
+        "score_1_to_5": 5,
+        "finding": "Deliberately refusing SaaS dashboards and cloud code uploads proves sub-40ms speed and privacy commitments rather than claiming them abstractly."
+      },
+      {
+        "criterion_id": "asset_coherence",
+        "criterion_name": "Asset Coherence",
+        "score_1_to_5": 5,
+        "finding": "The rigid monolith/grid geometry, fault-vermilion accent, and blunt engineering disqualifiers align tightly around surgical local control."
+      }
+    ],
+    "tradeoffs": [
+      {
+        "axis_a": "Light Paper Visual Differentiation",
+        "axis_b": "Terminal Dark-Mode Expectation",
+        "gain": "Escapes the sea of identical dark-indigo DevTools sites in feeds, docs, and conference booths.",
+        "cost": "Engineers accustomed to dark-only tooling may initially notice the bright archival paper surface.",
+        "affected_tokens": [
+          "palette.background",
+          "palette.surface",
+          "palette.accent"
+        ]
+      },
+      {
+        "axis_a": "Brutal Honesty & Disqualifiers",
+        "axis_b": "Top-Down Executive Appeal",
+        "gain": "Builds instant credibility with skeptical staff engineers tired of AI flakiness buzzwords.",
+        "cost": "Intentionally alienates VPs shopping for executive velocity dashboards.",
+        "affected_tokens": [
+          "tagline",
+          "messaging_rules",
+          "tone_tags"
+        ]
+      },
+      {
+        "axis_a": "Stark Monolithic Geometry",
+        "axis_b": "Friendly Onboarding Polish",
+        "gain": "Signals deterministic kernel-level precision and zero-fluff architecture.",
+        "cost": "Feels austere rather than approachable for junior developers evaluating first-time CI tools.",
+        "affected_tokens": [
+          "svg_motif.primitive",
+          "svg_motif.angularity",
+          "font_pairing_id"
+        ]
+      }
+    ],
+    "summary_note": "Anchors 50–75 hit the sweet spot: they honor the founder's explicit refusal of purple-gradient DevTool clichés while keeping engineering clarity intact."
+  }
+}

@@ -1,6 +1,6 @@
 import hashlib
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 from uuid import UUID
 
@@ -40,7 +40,7 @@ def verify_password(plain_password: str, password_hash: str) -> bool:
 
 def create_admin_access_token(company_id: UUID) -> tuple[str, int]:
     settings = get_settings()
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     expires_delta = timedelta(seconds=settings.jwt_expire_seconds)
     payload = {
         "sub": str(company_id),
@@ -50,6 +50,54 @@ def create_admin_access_token(company_id: UUID) -> tuple[str, int]:
     }
     encoded = jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
     return encoded, settings.jwt_expire_seconds
+
+
+def create_step_up_token(
+    subject: str,
+    purpose: str = "login",
+    expires_in: int = 600,
+) -> tuple[str, int]:
+    """Create a short-lived step-up JWT proving recent Vonage 2FA verification."""
+    settings = get_settings()
+    now = datetime.now(UTC)
+    expires_delta = timedelta(seconds=expires_in)
+    payload = {
+        "sub": subject,
+        "type": "step_up_2fa",
+        "purpose": purpose,
+        "iat": int(now.timestamp()),
+        "exp": int((now + expires_delta).timestamp()),
+    }
+    encoded = jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
+    return encoded, expires_in
+
+
+def verify_step_up_token(token: str | None) -> dict:
+    """Validate a step_up_2fa JWT and return its decoded payload, raising 403 otherwise."""
+    if not token or not token.strip():
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="2FA verification required",
+        )
+    settings = get_settings()
+    try:
+        payload = jwt.decode(
+            token.strip(),
+            settings.jwt_secret_key,
+            algorithms=[settings.jwt_algorithm],
+        )
+    except jwt.InvalidTokenError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Invalid or expired 2FA token",
+        ) from exc
+
+    if payload.get("type") != "step_up_2fa":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Invalid 2FA token type",
+        )
+    return payload
 
 
 def generate_employee_token() -> tuple[str, str, str]:

@@ -1,0 +1,137 @@
+{
+  "catalog_version": "1.0",
+  "font_pairings": [
+    {
+      "id": "fraunces_work_sans",
+      "heading_font": "Fraunces",
+      "body_font": "Work Sans",
+      "google_fonts_css_url": "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&display=swap",
+      "font_class": "editorial-serif",
+      "rationale": "Expressive soft-serif display paired with clean neutral sans for craft-led authority."
+    },
+    {
+      "id": "playfair_source_sans",
+      "heading_font": "Playfair Display",
+      "body_font": "Source Sans 3",
+      "google_fonts_css_url": "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;500;600&display=swap",
+      "font_class": "editorial-serif",
+      "rationale": "High-contrast heritage serif headings balanced by highly legible editorial body text."
+    },
+    {
+      "id": "plus_jakarta_inter",
+      "heading_font": "Plus Jakarta Sans",
+      "body_font": "Inter",
+      "google_fonts_css_url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap",
+      "font_class": "geometric-sans",
+      "rationale": "Modern geometric SaaS standard maximizing processing fluency and category trust."
+    },
+    {
+      "id": "space_grotesk_dm_sans",
+      "heading_font": "Space Grotesk",
+      "body_font": "DM Sans",
+      "google_fonts_css_url": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap",
+      "font_class": "geometric-sans",
+      "rationale": "Distinctive engineered geometry with crisp ink-trap character for product-led startups."
+    },
+    {
+      "id": "jetbrains_mono_inter",
+      "heading_font": "JetBrains Mono",
+      "body_font": "Inter",
+      "google_fonts_css_url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@600;700&display=swap",
+      "font_class": "technical-mono",
+      "rationale": "Terminal-native monospace headers paired with clean UI sans for developer infrastructure."
+    },
+    {
+      "id": "ibm_plex_mono_sans",
+      "heading_font": "IBM Plex Mono",
+      "body_font": "IBM Plex Sans",
+      "google_fonts_css_url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap",
+      "font_class": "technical-mono",
+      "rationale": "Precision-engineered industrial monospace and sans system signaling auditability."
+    },
+    {
+      "id": "lora_nunito_sans",
+      "heading_font": "Lora",
+      "body_font": "Nunito Sans",
+      "google_fonts_css_url": "https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Nunito+Sans:wght@400;500;600&display=swap",
+      "font_class": "humanist-warm",
+      "rationale": "Warm literary serif paired with approachable humanist sans for trustworthy care and craft."
+    },
+    {
+      "id": "merriweather_karla",
+      "heading_font": "Merriweather",
+      "body_font": "Karla",
+      "google_fonts_css_url": "https://fonts.googleapis.com/css2?family=Karla:wght@400;500;600&family=Merriweather:wght@700&display=swap",
+      "font_class": "humanist-warm",
+      "rationale": "Grounded serif clarity with warm grotesque body copy suited to clinical or artisanal trust."
+    },
+    {
+      "id": "outfit_public_sans",
+      "heading_font": "Outfit",
+      "body_font": "Public Sans",
+      "google_fonts_css_url": "https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Public+Sans:wght@400;500;600&display=swap",
+      "font_class": "humanist-warm",
+      "rationale": "Friendly rounded geometric display paired with civic-grade clarity for patient and consumer trust."
+    },
+    {
+      "id": "syne_manrope",
+      "heading_font": "Syne",
+      "body_font": "Manrope",
+      "google_fonts_css_url": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Syne:wght@700;800&display=swap",
+      "font_class": "grotesque-bold",
+      "rationale": "High-tension wide grotesque display engineered for maximal differentiation and recall."
+    },
+    {
+      "id": "archivo_black_inter",
+      "heading_font": "Archivo Black",
+      "body_font": "Inter",
+      "google_fonts_css_url": "https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600&display=swap",
+      "font_class": "grotesque-bold",
+      "rationale": "Blunt, poster-weight headline impact grounded by neutral high-legibility body text."
+    },
+    {
+      "id": "bricolage_instrument_sans",
+      "heading_font": "Bricolage Grotesque",
+      "body_font": "Instrument Sans",
+      "google_fonts_css_url": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Instrument+Sans:wght@400;500;600&display=swap",
+      "font_class": "grotesque-bold",
+      "rationale": "Quirky neo-grotesque personality balanced by crisp editorial sans structure."
+    }
+  ],
+  "motif_primitives": [
+    "grid",
+    "orbit",
+    "prism",
+    "monolith",
+    "wave",
+    "node"
+  ],
+  "allowed_tone_tags": [
+    "clinical",
+    "warm",
+    "blunt",
+    "craft-led",
+    "technical",
+    "minimal",
+    "playful",
+    "institutional",
+    "rebellious",
+    "grounded",
+    "editorial",
+    "transparent",
+    "precise",
+    "local-heritage"
+  ],
+  "allowed_belief_categories": [
+    "craft",
+    "speed",
+    "transparency",
+    "clinical_rigor",
+    "developer_control",
+    "reliability",
+    "accessibility",
+    "privacy",
+    "sustainability",
+    "local_sourcing"
+  ]
+}

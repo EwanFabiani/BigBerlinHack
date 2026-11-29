@@ -70,59 +70,58 @@ class LocalStubBrandSyncAdapter:
         metadata: dict[str, Any],
     ) -> BrandSyncResult:
         now = utc_now_iso()
-        with self.db.connect() as conn:
-            with self.db.immediate_transaction(conn):
-                row = conn.execute(
-                    "SELECT version, dimensions_json FROM stub_brand_context WHERE id = 1"
-                ).fetchone()
-                if row is None:
-                    raise RuntimeError("stub_brand_context is not initialized")
-                current_version = int(row["version"])
-                dimensions: dict[str, str] = json.loads(row["dimensions_json"])
-                current_dim_val = dimensions.get(dimension.value, "")
+        with self.db.connect() as conn, self.db.immediate_transaction(conn):
+            row = conn.execute(
+                "SELECT version, dimensions_json FROM stub_brand_context WHERE id = 1"
+            ).fetchone()
+            if row is None:
+                raise RuntimeError("stub_brand_context is not initialized")
+            current_version = int(row["version"])
+            dimensions: dict[str, str] = json.loads(row["dimensions_json"])
+            current_dim_val = dimensions.get(dimension.value, "")
 
-                # OCC: If global version advanced, allow clean rebase ONLY when this specific
-                # dimension was not modified concurrently since candidate evaluation.
-                if current_version != expected_version and current_dim_val != expected_before_value:
-                    return BrandSyncResult(
-                        applied=False,
-                        conflict=True,
-                        current_version=current_version,
-                        current_dimension_value=current_dim_val,
-                        message=(
-                            f"Concurrent modification detected on '{dimension.value}' "
-                            f"(expected v{expected_version}, live v{current_version})."
-                        ),
-                    )
-                if current_dim_val != expected_before_value:
-                    return BrandSyncResult(
-                        applied=False,
-                        conflict=True,
-                        current_version=current_version,
-                        current_dimension_value=current_dim_val,
-                        message=f"Dimension '{dimension.value}' changed before update applied.",
-                    )
+            # OCC: If global version advanced, allow clean rebase ONLY when this specific
+            # dimension was not modified concurrently since candidate evaluation.
+            if current_version != expected_version and current_dim_val != expected_before_value:
+                return BrandSyncResult(
+                    applied=False,
+                    conflict=True,
+                    current_version=current_version,
+                    current_dimension_value=current_dim_val,
+                    message=(
+                        f"Concurrent modification detected on '{dimension.value}' "
+                        f"(expected v{expected_version}, live v{current_version})."
+                    ),
+                )
+            if current_dim_val != expected_before_value:
+                return BrandSyncResult(
+                    applied=False,
+                    conflict=True,
+                    current_version=current_version,
+                    current_dimension_value=current_dim_val,
+                    message=f"Dimension '{dimension.value}' changed before update applied.",
+                )
 
-                dimensions[dimension.value] = new_value
-                new_version = current_version + 1
-                sync_ref = f"stub-v{new_version}-{uuid.uuid4().hex[:8]}"
-                conn.execute(
-                    """
+            dimensions[dimension.value] = new_value
+            new_version = current_version + 1
+            sync_ref = f"stub-v{new_version}-{uuid.uuid4().hex[:8]}"
+            conn.execute(
+                """
                     UPDATE stub_brand_context
                     SET version = ?, dimensions_json = ?, updated_at = ?
                     WHERE id = 1
                     """,
-                    (new_version, json.dumps(dimensions), now),
-                )
-                return BrandSyncResult(
-                    applied=True,
-                    conflict=False,
-                    new_version=new_version,
-                    current_version=new_version,
-                    current_dimension_value=new_value,
-                    sync_ref=sync_ref,
-                    message="Applied to local stub Brand Context.",
-                )
+                (new_version, json.dumps(dimensions), now),
+            )
+            return BrandSyncResult(
+                applied=True,
+                conflict=False,
+                new_version=new_version,
+                current_version=new_version,
+                current_dimension_value=new_value,
+                sync_ref=sync_ref,
+                message="Applied to local stub Brand Context.",
+            )
 
     async def revert_brand_update(
         self,
@@ -134,49 +133,48 @@ class LocalStubBrandSyncAdapter:
         reason: str = "",
     ) -> BrandSyncResult:
         now = utc_now_iso()
-        with self.db.connect() as conn:
-            with self.db.immediate_transaction(conn):
-                row = conn.execute(
-                    "SELECT version, dimensions_json FROM stub_brand_context WHERE id = 1"
-                ).fetchone()
-                if row is None:
-                    raise RuntimeError("stub_brand_context is not initialized")
-                current_version = int(row["version"])
-                dimensions: dict[str, str] = json.loads(row["dimensions_json"])
-                current_dim_val = dimensions.get(dimension.value, "")
+        with self.db.connect() as conn, self.db.immediate_transaction(conn):
+            row = conn.execute(
+                "SELECT version, dimensions_json FROM stub_brand_context WHERE id = 1"
+            ).fetchone()
+            if row is None:
+                raise RuntimeError("stub_brand_context is not initialized")
+            current_version = int(row["version"])
+            dimensions: dict[str, str] = json.loads(row["dimensions_json"])
+            current_dim_val = dimensions.get(dimension.value, "")
 
-                if not force and current_dim_val != expected_current_value:
-                    return BrandSyncResult(
-                        applied=False,
-                        conflict=True,
-                        current_version=current_version,
-                        current_dimension_value=current_dim_val,
-                        message=(
-                            f"Cannot undo '{update_id}' without force: '{dimension.value}' "
-                            "was modified by a newer update."
-                        ),
-                    )
+            if not force and current_dim_val != expected_current_value:
+                return BrandSyncResult(
+                    applied=False,
+                    conflict=True,
+                    current_version=current_version,
+                    current_dimension_value=current_dim_val,
+                    message=(
+                        f"Cannot undo '{update_id}' without force: '{dimension.value}' "
+                        "was modified by a newer update."
+                    ),
+                )
 
-                dimensions[dimension.value] = restore_value
-                new_version = current_version + 1
-                sync_ref = f"stub-revert-v{new_version}-{uuid.uuid4().hex[:8]}"
-                conn.execute(
-                    """
+            dimensions[dimension.value] = restore_value
+            new_version = current_version + 1
+            sync_ref = f"stub-revert-v{new_version}-{uuid.uuid4().hex[:8]}"
+            conn.execute(
+                """
                     UPDATE stub_brand_context
                     SET version = ?, dimensions_json = ?, updated_at = ?
                     WHERE id = 1
                     """,
-                    (new_version, json.dumps(dimensions), now),
-                )
-                return BrandSyncResult(
-                    applied=True,
-                    conflict=False,
-                    new_version=new_version,
-                    current_version=new_version,
-                    current_dimension_value=restore_value,
-                    sync_ref=sync_ref,
-                    message=reason or "Reverted in local stub Brand Context.",
-                )
+                (new_version, json.dumps(dimensions), now),
+            )
+            return BrandSyncResult(
+                applied=True,
+                conflict=False,
+                new_version=new_version,
+                current_version=new_version,
+                current_dimension_value=restore_value,
+                sync_ref=sync_ref,
+                message=reason or "Reverted in local stub Brand Context.",
+            )
 
 
 class PartnerBrandSyncAdapterTemplate:
