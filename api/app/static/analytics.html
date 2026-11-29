@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Analytics · Branded</title>
+  <link rel="stylesheet" href="analytics.css" />
+</head>
+<body style="margin:0">
+<div class="an" id="an">
+  <div class="an-stage">
+    <div class="an-panel">
+      <aside class="an-side">
+        <svg class="an-logo" viewBox="0 0 34 34" aria-label="Branded"><path d="M23 6c-4-3-12-1-12 5 0 7 13 4 13 11 0 6-9 8-14 4" fill="none" stroke="var(--b2)" stroke-width="5" stroke-linecap="round"/><path d="M20 10c-3-1-6 0-6 2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+        <nav class="an-menu" aria-label="Main">
+          <a href="dashboard.html#overview" title="Overview"><svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 1116 0"/><path d="M12 16l4-5"/></svg></a>
+          <a href="dashboard.html#brand" title="Brand"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.2"/><path d="M5.5 19c1-3.6 3.6-5 6.5-5s5.5 1.4 6.5 5"/><circle cx="12" cy="12" r="9.5"/></svg></a>
+          <a href="analytics.html" class="on" title="Analytics" aria-current="page"><svg viewBox="0 0 24 24"><path d="M12 3v9h9"/><path d="M20.5 15A9 9 0 119 3.5"/></svg></a>
+          <a href="dashboard.html#requests" title="Requests"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M9 3.5v4M15 3.5v4"/></svg></a>
+          <a href="dashboard.html#assets" title="Assets"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></a>
+          <a href="dashboard.html#files" title="Files"><svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v8a2.5 2.5 0 01-2.5 2.5H11l-4 3.5V17h-.5A2.5 2.5 0 014 14.5z"/></svg></a>
+          <a href="dashboard.html#employees" title="Employees"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></a>
+        </nav>
+        <svg class="an-knot" id="knot" viewBox="0 0 110 100" aria-hidden="true"></svg>
+        <div class="an-me">
+          <div class="av" id="me-av">?</div>
+          <span class="an-badge hidden" id="side-badge" style="display:none">0</span>
+        </div>
+        <div class="an-foot">
+          <a href="#" id="logout" title="Log out" aria-label="Log out"><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4M10 8l-4 4 4 4M6 12h10"/></svg></a>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+        </div>
+      </aside>
+
+      <main class="an-main">
+        <div id="an-error"></div>
+        <header class="an-head">
+          <h1>Analytics</h1>
+          <div class="an-url"><span class="fav" id="fav">B</span><span class="t" id="site">loading…</span><svg viewBox="0 0 12 12"><path d="M2 4l4 4 4-4"/></svg></div>
+          <label class="an-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" placeholder="Search" aria-label="Search employees and requests" autocomplete="off" /></label>
+          <a class="an-cta" href="dashboard.html#employees">New Employee</a>
+          <div class="an-icons">
+            <button type="button" id="fs" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+            <button type="button" id="bell" aria-label="Pending requests"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1112 0v6l1.5 2h-15zM10 21h4"/></svg><span class="an-badge" id="bell-n" style="display:none">0</span></button>
+          </div>
+        </header>
+
+        <div class="an-grid">
+          <div class="an-left">
+            <section class="card grad" aria-labelledby="t-ctx">
+              <div class="row"><h3 id="t-ctx">Brand context</h3><button class="dots" type="button" aria-label="More">•••</button></div>
+              <div class="big" id="ctx-total">–</div>
+              <div class="sub" id="ctx-sub"></div>
+              <div class="chart" id="chart"></div>
+              <div class="legend3">
+                <div><small><i style="background:#fff"></i>Brand blocks</small><b id="l-blocks">0</b></div>
+                <div><small><i style="background:#bff5d7"></i>Assets</small><b id="l-assets">0</b></div>
+                <div><small><i style="background:#0f2a1d"></i>Files</small><b id="l-files">0</b></div>
+              </div>
+            </section>
+
+            <section class="card files" aria-labelledby="t-files">
+              <div class="row"><h3 id="t-files">Markdown &amp; skills</h3><button class="dots" type="button" aria-label="More">•••</button></div>
+              <div class="big" id="md-total">–</div>
+              <div class="files-body">
+                <div class="lg">
+                  <div class="it"><i style="background:var(--b1)"></i><small>Skills</small><b id="n-skills">0</b></div>
+                  <div class="it"><i style="background:var(--b2)"></i><small>Other .md files</small><b id="n-md">0</b></div>
+                </div>
+                <div class="donut" id="donut"></div>
+              </div>
+              <div class="skills" id="skills"></div>
+              <button class="up" type="button" id="up-skill">Upload skill</button>
+              <input type="file" id="up-input" accept=".md,.markdown,text/markdown" multiple hidden />
+            </section>
+
+            <section class="an-table" style="grid-column:1 / span 2">
+              <div class="tabs" role="tablist">
+                <button type="button" role="tab" class="on" data-tab="emp" aria-selected="true">Employee Activity</button>
+                <button type="button" role="tab" data-tab="req" aria-selected="false">User Requests</button>
+              </div>
+              <div id="rows"></div>
+            </section>
+          </div>
+
+          <div class="an-right">
+            <section class="card mini">
+              <div class="tile"><b id="m-req">–</b><svg viewBox="0 0 24 24"><path d="M5 5h14a1.5 1.5 0 011.5 1.5v8A1.5 1.5 0 0119 16h-8l-4.5 3.5V16H5a1.5 1.5 0 01-1.5-1.5v-8A1.5 1.5 0 015 5z"/></svg></div>
+              <div><div class="t">Pending requests</div><div class="pr"><i id="m-req-bar" style="width:0"></i></div></div>
+            </section>
+            <section class="card stats" aria-labelledby="t-week">
+              <div class="row"><h3 id="t-week">Context changes</h3><button class="dots" type="button" aria-label="More">•••</button></div>
+              <div class="bars-wrap"><div class="bars" id="bars"></div></div>
+              <div class="statfoot">
+                <div class="ci"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4"/></svg></div>
+                <div><b>Essentials filled</b><small>of recommended blocks</small></div>
+                <div class="v" id="ess">–</div>
+              </div>
+            </section>
+            <section class="card mini">
+              <div class="tile"><b id="m-emp">–</b><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.4 3-5 6-5s5.2 1.6 6 5M16 5.5a3 3 0 010 5.6M18 14.5c1.7.6 2.7 2 3 4.5"/></svg></div>
+              <div><div class="t">Active employees</div><div class="pr dark"><i id="m-emp-bar" style="width:0"></i></div></div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+<script src="api.js"></script>
+<script src="analytics.js"></script>
+</body>
+</html>

@@ -14,6 +14,7 @@ from app.config import get_settings
 from app.db import init_db
 from app.onboarding import render_brand_skill_markdown
 from app.routers.admin import router as admin_router
+from app.routers.analytics import router as analytics_router
 from app.routers.assets import router as assets_router
 from app.routers.auth import router as auth_router
 from app.routers.employee import router as employee_router
@@ -79,6 +80,7 @@ app.include_router(employee_router)
 app.include_router(onboarding_router)
 app.include_router(voice_onboarding_router)
 app.include_router(workspace_files_router)
+app.include_router(analytics_router)
 
 _STATIC_DIR = Path(__file__).parent / "static"
 
