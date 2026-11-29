@@ -30,10 +30,12 @@ services:
       JWT_EXPIRE_SECONDS: ${JWT_EXPIRE_SECONDS:-86400}
       PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000}
       PUBLIC_MCP_URL: ${PUBLIC_MCP_URL:-http://localhost:8001/mcp}
+      UPLOAD_DIR: /app/uploads
     ports:
       - "${API_PORT:-8000}:8000"
     volumes:
       - ./api:/app
+      - uploads_data:/app/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -61,3 +63,4 @@ services:
 
 volumes:
   pgdata:
+  uploads_data:

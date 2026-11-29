@@ -131,7 +131,7 @@ Append the following two bullets to your harness's user-global instruction/memor
 
 1. If the `company-brand` MCP tools are already active in this session, call `get_brand_context`.
 2. Otherwise (most harnesses load new MCP servers on the next session/reload), run a one-time HTTP check against `<API_URL>/api/v1/employee/context` with header `Authorization: Bearer <TOKEN>` (without printing the token).
-3. Confirm to the user which company brand you connected to (company username, brand name, font, primary/secondary colors, and number of logos), list the user-global files updated, and remind them to reload/start a fresh chat once if the 4 MCP tools are not yet visible in the current turn.
+3. Confirm to the user which company brand you connected to (company username, `profile` display name/colors/font, number of `blocks`, and number of `assets`), list the user-global files updated, and remind them to reload/start a fresh chat once if the 5 MCP tools are not yet visible in the current turn.
 
 ---
 
@@ -140,24 +140,25 @@ Append the following two bullets to your harness's user-global instruction/memor
 ```markdown
 ---
 name: company-brand
-description: Always apply official company brand colors, typography, logos, story, target customers, and values via the company-brand MCP server, and submit proposed brand updates for manager review.
+description: Always apply official company brand profile, flexible guideline blocks, colors, typography, and brand assets via the company-brand MCP server, and submit proposed brand updates or new attributes for manager review.
 ---
 
 # Company Brand Guidelines
 
 Use the `company-brand` MCP server whenever you build user interfaces, websites, landing pages, slides, emails, or marketing/product copy.
 
-## Available MCP Tools (4 Total)
+## Available MCP Tools (5 Total)
 
-1. `get_brand_context` — Call this first in a task to fetch `company_username`, the full brand profile (`name`, `font`, `primary_color`, `secondary_color`, `story`, `target_customers`, `values`), and all official logo URLs in a single call.
-2. `get_brand_guidelines` — Fetch the latest brand identity, typography, colors, story, target customers, and values without logos.
-3. `propose_brand_change(label, new_value)` — Submit a brand update proposal to the company manager's approval queue (`label` must be one of `name`, `font`, `primary_color`, `secondary_color`, `story`, `target_customers`, `values`).
-4. `list_my_change_requests` — Check pending brand change proposals you previously submitted.
+1. `get_brand_context` — Call this first in a task to fetch `company_username`, the high-level brand `profile` (`display_name`, `brand_stage`, `website_url`, `primary_color`, `secondary_color`, `main_font`, `tagline`, `ai_summary_markdown`), all custom/recommended `blocks`, `missing_recommended`, and all `assets` in a single call.
+2. `get_brand_guidelines(category="")` — Fetch `profile` + dynamic `blocks` (optionally filtered by category such as `"identity"`, `"voice"`, `"typography"`, `"colors"`, `"design_tokens"`).
+3. `search_brand_assets(query="", kind="")` — Search uploaded files and URL-linked brand assets (logos, icons, images, PDFs, documents).
+4. `propose_brand_change(key, proposed_value, category="custom", label="", value_type="text", target_scope="block", action="upsert", reason="")` — Submit an update to a profile field, an existing block, or a brand-new guideline/design-token block for manager approval.
+5. `list_my_change_requests` — Check pending brand change proposals you previously submitted.
 
 ## Rules
 
-- **Ground visuals in real data:** Always use the exact `font`, `primary_color`, `secondary_color`, and official logo URLs returned by `get_brand_context` rather than inventing colors or placeholder logos.
-- **Ground copy in brand voice:** Align messaging with `name`, `story`, `target_customers`, and `values`.
-- **Propose, don't invent changes:** If the user asks to change a brand guideline, call `propose_brand_change` and inform them that it awaits manager approval.
+- **Ground visuals in real data:** Always use the exact `primary_color`, `secondary_color`, `main_font`, custom `colors`/`typography`/`design_tokens` blocks, and official asset URLs returned by `get_brand_context` rather than inventing colors or placeholder logos.
+- **Ground copy in brand voice:** Align messaging with `profile.tagline`, `profile.ai_summary_markdown`, and the `identity` and `voice` blocks.
+- **Propose, don't invent changes:** If the user asks to change or add a brand guideline, call `propose_brand_change` and inform them that it awaits manager approval.
 ```
 """

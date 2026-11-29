@@ -1,4 +1,4 @@
-"""MCP server exposing strictly 4 employee-scoped Brand API tools."""
+"""MCP server exposing 5 employee-scoped Brand API tools over the flexible brand data model."""
 
 import os
 import sys
@@ -13,16 +13,6 @@ if str(_CURRENT_DIR) not in sys.path:
 from mcp.server.fastmcp import Context, FastMCP  # noqa: E402
 
 from client import BrandApiClient  # noqa: E402
-
-BrandLabel = Literal[
-    "name",
-    "font",
-    "primary_color",
-    "secondary_color",
-    "story",
-    "target_customers",
-    "values",
-]
 
 mcp = FastMCP(
     "b2b-company-brand",
@@ -52,26 +42,44 @@ def _resolve_client(ctx: Context | None) -> BrandApiClient:
 
 @mcp.tool()
 async def get_brand_context(ctx: Context) -> dict[str, Any]:
-    """Fetch the company's username, full brand profile, and all logos in one round-trip."""
+    """Fetch company username, high-level brand profile, all dynamic guideline blocks, missing pillars, and assets."""
     return await _resolve_client(ctx).get_context()
 
 
 @mcp.tool()
-async def get_brand_guidelines(ctx: Context) -> dict[str, Any]:
-    """Fetch the company's brand identity, typography, colors, story, target customers, and values."""
-    return await _resolve_client(ctx).get_brand()
+async def get_brand_guidelines(ctx: Context, category: str = "") -> dict[str, Any]:
+    """Fetch brand profile and flexible guideline blocks, optionally filtered by category (e.g. identity, voice, typography, colors)."""
+    return await _resolve_client(ctx).get_brand(category=category or None)
+
+
+@mcp.tool()
+async def search_brand_assets(ctx: Context, query: str = "", kind: str = "") -> list[dict[str, Any]]:
+    """Search uploaded files and URL-linked brand assets by text query and/or kind (logo, icon, image, pdf, document, url)."""
+    return await _resolve_client(ctx).get_assets(query=query or None, kind=kind or None)
 
 
 @mcp.tool()
 async def propose_brand_change(
-    label: BrandLabel,
-    new_value: str,
+    key: str,
+    proposed_value: Any,
     ctx: Context,
+    category: str = "custom",
+    label: str = "",
+    value_type: Literal["text", "markdown", "tags", "color", "font", "url", "json"] = "text",
+    target_scope: Literal["profile", "block"] = "block",
+    action: Literal["upsert", "delete"] = "upsert",
+    reason: str = "",
 ) -> dict[str, Any]:
-    """Submit a brand change request for manager approval targeting one brand field."""
+    """Submit an update to a profile field, existing brand block, or brand-new attribute for manager approval."""
     return await _resolve_client(ctx).create_change_request(
+        key=key,
+        proposed_value=proposed_value,
+        category=category,
         label=label,
-        new_value=new_value,
+        value_type=value_type,
+        target_scope=target_scope,
+        action=action,
+        reason=reason,
     )
 
 

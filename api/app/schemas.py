@@ -1,8 +1,16 @@
 from datetime import datetime, timezone
-from typing import Annotated
+from typing import Annotated, Any, Literal
 from urllib.parse import urlparse
 from uuid import UUID
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, PlainSerializer, field_validator, model_validator
+
+from app.brand_catalog import (
+    ALLOWED_ASSET_KINDS,
+    ALLOWED_VALUE_TYPES,
+    PROFILE_MUTABLE_FIELDS,
+    slugify_identifier,
+)
 
 
 def _serialize_utc(dt: datetime | None) -> str | None:
@@ -34,6 +42,7 @@ class RegisterRequest(BaseModel):
     username: str = Field(min_length=2, max_length=100)
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
+    draft_id: UUID | None = None
 
     @field_validator("username")
     @classmethod
@@ -80,19 +89,32 @@ class LoginResponse(BaseModel):
     expires_in: int
 
 
-# --- Admin Brand Schemas ---
+# --- Flexible Brand Profile & Block Schemas ---
 
 
-class BrandUpsertRequest(BaseModel):
-    name: str = Field(min_length=1, max_length=255)
-    font: str = Field(min_length=1, max_length=120)
-    primary_color: str = Field(min_length=1, max_length=32)
-    secondary_color: str = Field(min_length=1, max_length=32)
-    story: str = Field(default="")
-    target_customers: str = Field(default="")
-    values: str = Field(default="")
+def _clean_optional_url(raw: str | None) -> str | None:
+    if raw is None:
+        return None
+    cleaned = raw.strip()
+    if not cleaned:
+        return None
+    parsed = urlparse(cleaned)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        raise ValueError("website_url must be a valid http or https URL")
+    return cleaned
 
-    @field_validator("name", "font", "primary_color", "secondary_color")
+
+class BrandProfileUpsertRequest(BaseModel):
+    display_name: str = Field(min_length=1, max_length=255)
+    brand_stage: Literal["established", "new"] = "new"
+    website_url: str | None = Field(default=None, max_length=2048)
+    primary_color: str = Field(default="#8B5CF6", min_length=1, max_length=32)
+    secondary_color: str = Field(default="#E0479E", min_length=1, max_length=32)
+    main_font: str = Field(default="Inter", min_length=1, max_length=120)
+    tagline: str = Field(default="")
+    ai_summary_markdown: str = Field(default="")
+
+    @field_validator("display_name", "primary_color", "secondary_color", "main_font")
     @classmethod
     def strip_non_empty(cls, v: str) -> str:
         cleaned = v.strip()
@@ -100,24 +122,28 @@ class BrandUpsertRequest(BaseModel):
             raise ValueError("Field cannot be empty")
         return cleaned
 
-    @field_validator("story", "target_customers", "values")
+    @field_validator("website_url")
+    @classmethod
+    def validate_website(cls, v: str | None) -> str | None:
+        return _clean_optional_url(v)
+
+    @field_validator("tagline", "ai_summary_markdown")
     @classmethod
     def strip_text(cls, v: str) -> str:
         return v.strip()
 
 
-class BrandPatchRequest(BaseModel):
-    """Partial brand update: only the fields present in the request body are changed."""
-
-    name: str | None = Field(default=None, min_length=1, max_length=255)
-    font: str | None = Field(default=None, min_length=1, max_length=120)
+class BrandProfilePatchRequest(BaseModel):
+    display_name: str | None = Field(default=None, min_length=1, max_length=255)
+    brand_stage: Literal["established", "new"] | None = None
+    website_url: str | None = Field(default=None, max_length=2048)
     primary_color: str | None = Field(default=None, min_length=1, max_length=32)
     secondary_color: str | None = Field(default=None, min_length=1, max_length=32)
-    story: str | None = None
-    target_customers: str | None = None
-    values: str | None = None
+    main_font: str | None = Field(default=None, min_length=1, max_length=120)
+    tagline: str | None = None
+    ai_summary_markdown: str | None = None
 
-    @field_validator("name", "font", "primary_color", "secondary_color")
+    @field_validator("display_name", "primary_color", "secondary_color", "main_font")
     @classmethod
     def strip_non_empty(cls, v: str | None) -> str | None:
         if v is None:
@@ -127,7 +153,12 @@ class BrandPatchRequest(BaseModel):
             raise ValueError("Field cannot be empty")
         return cleaned
 
-    @field_validator("story", "target_customers", "values")
+    @field_validator("website_url")
+    @classmethod
+    def validate_website(cls, v: str | None) -> str | None:
+        return _clean_optional_url(v)
+
+    @field_validator("tagline", "ai_summary_markdown")
     @classmethod
     def strip_text(cls, v: str | None) -> str | None:
         if v is None:
@@ -135,40 +166,160 @@ class BrandPatchRequest(BaseModel):
         return v.strip()
 
     @model_validator(mode="after")
-    def require_at_least_one_field(self) -> "BrandPatchRequest":
+    def require_at_least_one_field(self) -> "BrandProfilePatchRequest":
         if not self.model_fields_set:
-            raise ValueError("Provide at least one brand field to update")
+            raise ValueError("Provide at least one profile field to update")
         return self
 
 
-class AdminBrandResponse(BaseModel):
+class BrandProfileResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     company_id: UUID
-    name: str
-    font: str
+    display_name: str
+    brand_stage: str
+    website_url: str | None
     primary_color: str
     secondary_color: str
-    story: str
-    target_customers: str
-    values: str
+    main_font: str
+    tagline: str
+    ai_summary_markdown: str
     updated_at: UTCDatetime
 
 
-# --- Admin Logo Schemas ---
+class BrandBlockUpsertRequest(BaseModel):
+    category: str = Field(min_length=1, max_length=64)
+    key: str = Field(min_length=1, max_length=80)
+    label: str = Field(min_length=1, max_length=160)
+    value_type: str = Field(default="text", max_length=32)
+    value: Any
+    sort_order: int = Field(default=0, ge=0, le=10_000)
+
+    @field_validator("category")
+    @classmethod
+    def clean_category(cls, v: str) -> str:
+        return slugify_identifier(v, fallback="custom")[:64]
+
+    @field_validator("key")
+    @classmethod
+    def clean_key(cls, v: str) -> str:
+        return slugify_identifier(v, fallback="attribute")[:80]
+
+    @field_validator("label")
+    @classmethod
+    def clean_label(cls, v: str) -> str:
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("label cannot be empty")
+        return cleaned
+
+    @field_validator("value_type")
+    @classmethod
+    def validate_value_type(cls, v: str) -> str:
+        normalized = v.strip().lower()
+        if normalized not in ALLOWED_VALUE_TYPES:
+            raise ValueError(f"value_type must be one of {', '.join(ALLOWED_VALUE_TYPES)}")
+        return normalized
 
 
-class LogoCreateRequest(BaseModel):
-    description: str = Field(min_length=1, max_length=500)
+class BrandBlockPatchRequest(BaseModel):
+    category: str | None = Field(default=None, min_length=1, max_length=64)
+    label: str | None = Field(default=None, min_length=1, max_length=160)
+    value_type: str | None = Field(default=None, max_length=32)
+    value: Any = None
+    sort_order: int | None = Field(default=None, ge=0, le=10_000)
+
+    @field_validator("category")
+    @classmethod
+    def clean_category(cls, v: str | None) -> str | None:
+        if v is None:
+            raise ValueError("category cannot be null")
+        return slugify_identifier(v, fallback="custom")[:64]
+
+    @field_validator("label")
+    @classmethod
+    def clean_label(cls, v: str | None) -> str | None:
+        if v is None:
+            raise ValueError("label cannot be null")
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("label cannot be empty")
+        return cleaned
+
+    @field_validator("value_type")
+    @classmethod
+    def validate_value_type(cls, v: str | None) -> str | None:
+        if v is None:
+            raise ValueError("value_type cannot be null")
+        normalized = v.strip().lower()
+        if normalized not in ALLOWED_VALUE_TYPES:
+            raise ValueError(f"value_type must be one of {', '.join(ALLOWED_VALUE_TYPES)}")
+        return normalized
+
+    @model_validator(mode="after")
+    def require_at_least_one_field(self) -> "BrandBlockPatchRequest":
+        if not self.model_fields_set:
+            raise ValueError("Provide at least one block field to update")
+        return self
+
+
+class BrandBlockResponse(BaseModel):
+    id: UUID
+    company_id: UUID
+    category: str
+    key: str
+    label: str
+    value_type: str
+    value: Any
+    source: str
+    sort_order: int
+    updated_at: UTCDatetime
+
+
+class RecommendedBlockSchema(BaseModel):
+    category: str
+    key: str
+    qualified_key: str
+    label: str
+    value_type: str
+    hint: str
+
+
+class BrandBundleResponse(BaseModel):
+    profile: BrandProfileResponse | None
+    blocks: list[BrandBlockResponse]
+    missing_recommended: list[RecommendedBlockSchema]
+
+
+# --- Brand Assets Schemas ---
+
+
+class AssetUrlCreateRequest(BaseModel):
+    kind: str = Field(default="logo", max_length=32)
+    title: str = Field(min_length=1, max_length=255)
+    description: str = Field(default="", max_length=500)
     url: str = Field(min_length=1, max_length=2048)
+
+    @field_validator("kind")
+    @classmethod
+    def validate_kind(cls, v: str) -> str:
+        normalized = v.strip().lower()
+        if normalized not in ALLOWED_ASSET_KINDS:
+            raise ValueError(f"kind must be one of {', '.join(ALLOWED_ASSET_KINDS)}")
+        return normalized
+
+    @field_validator("title")
+    @classmethod
+    def clean_title(cls, v: str) -> str:
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("title cannot be empty")
+        return cleaned
 
     @field_validator("description")
     @classmethod
     def clean_description(cls, v: str) -> str:
-        cleaned = v.strip()
-        if not cleaned:
-            raise ValueError("Description cannot be empty")
-        return cleaned
+        return v.strip()
 
     @field_validator("url")
     @classmethod
@@ -180,13 +331,16 @@ class LogoCreateRequest(BaseModel):
         return cleaned
 
 
-class AdminLogoResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
+class BrandAssetResponse(BaseModel):
     id: UUID
     company_id: UUID
+    kind: str
+    title: str
     description: str
+    mime_type: str
+    size_bytes: int
     url: str
+    is_uploaded: bool
     created_at: UTCDatetime
 
 
@@ -227,95 +381,64 @@ class EmployeeListItemResponse(BaseModel):
     revoked_at: OptionalUTCDatetime
 
 
-# --- Employee Read-Only Schemas ---
-
-
-class EmployeeBrandResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    name: str
-    font: str
-    primary_color: str
-    secondary_color: str
-    story: str
-    target_customers: str
-    values: str
-    updated_at: UTCDatetime
-
-
-class EmployeeLogoResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: UUID
-    description: str
-    url: str
-
-
-class EmployeeContextBrand(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    name: str
-    font: str
-    primary_color: str
-    secondary_color: str
-    story: str
-    target_customers: str
-    values: str
+# --- Employee Read-Only Context ---
 
 
 class EmployeeContextResponse(BaseModel):
     company_username: str
-    brand: EmployeeContextBrand | None
-    logos: list[EmployeeLogoResponse]
+    profile: BrandProfileResponse | None
+    blocks: list[BrandBlockResponse]
+    missing_recommended: list[RecommendedBlockSchema]
+    assets: list[BrandAssetResponse]
 
 
-# --- Brand Change Request Schemas ---
-
-
-BRAND_FIELD_MAX_LENGTHS: dict[str, int | None] = {
-    "name": 255,
-    "font": 120,
-    "primary_color": 32,
-    "secondary_color": 32,
-    "story": None,
-    "target_customers": None,
-    "values": None,
-}
-
-BRAND_LABEL_ALIASES: dict[str, str] = {
-    "company_name": "name",
-    "companyname": "name",
-    "primarycolor": "primary_color",
-    "secondarycolor": "secondary_color",
-    "targetcustomers": "target_customers",
-}
+# --- Dynamic Brand Change Request Schemas ---
 
 
 class ChangeRequestCreateRequest(BaseModel):
-    label: str = Field(min_length=1, max_length=64)
-    new_value: str = Field(min_length=1)
+    action: Literal["upsert", "delete"] = "upsert"
+    target_scope: Literal["profile", "block"] = "block"
+    category: str = Field(default="custom", max_length=64)
+    key: str = Field(min_length=1, max_length=80)
+    label: str = Field(default="", max_length=160)
+    value_type: str = Field(default="text", max_length=32)
+    proposed_value: Any = None
+    reason: str = Field(default="")
 
-    @field_validator("label")
+    @field_validator("category")
     @classmethod
-    def normalize_and_validate_label(cls, v: str) -> str:
-        normalized = v.strip().lower().replace("-", "_").replace(" ", "_")
-        normalized = BRAND_LABEL_ALIASES.get(normalized, normalized)
-        if normalized not in BRAND_FIELD_MAX_LENGTHS:
-            allowed = ", ".join(BRAND_FIELD_MAX_LENGTHS.keys())
-            raise ValueError(f"Invalid label. Allowed labels: {allowed}")
+    def clean_category(cls, v: str) -> str:
+        return slugify_identifier(v, fallback="custom")[:64]
+
+    @field_validator("key")
+    @classmethod
+    def clean_key(cls, v: str) -> str:
+        return slugify_identifier(v, fallback="attribute")[:80]
+
+    @field_validator("value_type")
+    @classmethod
+    def validate_value_type(cls, v: str) -> str:
+        normalized = v.strip().lower()
+        if normalized not in ALLOWED_VALUE_TYPES:
+            raise ValueError(f"value_type must be one of {', '.join(ALLOWED_VALUE_TYPES)}")
         return normalized
 
     @model_validator(mode="after")
-    def validate_new_value(self) -> "ChangeRequestCreateRequest":
-        cleaned = self.new_value.strip()
-        if not cleaned:
-            raise ValueError("new_value cannot be empty")
-        max_len = BRAND_FIELD_MAX_LENGTHS[self.label]
-        if max_len is not None and len(cleaned) > max_len:
-            raise ValueError(
-                f"new_value for '{self.label}' cannot exceed {max_len} characters"
-            )
-        self.new_value = cleaned
+    def validate_semantics(self) -> "ChangeRequestCreateRequest":
+        if self.target_scope == "profile":
+            if self.action == "delete":
+                raise ValueError("Cannot propose deleting a high-level profile field")
+            if self.key not in PROFILE_MUTABLE_FIELDS:
+                allowed = ", ".join(PROFILE_MUTABLE_FIELDS)
+                raise ValueError(f"Unknown profile field '{self.key}'. Allowed: {allowed}")
+            self.category = "profile"
+        if not self.label.strip():
+            self.label = self.key.replace("_", " ").title()
+        else:
+            self.label = self.label.strip()
+        self.reason = self.reason.strip()
+        if self.action == "upsert" and self.proposed_value is None:
+            raise ValueError("proposed_value is required when action is 'upsert'")
         return self
 
 
@@ -325,8 +448,14 @@ class EmployeeChangeRequestResponse(BaseModel):
     id: UUID
     company_id: UUID
     employee_id: UUID
+    action: str
+    target_scope: str
+    category: str
+    key: str
     label: str
-    new_value: str
+    value_type: str
+    proposed_value: Any
+    reason: str
     created_at: UTCDatetime
 
 
@@ -335,12 +464,18 @@ class AdminChangeRequestResponse(BaseModel):
     company_id: UUID
     employee_id: UUID
     employee_name: str
+    action: str
+    target_scope: str
+    category: str
+    key: str
     label: str
-    new_value: str
+    value_type: str
+    proposed_value: Any
+    reason: str
     created_at: UTCDatetime
 
 
-# --- Onboarding Summarization Schemas ---
+# --- Onboarding & Voice Schemas ---
 
 
 class OnboardingFileMeta(BaseModel):
@@ -351,6 +486,7 @@ class OnboardingFileMeta(BaseModel):
 
 
 class OnboardingSummarizeResponse(BaseModel):
+    draft_id: UUID
     company_name: str
     brand_stage: str
     website_url: str | None = None
@@ -358,6 +494,33 @@ class OnboardingSummarizeResponse(BaseModel):
     gemini_prompt: str
     model: str
     files_processed: list[OnboardingFileMeta]
+    extracted_profile: dict[str, Any]
+    extracted_blocks: list[dict[str, Any]]
+    missing_topics: list[str]
+    interview_questions: list[str]
+    opening_greeting: str
+
+
+class OnboardingClaimResponse(BaseModel):
+    draft_id: UUID
+    bundle: BrandBundleResponse
+    assets: list[BrandAssetResponse]
+    missing_topics: list[str]
+    interview_questions: list[str]
+    opening_greeting: str
+
+
+class VoicePlanRequest(BaseModel):
+    draft_id: UUID | None = None
+
+
+class VoicePlanResponse(BaseModel):
+    company_name: str
+    questions: list[str]
+    opening_greeting: str
+    missing_recommended: list[RecommendedBlockSchema]
+    gradium_configured: bool
+    max_seconds: int = 240
 
 
 class WebsiteCheckRequest(BaseModel):
@@ -372,3 +535,8 @@ class WebsiteCheckResponse(BaseModel):
     title: str | None = None
     stylesheet_count: int = 0
     error: str | None = None
+
+
+class OnboardingTranscribeResponse(BaseModel):
+    text: str
+    provider: str

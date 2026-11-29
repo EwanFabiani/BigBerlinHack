@@ -1,19 +1,38 @@
-"""Public onboarding summarization endpoint powered by Gemini."""
+"""Public onboarding website check and Gemini structured brand extraction endpoint."""
 
-import os
+import io
+import json
+import wave
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
+from uuid import uuid4
 
+import numpy as np
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
 from fastapi.concurrency import run_in_threadpool
-from google import genai
-from google.genai import errors as genai_errors
 from google.genai import types
 
+from app.auth import DbSession
+from app.brand_catalog import (
+    ALLOWED_VALUE_TYPES,
+    RECOMMENDED_BRAND_BLOCKS,
+    RECOMMENDED_BY_PAIR,
+    slugify_identifier,
+)
 from app.config import get_settings
+from app.draft_claim import sanitize_filename
+from app.gemini_client import call_gemini_sync, resolve_gemini_api_key
+from app.gradium_voice import (
+    GradiumVoiceError,
+    _wrap_pcm_as_wav,
+    is_gradium_configured,
+    transcribe_asr_pcm,
+)
+from app.models import OnboardingDraft
 from app.schemas import (
     OnboardingFileMeta,
     OnboardingSummarizeResponse,
+    OnboardingTranscribeResponse,
     WebsiteCheckRequest,
     WebsiteCheckResponse,
 )
@@ -29,8 +48,12 @@ router = APIRouter(prefix="/api/v1/onboarding", tags=["Onboarding"])
 MAX_FILES = 15
 MAX_FILE_BYTES = 20 * 1024 * 1024
 MAX_TOTAL_BYTES = 30 * 1024 * 1024
+MAX_TRANSCRIBE_BYTES = 15 * 1024 * 1024
 MAX_TEXT_CHARS = 150_000
+MAX_PROMPT_PREVIEW_CHARS = 120_000
 
+_TARGET_ASR_SAMPLE_RATE = 24_000
+_SUPPORTED_ASR_LANGS = {"en", "de", "fr", "es", "pt"}
 _ALLOWED_STAGES = {"established", "new"}
 _TEXT_EXTENSIONS = {
     "svg",
@@ -63,44 +86,51 @@ _IMAGE_EXT_TO_MIME = {
     "heif": "image/heif",
 }
 _SUPPORTED_IMAGE_MIMES = set(_IMAGE_EXT_TO_MIME.values())
-_FALLBACK_MODELS = (
-    "gemini-3-flash-preview",
-    "gemini-3.1-flash-lite",
-    "gemini-3.1-pro-preview",
-    "gemini-3.8-flash",
+
+_RECOMMENDED_CATALOG_TEXT = "\n".join(
+    f"- category={cat!r}, key={key!r}, label={label!r}, value_type={vt!r}: {hint}"
+    for cat, key, label, vt, hint in RECOMMENDED_BRAND_BLOCKS
 )
 
 _SYSTEM_INSTRUCTION = (
-    "You are a senior brand strategist summarizing a company's onboarding materials.\n"
+    "You are a senior brand strategist analyzing a company's onboarding materials.\n"
     "Synthesize every provided input (company name, brand stage, live website HTML & CSS stylesheets, "
-    "free-form notes, text/SVG/Markdown documents, PDFs, and visual images) into a crisp, executive-ready Markdown summary.\n"
-    "Organize your response using these exact section headings:\n"
-    "## Executive Overview\n"
-    "## Brand Identity & Voice\n"
-    "## Visual & Asset Takeaways\n"
-    "## Key Signals & Next Steps\n\n"
-    "Rules:\n"
-    "- Ground every observation strictly in the submitted text, website HTML/CSS, documents, and attached visuals/PDFs.\n"
-    "- When website HTML/CSS is included, analyze its CSS custom properties (`--*`), hex/RGB color palette, "
-    "`font-family` stacks, headlines/value propositions, meta descriptions, and visual styling cues.\n"
-    "- Call out specific hex color codes wrapped in backticks (for example `#8B5CF6`), typography cues, "
-    "logo/mark traits, positioning claims, target audience signals, or document themes whenever observed.\n"
-    "- If little detail or no files were provided, summarize what was given concisely and note concrete "
-    "gaps to fill next rather than inventing facts."
+    "free-form notes, text/SVG/Markdown documents, PDFs, and visual images) and return ONLY a single valid JSON object "
+    "matching this exact schema:\n"
+    "{\n"
+    '  "summary_markdown": "string — Markdown report with exact headings: ## Executive Overview, ## Brand Identity & Voice, ## Visual & Asset Takeaways, ## Key Signals & Next Steps",\n'
+    '  "profile": {\n'
+    '    "primary_color": "#RRGGBB hex string",\n'
+    '    "secondary_color": "#RRGGBB hex string",\n'
+    '    "main_font": "font family name",\n'
+    '    "tagline": "short memorable positioning line or empty string"\n'
+    "  },\n"
+    '  "blocks": [\n'
+    "    {\n"
+    '      "category": "identity | voice | typography | colors | design_tokens | custom",\n'
+    '      "key": "snake_case_identifier",\n'
+    '      "label": "Human Readable Title",\n'
+    '      "value_type": "text | markdown | tags | color | font | url | json",\n'
+    '      "value": "string (or array of strings for tags)",\n'
+    '      "source": "website_css | onboarding_ai"\n'
+    "    }\n"
+    "  ],\n"
+    '  "missing_topics": ["3 to 5 crucial missing or vague brand pillars"],\n'
+    '  "interview_questions": [\n'
+    '    "3 to 4 warm, open-ended founder interview questions targeting the most important gaps above so a 3-5 minute voice conversation reveals what makes this brand truly theirs"\n'
+    "  ],\n"
+    '  "opening_greeting": "Warm, conversational 2-sentence spoken greeting thanking the founder and asking interview_questions[0]"\n'
+    "}\n\n"
+    "Recommended brand blocks to populate ONLY when genuine evidence exists in the submitted inputs:\n"
+    f"{_RECOMMENDED_CATALOG_TEXT}\n\n"
+    "Strict Rules:\n"
+    "- ONLY create a block in `blocks` when real evidence exists in the user's notes, website HTML/CSS, or uploaded files. "
+    "Leave genuinely missing recommended pillars OUT of `blocks` so gap detection highlights them and `interview_questions` explores them.\n"
+    "- If website HTML/CSS is present, extract CSS custom properties, hex palette, font-family stacks, and copy signals.\n"
+    "- For `profile.primary_color`, `profile.secondary_color`, and `profile.main_font`, use observed colors/fonts when present, "
+    "or sensible brand-fitting starter hex codes and Google Font names if starting fresh.\n"
+    "- Make `interview_questions` open-ended, human, and specific to this company (never robotic checklists)."
 )
-
-
-def _resolve_api_key() -> str:
-    settings = get_settings()
-    raw = settings.deepmind_key or os.getenv("DEEPMIND_KEY", "") or os.getenv("GEMINI_API_KEY", "")
-    return raw.strip().strip('"').strip("'")
-
-
-def _sanitize_error(exc: Exception, api_key: str) -> str:
-    msg = str(exc)
-    if api_key:
-        msg = msg.replace(api_key, "***")
-    return msg[:400]
 
 
 def _decode_text_asset(data: bytes) -> str:
@@ -121,7 +151,6 @@ def _process_uploaded_file(
     if content_type == "image/jpg":
         content_type = "image/jpeg"
 
-    # SVG and text-based files must go in as UTF-8 text rather than binary Parts.
     is_text_like = (
         ext in _TEXT_EXTENSIONS
         or content_type.startswith("text/")
@@ -156,114 +185,6 @@ def _process_uploaded_file(
     return [note], OnboardingFileMeta(name=name, content_type=resolved_ct, size_bytes=len(data), kind="other")
 
 
-def _extract_response_text(response: types.GenerateContentResponse) -> str:
-    if response.text and response.text.strip():
-        return response.text.strip()
-    chunks: list[str] = []
-    for candidate in response.candidates or []:
-        content = getattr(candidate, "content", None)
-        for part in getattr(content, "parts", None) or []:
-            text = getattr(part, "text", None)
-            if text:
-                chunks.append(text)
-    return "\n".join(chunks).strip()
-
-
-def _build_http_options() -> types.HttpOptions | None:
-    if not hasattr(types, "HttpOptions"):
-        return None
-    try:
-        kwargs: dict[str, object] = {"timeout": 45_000}
-        if hasattr(types, "HttpRetryOptions"):
-            kwargs["retry_options"] = types.HttpRetryOptions(attempts=2)
-        return types.HttpOptions(**kwargs)
-    except Exception:
-        return None
-
-
-def _is_auth_client_error(exc: genai_errors.ClientError) -> bool:
-    code = getattr(exc, "code", None)
-    msg_upper = str(exc).upper()
-    return code in (400, 401, 403) or "API_KEY_INVALID" in msg_upper or "PERMISSION_DENIED" in msg_upper
-
-
-def _is_retryable_client_error(exc: genai_errors.ClientError) -> bool:
-    code = getattr(exc, "code", None)
-    msg_upper = str(exc).upper()
-    return code in (404, 429) or "NOT_FOUND" in msg_upper or "RESOURCE_EXHAUSTED" in msg_upper
-
-
-def _generate_gemini_summary(
-    api_key: str,
-    primary_model: str,
-    contents: list[str | types.Part],
-) -> tuple[str, str]:
-    """Call Gemini synchronously (intended for threadpool execution) with model/endpoint fallback."""
-    config = types.GenerateContentConfig(
-        system_instruction=_SYSTEM_INSTRUCTION,
-        temperature=0.4,
-    )
-    http_options = _build_http_options()
-
-    candidates = list(dict.fromkeys([primary_model.strip(), *_FALLBACK_MODELS]))
-    candidates = [model for model in candidates if model]
-
-    last_error: Exception | None = None
-    for use_vertexai in (False, True):
-        client_kwargs: dict[str, object] = {"vertexai": use_vertexai, "api_key": api_key}
-        if http_options is not None:
-            client_kwargs["http_options"] = http_options
-        client = genai.Client(**client_kwargs)
-
-        try_next_endpoint = False
-        for model_name in candidates:
-            try:
-                response = client.models.generate_content(
-                    model=model_name,
-                    contents=contents,
-                    config=config,
-                )
-                summary = _extract_response_text(response)
-                if not summary:
-                    raise HTTPException(
-                        status_code=status.HTTP_502_BAD_GATEWAY,
-                        detail=f"Gemini returned an empty response for model '{model_name}'.",
-                    )
-                return summary, model_name
-            except genai_errors.ServerError as exc:
-                last_error = exc
-                continue
-            except genai_errors.ClientError as exc:
-                last_error = exc
-                if _is_retryable_client_error(exc):
-                    continue
-                if not use_vertexai and _is_auth_client_error(exc):
-                    try_next_endpoint = True
-                    break
-                raise HTTPException(
-                    status_code=status.HTTP_502_BAD_GATEWAY,
-                    detail=f"Gemini API error ({getattr(exc, 'code', 'error')}): {_sanitize_error(exc, api_key)}",
-                ) from exc
-            except HTTPException:
-                raise
-            except Exception as exc:
-                raise HTTPException(
-                    status_code=status.HTTP_502_BAD_GATEWAY,
-                    detail=f"Failed to generate summary with Gemini: {_sanitize_error(exc, api_key)}",
-                ) from exc
-
-        if not try_next_endpoint:
-            break
-
-    raise HTTPException(
-        status_code=status.HTTP_502_BAD_GATEWAY,
-        detail=f"No supported Gemini model succeeded ({_sanitize_error(last_error or Exception('Unavailable'), api_key)}).",
-    )
-
-
-MAX_PROMPT_PREVIEW_CHARS = 120_000
-
-
 def _format_prompt_preview(contents: list[str | types.Part]) -> str:
     """Format the full system instruction + user prompt sent to Gemini for UI transparency."""
     rendered_parts: list[str] = []
@@ -285,6 +206,94 @@ def _format_prompt_preview(contents: list[str | types.Part]) -> str:
     return full_text
 
 
+def _parse_json_object(raw: str) -> dict[str, Any]:
+    cleaned = raw.strip()
+    if cleaned.startswith("```"):
+        lines = cleaned.splitlines()
+        if lines and lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        cleaned = "\n".join(lines).strip()
+    try:
+        parsed = json.loads(cleaned)
+        if isinstance(parsed, dict):
+            return parsed
+    except Exception:
+        pass
+    return {"summary_markdown": raw.strip()}
+
+
+def _normalize_extracted_payload(
+    raw_json: dict[str, Any],
+    company_name: str,
+) -> tuple[str, dict[str, Any], list[dict[str, Any]], list[str], list[str], str]:
+    summary_markdown = str(raw_json.get("summary_markdown") or "").strip()
+    if not summary_markdown:
+        summary_markdown = f"## Executive Overview\nInitial onboarding notes captured for **{company_name}**."
+
+    prof_in = raw_json.get("profile") if isinstance(raw_json.get("profile"), dict) else {}
+    profile = {
+        "primary_color": str(prof_in.get("primary_color") or "#8B5CF6").strip()[:32] or "#8B5CF6",
+        "secondary_color": str(prof_in.get("secondary_color") or "#E0479E").strip()[:32] or "#E0479E",
+        "main_font": str(prof_in.get("main_font") or "Inter").strip()[:120] or "Inter",
+        "tagline": str(prof_in.get("tagline") or "").strip(),
+    }
+
+    blocks_out: list[dict[str, Any]] = []
+    seen_pairs: set[tuple[str, str]] = set()
+    raw_blocks = raw_json.get("blocks") if isinstance(raw_json.get("blocks"), list) else []
+    for item in raw_blocks:
+        if not isinstance(item, dict):
+            continue
+        cat = slugify_identifier(str(item.get("category") or "custom"), fallback="custom")[:64]
+        key = slugify_identifier(str(item.get("key") or ""), fallback="")[:80]
+        if not key or (cat, key) in seen_pairs:
+            continue
+        val = item.get("value")
+        if val is None or (isinstance(val, str) and not val.strip()) or (isinstance(val, (list, dict)) and not val):
+            continue
+        rec = RECOMMENDED_BY_PAIR.get((cat, key))
+        vt = str(item.get("value_type") or (rec[3] if rec else "text")).strip().lower()
+        if vt not in ALLOWED_VALUE_TYPES:
+            vt = rec[3] if rec else "text"
+        label = str(item.get("label") or (rec[2] if rec else key.replace("_", " ").title())).strip()[:160]
+        source = str(item.get("source") or "onboarding_ai").strip()[:32]
+        seen_pairs.add((cat, key))
+        blocks_out.append(
+            {
+                "category": cat,
+                "key": key,
+                "label": label,
+                "value_type": vt,
+                "value": val,
+                "source": source,
+            }
+        )
+
+    raw_missing = raw_json.get("missing_topics") if isinstance(raw_json.get("missing_topics"), list) else []
+    missing_topics = [str(x).strip() for x in raw_missing if str(x).strip()][:6]
+
+    raw_questions = raw_json.get("interview_questions") if isinstance(raw_json.get("interview_questions"), list) else []
+    interview_questions = [str(x).strip() for x in raw_questions if str(x).strip()][:4]
+    if not interview_questions:
+        interview_questions = [
+            f"What originally sparked {company_name}, and what moment made you realize this had to exist?",
+            "When a customer describes working with you to a friend, what words or feeling do you hope they use?",
+            "What makes your approach noticeably different from every lookalike in your space?",
+            "Who is your ideal customer at their best, and what do you never want your brand to sound like?",
+        ]
+
+    opening_greeting = str(raw_json.get("opening_greeting") or "").strip()
+    if not opening_greeting:
+        opening_greeting = (
+            f"Hi there! I just reviewed what you shared for {company_name} and I'd love to spend three quick minutes "
+            f"capturing the heart behind your brand. To kick things off: {interview_questions[0]}"
+        )
+
+    return summary_markdown, profile, blocks_out, missing_topics, interview_questions, opening_greeting
+
+
 @router.post(
     "/check-website",
     response_model=WebsiteCheckResponse,
@@ -295,19 +304,131 @@ async def verify_onboarding_website(payload: WebsiteCheckRequest) -> WebsiteChec
     return await check_website_url(payload.url)
 
 
+def _normalize_audio_to_24k_pcm16(raw_bytes: bytes, sample_rate: int) -> bytes:
+    """Normalize uploaded mono/multi-channel PCM16 or WAV audio to 24kHz 16-bit mono PCM."""
+    src_rate = max(8_000, min(96_000, int(sample_rate or _TARGET_ASR_SAMPLE_RATE)))
+    if raw_bytes.startswith(b"RIFF"):
+        try:
+            with wave.open(io.BytesIO(raw_bytes), "rb") as wf:
+                channels = wf.getnchannels()
+                sampwidth = wf.getsampwidth()
+                src_rate = wf.getframerate() or src_rate
+                frames = wf.readframes(wf.getnframes())
+        except wave.Error as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid WAV audio payload: {exc}",
+            ) from exc
+
+        if sampwidth != 2:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Only 16-bit PCM WAV audio is supported.",
+            )
+        samples = np.frombuffer(frames[: len(frames) & ~1], dtype="<i2")
+        if channels > 1 and len(samples) >= channels:
+            usable = len(samples) - (len(samples) % channels)
+            samples = samples[:usable].reshape(-1, channels).mean(axis=1).astype(np.int16)
+    else:
+        samples = np.frombuffer(raw_bytes[: len(raw_bytes) & ~1], dtype="<i2")
+
+    if samples.size == 0:
+        return b""
+
+    if src_rate != _TARGET_ASR_SAMPLE_RATE:
+        out_len = max(1, int(round(samples.size * _TARGET_ASR_SAMPLE_RATE / src_rate)))
+        x_old = np.linspace(0.0, 1.0, samples.size, endpoint=False)
+        x_new = np.linspace(0.0, 1.0, out_len, endpoint=False)
+        samples = np.interp(x_new, x_old, samples.astype(np.float32)).astype("<i2")
+    else:
+        samples = samples.astype("<i2", copy=False)
+
+    return samples.tobytes()
+
+
+@router.post(
+    "/transcribe",
+    response_model=OnboardingTranscribeResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def transcribe_onboarding_notes(
+    audio: Annotated[UploadFile, File()],
+    sample_rate: Annotated[int, Form()] = _TARGET_ASR_SAMPLE_RATE,
+    language: Annotated[str, Form()] = "en",
+) -> OnboardingTranscribeResponse:
+    """Transcribe dictated brand-note audio verbatim using Gradium ASR (with Gemini audio fallback)."""
+    try:
+        data = await audio.read()
+    finally:
+        await audio.close()
+
+    if not data:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Audio recording payload cannot be empty.",
+        )
+    if len(data) > MAX_TRANSCRIBE_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="Audio recording exceeds the 15 MB limit.",
+        )
+
+    pcm_24k = _normalize_audio_to_24k_pcm16(data, sample_rate)
+    if not pcm_24k:
+        return OnboardingTranscribeResponse(text="", provider="none")
+
+    raw_lang = (language or "en").strip().lower()[:2]
+    gradium_lang = raw_lang if raw_lang in _SUPPORTED_ASR_LANGS else "en"
+
+    last_gradium_error: GradiumVoiceError | None = None
+    if is_gradium_configured():
+        try:
+            transcript = await transcribe_asr_pcm(pcm_24k, language=gradium_lang)
+            return OnboardingTranscribeResponse(text=transcript.strip(), provider="gradium")
+        except GradiumVoiceError as exc:
+            last_gradium_error = exc
+            if not resolve_gemini_api_key():
+                raise HTTPException(
+                    status_code=status.HTTP_502_BAD_GATEWAY,
+                    detail=str(exc),
+                ) from exc
+
+    if not resolve_gemini_api_key():
+        detail = str(last_gradium_error) if last_gradium_error else "No speech transcription provider is configured."
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=detail,
+        )
+
+    wav_bytes = _wrap_pcm_as_wav(pcm_24k, sample_rate=_TARGET_ASR_SAMPLE_RATE, channels=1)
+    audio_part = types.Part.from_bytes(data=wav_bytes, mime_type="audio/wav")
+    text, used_model = await run_in_threadpool(
+        lambda: call_gemini_sync(
+            contents=[
+                "Transcribe the spoken audio verbatim. Return only the spoken words with punctuation. If the audio is silent or unintelligible, return nothing.",
+                audio_part,
+            ],
+            system_instruction="You are a verbatim speech-to-text transcriber. Output only the spoken transcript without commentary.",
+            temperature=0.0,
+        )
+    )
+    return OnboardingTranscribeResponse(text=text.strip(), provider=used_model)
+
+
 @router.post(
     "/summarize",
     response_model=OnboardingSummarizeResponse,
     status_code=status.HTTP_200_OK,
 )
 async def summarize_onboarding(
+    session: DbSession,
     brand_stage: Annotated[str, Form()],
     company_name: Annotated[str, Form()],
     website_url: Annotated[str, Form()] = "",
     free_text: Annotated[str, Form()] = "",
     files: Annotated[list[UploadFile], File()] = [],
 ) -> OnboardingSummarizeResponse:
-    """Summarize onboarding form inputs, downloaded website HTML/CSS, and uploaded assets with Gemini."""
+    """Analyze inputs/website/files with Gemini, extract structured brand data, and create a claimable draft."""
     normalized_stage = brand_stage.strip().lower()
     if normalized_stage not in _ALLOWED_STAGES:
         raise HTTPException(
@@ -325,13 +446,6 @@ async def summarize_onboarding(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="company_name cannot exceed 255 characters.",
-        )
-
-    api_key = _resolve_api_key()
-    if not api_key:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="DEEPMIND_KEY is not configured in the environment.",
         )
 
     if len(files) > MAX_FILES:
@@ -371,7 +485,12 @@ async def summarize_onboarding(
 
     contents: list[str | types.Part] = ["\n".join(header_lines)]
     files_processed: list[OnboardingFileMeta] = []
+    saved_draft_files: list[dict[str, Any]] = []
+    draft_id = uuid4()
     total_bytes = 0
+
+    settings = get_settings()
+    draft_dir = Path(settings.upload_dir) / "drafts" / str(draft_id)
 
     if bundle is not None:
         contents.append(
@@ -398,13 +517,13 @@ async def summarize_onboarding(
                 )
             )
 
-    for upload in files:
+    for idx, upload in enumerate(files):
         try:
             data = await upload.read()
         finally:
             await upload.close()
 
-        name = (upload.filename or "").strip() or "uploaded-file"
+        name = (upload.filename or "").strip() or f"uploaded-file-{idx + 1}"
         if not upload.filename and not data:
             continue
         if len(data) == 0:
@@ -426,19 +545,69 @@ async def summarize_onboarding(
         contents.extend(parts)
         files_processed.append(meta)
 
+        draft_dir.mkdir(parents=True, exist_ok=True)
+        safe_name = f"{idx}_{sanitize_filename(name)}"
+        rel_path = f"drafts/{draft_id}/{safe_name}"
+        (Path(settings.upload_dir) / rel_path).write_bytes(data)
+        saved_draft_files.append(
+            {
+                "name": name,
+                "content_type": meta.content_type,
+                "size_bytes": len(data),
+                "rel_path": rel_path,
+            }
+        )
+
     if not files_processed:
         contents.append("No brand files or website assets were attached.")
 
     gemini_prompt = _format_prompt_preview(contents)
-    settings = get_settings()
-    summary_markdown, used_model = await run_in_threadpool(
-        _generate_gemini_summary,
-        api_key,
-        settings.gemini_model,
-        contents,
+    raw_text, used_model = await run_in_threadpool(
+        lambda: call_gemini_sync(
+            contents=contents,
+            system_instruction=_SYSTEM_INSTRUCTION,
+            temperature=0.4,
+            response_mime_type="application/json",
+        )
     )
 
+    parsed_json = _parse_json_object(raw_text)
+    (
+        summary_markdown,
+        extracted_profile,
+        extracted_blocks,
+        missing_topics,
+        interview_questions,
+        opening_greeting,
+    ) = _normalize_extracted_payload(parsed_json, cleaned_company)
+
+    detected_logos = (
+        [{"url": u, "description": d} for u, d in bundle.logo_urls]
+        if bundle is not None
+        else []
+    )
+
+    draft = OnboardingDraft(
+        id=draft_id,
+        brand_stage=normalized_stage,
+        company_name=cleaned_company,
+        website_url=bundle.final_url if bundle else None,
+        free_text=cleaned_notes,
+        summary_markdown=summary_markdown,
+        gemini_prompt=gemini_prompt,
+        extracted_profile_json=extracted_profile,
+        extracted_blocks_json=extracted_blocks,
+        detected_logos_json=detected_logos,
+        draft_files_json=saved_draft_files,
+        missing_topics_json=missing_topics,
+        interview_questions_json=interview_questions,
+        opening_greeting=opening_greeting,
+    )
+    session.add(draft)
+    session.commit()
+
     return OnboardingSummarizeResponse(
+        draft_id=draft_id,
         company_name=cleaned_company,
         brand_stage=normalized_stage,
         website_url=bundle.final_url if bundle else None,
@@ -446,4 +615,9 @@ async def summarize_onboarding(
         gemini_prompt=gemini_prompt,
         model=used_model,
         files_processed=files_processed,
+        extracted_profile=extracted_profile,
+        extracted_blocks=extracted_blocks,
+        missing_topics=missing_topics,
+        interview_questions=interview_questions,
+        opening_greeting=opening_greeting,
     )

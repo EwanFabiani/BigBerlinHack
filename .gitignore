@@ -24,3 +24,6 @@ Thumbs.db
 documentation/.obsidian/workspace.json
 documentation/.obsidian/workspace-mobile.json
 documentation/.obsidian/plugins/*/data.json
+
+# Local caches
+.cache/

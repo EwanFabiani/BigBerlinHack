@@ -521,8 +521,19 @@
       transform: scale(1.008);
       box-shadow: 0 0 0 4px var(--accent-ring), var(--shadow-card);
     }
+    /* Visually hidden but still "rendered": Safari ignores programmatic .click() on display:none inputs. */
     .dropzone input[type="file"] {
-      display: none;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+      opacity: 0;
+      pointer-events: none;
     }
     .drop-icon {
       width: 48px;
@@ -1230,6 +1241,59 @@
       flex-shrink: 0;
     }
 
+    /* Step 2 voice dictation inside brain-dump notes */
+    .textarea-wrap {
+      position: relative;
+    }
+    .textarea.has-mic {
+      padding-bottom: 54px;
+    }
+    .mic-dictate-btn {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-2);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 160ms ease;
+    }
+    .mic-dictate-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--ink);
+      background: rgba(139, 92, 246, 0.16);
+      box-shadow: 0 4px 16px rgba(139, 92, 246, 0.25);
+    }
+    .mic-dictate-btn.is-recording {
+      border-color: rgba(255, 107, 74, 0.8);
+      background: rgba(255, 107, 74, 0.16);
+      color: #ff856d;
+      box-shadow: 0 0 0 calc(2px + var(--mic-level, 0) * 8px) rgba(255, 107, 74, 0.26);
+    }
+    .mic-dictate-btn.is-transcribing {
+      border-color: rgba(139, 92, 246, 0.55);
+      background: rgba(139, 92, 246, 0.14);
+      color: var(--ink);
+      cursor: wait;
+    }
+    .mic-rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #ff6b4a;
+      animation: pulseCore 1s ease-in-out infinite;
+    }
+
     /* Background AI status bar above signup window */
     .ai-bg-banner {
       display: flex;
@@ -1341,33 +1405,162 @@
       flex-wrap: wrap;
     }
 
-    /* Prompt viewer */
-    .prompt-body {
-      padding: 16px 18px 18px;
+    /* Voice Discovery Invite Card (#view-4) */
+    .voice-invite-card {
+      margin-top: 16px;
+      border-color: rgba(139, 92, 246, 0.4);
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.11) 0%, rgba(224, 71, 158, 0.06) 60%, var(--surface) 100%);
     }
-    .prompt-toolbar {
+    .voice-invite-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .voice-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--lime);
+      background: rgba(212, 255, 63, 0.12);
+      border: 1px solid rgba(212, 255, 63, 0.25);
+    }
+    .gap-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 14px;
+    }
+    .gap-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+    .question-preview-list {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Live Gradium Voice Discovery (#view-voice) */
+    .voice-shell {
+      display: grid;
+      gap: 16px;
+    }
+    .voice-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .voice-stage-card {
+      text-align: center;
+      padding: 32px 24px 26px;
+      position: relative;
+      overflow: hidden;
+    }
+    .voice-orb-stage {
+      width: 116px;
+      height: 116px;
+      margin: 0 auto 18px;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .voice-orb-halo {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.35), rgba(224, 71, 158, 0.08) 65%, transparent 72%);
+      transform: scale(var(--orb-scale, 1));
+      transition: transform 80ms linear;
+    }
+    .voice-orb {
+      width: 72px;
+      height: 72px;
+      border-radius: 999px;
+      background: var(--grad);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 10px 35px rgba(224, 71, 158, 0.45);
+      transform: scale(var(--orb-core-scale, 1));
+      transition: transform 80ms linear;
+      position: relative;
+      z-index: 1;
+    }
+    .voice-orb.speaking {
+      animation: pulseCore 1.1s ease-in-out infinite;
+    }
+    .voice-state-label {
+      font-family: var(--mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--lime);
+      margin-bottom: 10px;
+    }
+    .voice-active-q {
+      font-size: 16.5px;
+      font-weight: 600;
+      color: var(--ink);
+      max-width: 540px;
+      margin: 0 auto;
+      line-height: 1.45;
+    }
+    .voice-log {
+      max-height: 220px;
+      overflow-y: auto;
+      display: grid;
+      gap: 10px;
+      padding: 14px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    .voice-msg {
+      display: grid;
+      gap: 2px;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .voice-msg .who {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+    }
+    .voice-msg.ai .who { color: var(--accent-2); }
+    .voice-msg.user .who { color: var(--lime); }
+    .voice-controls {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 10px;
-      font-size: 12px;
-      color: var(--muted);
+      flex-wrap: wrap;
     }
-    .prompt-pre {
-      margin: 0;
-      padding: 14px;
-      border-radius: var(--radius-md);
-      background: var(--bg);
-      border: 1px solid var(--border);
-      font-family: var(--mono);
-      font-size: 12px;
-      line-height: 1.55;
-      color: var(--ink-2);
-      white-space: pre-wrap;
-      word-break: break-word;
-      max-height: 360px;
-      overflow: auto;
+    .voice-text-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .voice-text-row .input {
+      flex: 1;
     }
   </style>
 </head>
@@ -1491,7 +1684,7 @@
             <span class="stage-chip"><span class="dot"></span><span id="stage-badge">Established</span></span>
           </div>
           <h1 id="h1-step2">Tell us about your <em>company.</em></h1>
-          <p class="subtitle">Start with your name and drop any notes, rough pitch, or random thoughts below.</p>
+          <p class="subtitle">Start with your name and website, then drop any thoughts below by typing or recording your voice.</p>
 
           <div class="card">
             <div class="field">
@@ -1528,11 +1721,39 @@
                 <label for="free-text">Brain dump &amp; brand notes</label>
                 <span class="field-hint" id="char-count">0 chars</span>
               </div>
-              <textarea
-                id="free-text"
-                class="textarea"
-                placeholder="Write or paste anything here — mission, positioning, target customers, tone of voice, values, rough taglines, or unstructured notes…"
-              ></textarea>
+              <div class="textarea-wrap">
+                <textarea
+                  id="free-text"
+                  class="textarea has-mic"
+                  placeholder="Write, paste, or tap Voice to speak — mission, positioning, target customers, tone of voice, values, rough taglines, or unstructured notes…"
+                ></textarea>
+                <button
+                  type="button"
+                  class="mic-dictate-btn"
+                  id="btn-dictate-notes"
+                  aria-label="Record voice into brand notes"
+                  aria-pressed="false"
+                  title="Record voice and transcribe into notes"
+                >
+                  <span id="dictate-icon-mic" aria-hidden="true" style="display:inline-grid;place-items:center">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                      <line x1="12" y1="19" x2="12" y2="23" />
+                      <line x1="8" y1="23" x2="16" y2="23" />
+                    </svg>
+                  </span>
+                  <span id="dictate-icon-rec" aria-hidden="true" style="display:none;align-items:center;gap:6px">
+                    <span class="mic-rec-dot"></span>
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="3" /></svg>
+                  </span>
+                  <span id="dictate-icon-busy" aria-hidden="true" style="display:none">
+                    <span class="mini-spinner"></span>
+                  </span>
+                  <span id="dictate-btn-label">Voice</span>
+                </button>
+              </div>
+              <div class="input-status" id="dictate-status" aria-live="polite"></div>
               <div class="prompt-chips" aria-label="Quick note prompts">
                 <button type="button" class="prompt-chip" data-insert="Mission: ">+ Mission</button>
                 <button type="button" class="prompt-chip" data-insert="Target audience: ">+ Audience</button>
@@ -1574,7 +1795,8 @@
               id="file-input"
               type="file"
               multiple
-              accept="image/*,.pdf,.md,.markdown,.txt,.csv,.json,.rtf,.svg,text/*"
+              tabindex="-1"
+              aria-hidden="true"
             />
             <div class="drop-icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -1795,24 +2017,6 @@
             <div class="ai-body" id="ai-summary-body"></div>
           </div>
 
-          <details class="inputs-recap" id="prompt-recap">
-            <summary>
-              <span>Prompt sent to Gemini</span>
-              <svg class="recap-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 9 12 15 18 9" />
-              </svg>
-            </summary>
-            <div class="prompt-body">
-              <div class="prompt-toolbar">
-                <span>System instruction + assembled user prompt</span>
-                <button type="button" class="copy-btn" id="btn-copy-prompt">
-                  <span id="copy-prompt-label">Copy prompt</span>
-                </button>
-              </div>
-              <pre class="prompt-pre" id="gemini-prompt-box"></pre>
-            </div>
-          </details>
-
           <details class="inputs-recap" id="inputs-recap">
             <summary>
               <span id="recap-toggle-label">Submitted inputs &amp; files</span>
@@ -1822,6 +2026,18 @@
             </summary>
             <div class="recap-body" id="summary-card"></div>
           </details>
+
+          <div class="card voice-invite-card" id="voice-invite-card">
+            <div class="voice-invite-head">
+              <div>
+                <div style="font-weight:700;font-size:16px;color:var(--ink)">Final touch: 3–5 min Voice Brand Discovery</div>
+                <div class="field-hint" style="margin-top:2px">Gemini noticed a few gaps that make your brand distinctly yours. Talk it through with our Gradium voice host and we'll auto-fill your dashboard.</div>
+              </div>
+              <span class="voice-pill">Gradium Voice · 3–5 min</span>
+            </div>
+            <div class="gap-chips" id="voice-gap-chips"></div>
+            <ol class="question-preview-list" id="voice-question-preview"></ol>
+          </div>
 
           <div class="actions">
             <button type="button" class="btn btn-ghost" id="btn-summary-back">
@@ -1842,13 +2058,77 @@
               <button type="button" class="btn btn-ghost" id="btn-reset">
                 <span>Start over</span>
               </button>
-              <a href="dashboard.html" class="btn btn-primary" id="btn-go-dashboard" style="text-decoration:none">
-                <span>Open dashboard</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                  <polyline points="12 5 19 12 12 19" />
-                </svg>
+              <a href="dashboard.html" class="btn btn-ghost" id="btn-skip-voice" style="text-decoration:none">
+                <span>Skip to dashboard</span>
               </a>
+              <button type="button" class="btn btn-primary" id="btn-start-voice">
+                <span>Start Voice Discovery</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                  <line x1="12" y1="19" x2="12" y2="23" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ GRADIUM VOICE DISCOVERY ============ -->
+        <section class="view" id="view-voice" aria-labelledby="voice-heading">
+          <div class="voice-shell">
+            <div class="voice-top">
+              <div>
+                <div class="eyebrow-row" style="margin-bottom:6px">
+                  <span class="eyebrow">Voice Brand Interview</span>
+                  <span class="stage-chip"><span class="dot"></span><span>Question <span id="voice-q-num">1</span> of <span id="voice-q-total">4</span></span></span>
+                </div>
+                <h1 id="voice-heading" style="font-size:clamp(26px,3.6vw,36px)">Tell us what makes it <em>yours.</em></h1>
+              </div>
+              <div class="actions-group">
+                <span class="meta-pill" id="voice-countdown">04:00</span>
+                <button type="button" class="btn btn-ghost" id="btn-voice-finish" style="height:38px;padding:0 14px;font-size:13px">Finish &amp; save</button>
+              </div>
+            </div>
+
+            <div class="card voice-stage-card">
+              <div class="voice-orb-stage" id="voice-orb-stage">
+                <div class="voice-orb-halo"></div>
+                <div class="voice-orb" id="voice-orb">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                    <line x1="12" y1="19" x2="12" y2="23" />
+                  </svg>
+                </div>
+              </div>
+              <div class="voice-state-label" id="voice-state-label">Connecting to Gradium…</div>
+              <div class="voice-active-q" id="voice-active-q">Preparing your tailored brand discovery questions…</div>
+            </div>
+
+            <div class="error-banner" id="voice-error" role="alert">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+              <span id="voice-error-text"></span>
+            </div>
+
+            <div class="card" style="padding:18px">
+              <div class="voice-log" id="voice-log"></div>
+
+              <div class="voice-controls" style="margin-top:14px">
+                <div class="actions-group">
+                  <button type="button" class="btn btn-primary" id="btn-voice-done" disabled style="height:40px;padding:0 16px;font-size:13.5px">Done speaking</button>
+                  <button type="button" class="btn btn-ghost" id="btn-voice-mute" style="height:40px;padding:0 16px;font-size:13.5px">Mute mic</button>
+                </div>
+                <a href="dashboard.html" class="text-btn" style="text-decoration:none">Skip to dashboard →</a>
+              </div>
+
+              <form class="voice-text-row" id="voice-text-form">
+                <input id="voice-text-input" class="input" type="text" placeholder="Prefer typing? Type your answer here and press Send…" />
+                <button type="submit" class="btn btn-ghost" style="height:44px;padding:0 16px">Send</button>
+              </form>
             </div>
           </div>
         </section>
@@ -1870,6 +2150,8 @@
       freeText: "",
       files: [], // { id, file, name, size, ext, isImage, isText, previewUrl, excerpt }
       accountCreated: false,
+      authToken: "",
+      draftClaimed: false,
       authMode: "signup", // "signup" | "login"
       usernameEdited: false,
       geminiStatus: "idle", // "idle" | "loading" | "ready" | "error"
@@ -1898,13 +2180,14 @@
 
     /* ---------- Navigation ---------- */
     function isAsyncView(step) {
-      return step === "loading" || step === "signup";
+      return step === "loading" || step === "signup" || step === "voice";
     }
 
     function goTo(step) {
       state.step = step;
       if (typeof step === "number" && step <= 3) state.maxVisited = Math.max(state.maxVisited, step);
       if (!isAsyncView(step)) stopLoadingTimers();
+      if (step !== 2) cancelStep2Dictation();
 
       document.querySelectorAll(".view").forEach((el) => el.classList.remove("active"));
       $(`view-${step}`).classList.add("active");
@@ -2109,6 +2392,11 @@
 
     async function goToStep3WithWebsiteCheck() {
       if (!state.companyName.trim()) return;
+      if (dictateState.recording) {
+        await stopAndTranscribeStep2Dictation();
+      } else if (dictateState.stopPromise) {
+        await dictateState.stopPromise;
+      }
       const rawSite = $("website-url").value.trim();
       if (rawSite && state.websiteStatus !== "valid") {
         const nextBtn = $("btn-step2-next");
@@ -2155,6 +2443,282 @@
         ta.focus();
         ta.setSelectionRange(ta.value.length, ta.value.length);
       });
+    });
+
+    /* ---------- Step 2 Voice Dictation into Brand Notes ---------- */
+    const MAX_DICTATE_SECONDS = 180;
+    const dictateState = {
+      recording: false,
+      transcribing: false,
+      audioCtx: null,
+      micStream: null,
+      processor: null,
+      gainNode: null,
+      pcmChunks: [],
+      startedAt: 0,
+      timerId: null,
+      stopPromise: null,
+    };
+
+    function setDictateStatusUI(mode, text) {
+      const box = $("dictate-status");
+      box.classList.remove("visible", "is-valid", "is-invalid");
+      if (!mode || mode === "idle" || !text) {
+        box.innerHTML = "";
+        return;
+      }
+      box.classList.add("visible");
+      if (mode === "valid") {
+        box.classList.add("is-valid");
+        box.innerHTML =
+          `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>` +
+          `<span>${esc(text)}</span>`;
+      } else if (mode === "invalid") {
+        box.classList.add("is-invalid");
+        box.innerHTML =
+          `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>` +
+          `<span>${esc(text)}</span>`;
+      } else if (mode === "busy") {
+        box.innerHTML = `<span class="mini-spinner" aria-hidden="true"></span><span>${esc(text)}</span>`;
+      } else {
+        box.innerHTML = `<span>${esc(text)}</span>`;
+      }
+    }
+
+    function syncDictateButtonUI() {
+      const btn = $("btn-dictate-notes");
+      const iconMic = $("dictate-icon-mic");
+      const iconRec = $("dictate-icon-rec");
+      const iconBusy = $("dictate-icon-busy");
+      const label = $("dictate-btn-label");
+      btn.classList.remove("is-recording", "is-transcribing");
+
+      if (dictateState.transcribing) {
+        btn.classList.add("is-transcribing");
+        btn.disabled = true;
+        btn.setAttribute("aria-pressed", "false");
+        btn.style.setProperty("--mic-level", "0");
+        iconMic.style.display = "none";
+        iconRec.style.display = "none";
+        iconBusy.style.display = "inline-grid";
+        label.textContent = "Transcribing…";
+        return;
+      }
+
+      btn.disabled = false;
+      if (dictateState.recording) {
+        btn.classList.add("is-recording");
+        btn.setAttribute("aria-pressed", "true");
+        iconMic.style.display = "none";
+        iconRec.style.display = "inline-flex";
+        iconBusy.style.display = "none";
+        const elapsed = Math.max(0, Math.floor((performance.now() - dictateState.startedAt) / 1000));
+        const mins = String(Math.floor(elapsed / 60));
+        const secs = String(elapsed % 60).padStart(2, "0");
+        label.textContent = `${mins}:${secs} · Stop`;
+        return;
+      }
+
+      btn.setAttribute("aria-pressed", "false");
+      btn.style.setProperty("--mic-level", "0");
+      iconMic.style.display = "inline-grid";
+      iconRec.style.display = "none";
+      iconBusy.style.display = "none";
+      label.textContent = "Voice";
+    }
+
+    function teardownDictateAudio() {
+      if (dictateState.timerId) {
+        clearInterval(dictateState.timerId);
+        dictateState.timerId = null;
+      }
+      if (dictateState.processor) {
+        try { dictateState.processor.onaudioprocess = null; dictateState.processor.disconnect(); } catch {}
+        dictateState.processor = null;
+      }
+      if (dictateState.gainNode) {
+        try { dictateState.gainNode.disconnect(); } catch {}
+        dictateState.gainNode = null;
+      }
+      if (dictateState.micStream) {
+        dictateState.micStream.getTracks().forEach((t) => t.stop());
+        dictateState.micStream = null;
+      }
+      if (dictateState.audioCtx) {
+        try { dictateState.audioCtx.close(); } catch {}
+        dictateState.audioCtx = null;
+      }
+      dictateState.recording = false;
+    }
+
+    function cancelStep2Dictation() {
+      teardownDictateAudio();
+      dictateState.pcmChunks = [];
+      dictateState.transcribing = false;
+      dictateState.stopPromise = null;
+      syncDictateButtonUI();
+      setDictateStatusUI("idle", "");
+    }
+
+    function insertTranscribedTextIntoNotes(transcript) {
+      const clean = String(transcript || "").trim();
+      if (!clean) return;
+      const ta = $("free-text");
+      const hasFocus = document.activeElement === ta;
+      const start = hasFocus && typeof ta.selectionStart === "number" ? ta.selectionStart : ta.value.length;
+      const end = hasFocus && typeof ta.selectionEnd === "number" ? ta.selectionEnd : ta.value.length;
+      const before = ta.value.slice(0, start);
+      const after = ta.value.slice(end);
+      const lead = before && !/\s$/.test(before) ? " " : "";
+      const trail = after && !/^\s/.test(after) ? " " : "";
+      const inserted = `${lead}${clean}${trail}`;
+      ta.value = `${before}${inserted}${after}`;
+      const caret = before.length + inserted.length;
+      syncStep2();
+      autoSizeTextarea();
+      ta.focus();
+      ta.setSelectionRange(caret, caret);
+    }
+
+    async function startStep2Dictation() {
+      if (dictateState.recording || dictateState.transcribing) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setDictateStatusUI("invalid", "Microphone recording is unavailable in this browser context.");
+        return;
+      }
+
+      setDictateStatusUI("idle", "");
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
+        });
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") {
+          await audioCtx.resume();
+        }
+        const source = audioCtx.createMediaStreamSource(stream);
+        const processor = audioCtx.createScriptProcessor(4096, 1, 1);
+        const silentGain = audioCtx.createGain();
+        silentGain.gain.value = 0;
+
+        dictateState.audioCtx = audioCtx;
+        dictateState.micStream = stream;
+        dictateState.processor = processor;
+        dictateState.gainNode = silentGain;
+        dictateState.pcmChunks = [];
+        dictateState.recording = true;
+        dictateState.startedAt = performance.now();
+
+        processor.onaudioprocess = (evt) => {
+          if (!dictateState.recording) return;
+          const input = evt.inputBuffer.getChannelData(0);
+          let peak = 0;
+          for (let i = 0; i < input.length; i++) {
+            const abs = Math.abs(input[i]);
+            if (abs > peak) peak = abs;
+          }
+          $("btn-dictate-notes").style.setProperty("--mic-level", Math.min(peak * 4.5, 1).toFixed(2));
+          dictateState.pcmChunks.push(downsampleTo24kPcm16(input, audioCtx.sampleRate));
+        };
+
+        source.connect(processor);
+        processor.connect(silentGain);
+        silentGain.connect(audioCtx.destination);
+
+        syncDictateButtonUI();
+        setDictateStatusUI("info", "Listening… speak naturally, then click Stop to transcribe.");
+
+        dictateState.timerId = setInterval(() => {
+          if (!dictateState.recording) return;
+          syncDictateButtonUI();
+          const elapsed = (performance.now() - dictateState.startedAt) / 1000;
+          if (elapsed >= MAX_DICTATE_SECONDS) {
+            stopAndTranscribeStep2Dictation();
+          }
+        }, 250);
+      } catch {
+        teardownDictateAudio();
+        syncDictateButtonUI();
+        setDictateStatusUI("invalid", "Microphone permission was denied or no microphone was found.");
+      }
+    }
+
+    async function stopAndTranscribeStep2Dictation() {
+      if (dictateState.stopPromise) return dictateState.stopPromise;
+      if (!dictateState.recording) return;
+
+      const promise = (async () => {
+        const chunks = dictateState.pcmChunks.slice();
+        dictateState.pcmChunks = [];
+        teardownDictateAudio();
+
+        let totalSamples = 0;
+        for (const chunk of chunks) totalSamples += chunk.length;
+        if (totalSamples < 1200) {
+          syncDictateButtonUI();
+          setDictateStatusUI("invalid", "Recording was too short — hold or speak a bit longer and try again.");
+          return;
+        }
+
+        const merged = new Int16Array(totalSamples);
+        let offset = 0;
+        for (const chunk of chunks) {
+          merged.set(chunk, offset);
+          offset += chunk.length;
+        }
+
+        dictateState.transcribing = true;
+        syncDictateButtonUI();
+        setDictateStatusUI("busy", "Transcribing your voice into notes…");
+
+        try {
+          const form = new FormData();
+          form.append("audio", new Blob([merged.buffer], { type: "application/octet-stream" }), "dictation.pcm");
+          form.append("sample_rate", "24000");
+          form.append("language", (navigator.language || "en").slice(0, 2).toLowerCase());
+
+          const res = await fetch("/api/v1/onboarding/transcribe", {
+            method: "POST",
+            body: form,
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            const msg = typeof data?.detail === "string" ? data.detail : `Transcription failed (HTTP ${res.status}).`;
+            throw new Error(msg);
+          }
+
+          const transcript = String(data?.text || "").trim();
+          if (!transcript) {
+            setDictateStatusUI("invalid", "No speech detected — try speaking closer to your microphone.");
+            return;
+          }
+
+          insertTranscribedTextIntoNotes(transcript);
+          setDictateStatusUI("valid", "Transcribed into notes");
+        } catch (err) {
+          setDictateStatusUI("invalid", err?.message || "Could not transcribe voice recording.");
+        } finally {
+          dictateState.transcribing = false;
+          syncDictateButtonUI();
+        }
+      })();
+
+      dictateState.stopPromise = promise;
+      try {
+        await promise;
+      } finally {
+        dictateState.stopPromise = null;
+      }
+    }
+
+    $("btn-dictate-notes").addEventListener("click", () => {
+      if (dictateState.transcribing) return;
+      if (dictateState.recording) {
+        stopAndTranscribeStep2Dictation();
+      } else {
+        startStep2Dictation();
+      }
     });
 
     $("btn-step2-back").addEventListener("click", () => goTo(1));
@@ -2257,7 +2821,13 @@
     const dz = $("dropzone");
     const fileInput = $("file-input");
 
-    dz.addEventListener("click", () => fileInput.click());
+    // The input lives inside the dropzone, so its own click bubbles back here. Re-triggering
+    // .click() from that bubbled event makes Safari (macOS) cancel the file picker.
+    fileInput.addEventListener("click", (e) => e.stopPropagation());
+    dz.addEventListener("click", (e) => {
+      if (e.target === fileInput) return;
+      fileInput.click();
+    });
     dz.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
     });
@@ -2419,11 +2989,13 @@
         }
 
         state.summaryResult = payload;
+        state.draftClaimed = false;
         state.geminiStatus = "ready";
         state.abortController = null;
         stopLoadingTimers();
 
         if (state.accountCreated || state.step === "loading") {
+          await claimDraftIfNeeded();
           goTo(4);
         } else if (state.step === "signup") {
           const finalSecs = ((performance.now() - state.geminiStartedAt) / 1000).toFixed(1);
@@ -2554,7 +3126,9 @@
 
       try {
         const endpoint = isSignup ? "/api/v1/auth/register" : "/api/v1/auth/login";
-        const body = isSignup ? { username, email, password } : { email, password };
+        const body = isSignup
+          ? { username, email, password, draft_id: state.summaryResult?.draft_id || null }
+          : { email, password };
         const res = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -2576,7 +3150,11 @@
         try {
           if (data.access_token) localStorage.setItem("admin_jwt", data.access_token);
         } catch {}
+        state.authToken = data.access_token || "";
         state.accountCreated = true;
+        if (isSignup && body.draft_id) {
+          state.draftClaimed = true;
+        }
         const topLink = $("topbar-auth-link");
         if (topLink) {
           topLink.href = "dashboard.html";
@@ -2584,6 +3162,7 @@
         }
 
         if (state.geminiStatus === "ready") {
+          await claimDraftIfNeeded();
           goTo(4);
         } else if (state.geminiStatus === "loading") {
           goTo("loading");
@@ -2737,7 +3316,13 @@
       const siteSummaryPart = websiteShown ? ` · live site + ${Math.max(0, webCount - 1)} CSS` : "";
       $("summary-subtitle").textContent = `${stageLabel} · ${notesLen.toLocaleString()} chars of notes · ${uploadedCount} file${uploadedCount === 1 ? "" : "s"}${siteSummaryPart} analyzed`;
       $("ai-summary-body").innerHTML = renderMarkdown(res.summary_markdown || "");
-      $("gemini-prompt-box").textContent = res.gemini_prompt || "(Prompt unavailable)";
+
+      const gaps = Array.isArray(res.missing_topics) ? res.missing_topics : [];
+      const qs = Array.isArray(res.interview_questions) ? res.interview_questions : [];
+      $("voice-gap-chips").innerHTML = gaps.length
+        ? gaps.map((g) => `<span class="gap-chip">${esc(g)}</span>`).join("")
+        : '<span class="gap-chip">Brand personality &amp; differentiators</span>';
+      $("voice-question-preview").innerHTML = qs.map((q) => `<li>${esc(q)}</li>`).join("");
 
       const total = state.files.reduce((acc, f) => acc + f.size, 0);
       const processedNames = processed.length
@@ -2769,22 +3354,6 @@
       `;
     }
 
-    $("btn-copy-prompt").addEventListener("click", async () => {
-      const promptText = state.summaryResult?.gemini_prompt || "";
-      if (!promptText) return;
-      try {
-        await navigator.clipboard.writeText(promptText);
-        $("btn-copy-prompt").classList.add("copied");
-        $("copy-prompt-label").textContent = "Copied";
-        setTimeout(() => {
-          $("btn-copy-prompt").classList.remove("copied");
-          $("copy-prompt-label").textContent = "Copy prompt";
-        }, 1600);
-      } catch {
-        $("copy-prompt-label").textContent = "Copy failed";
-      }
-    });
-
     $("btn-copy-summary").addEventListener("click", async () => {
       const md = state.summaryResult?.summary_markdown || "";
       if (!md) return;
@@ -2803,7 +3372,10 @@
 
     $("btn-summary-back").addEventListener("click", () => goTo(3));
     $("btn-regenerate").addEventListener("click", () => submitForSummary());
+    $("btn-start-voice").addEventListener("click", () => startVoiceDiscovery());
     $("btn-reset").addEventListener("click", () => {
+      cancelStep2Dictation();
+      stopVoiceSession();
       clearFiles();
       showStep3Error("");
       showAuthError("");
@@ -2816,6 +3388,8 @@
       state.websiteMeta = null;
       state.freeText = "";
       state.accountCreated = false;
+      state.authToken = "";
+      state.draftClaimed = false;
       state.usernameEdited = false;
       state.geminiStatus = "idle";
       state.geminiError = "";
@@ -2835,7 +3409,6 @@
       $("auth-email").value = "";
       $("auth-password").value = "";
       setAuthMode("signup");
-      $("prompt-recap").open = false;
       $("inputs-recap").open = false;
       const topLink = $("topbar-auth-link");
       if (topLink) {
@@ -2845,6 +3418,297 @@
       syncStep2();
       goTo(1);
     });
+
+    /* ---------- Draft Claim & Gradium Voice Discovery ---------- */
+    async function claimDraftIfNeeded() {
+      const draftId = state.summaryResult?.draft_id;
+      const jwt = state.authToken || (() => { try { return localStorage.getItem("admin_jwt") || ""; } catch { return ""; } })();
+      if (!draftId || !jwt || state.draftClaimed) return;
+      try {
+        const res = await fetch(`/api/v1/admin/onboarding/claim/${encodeURIComponent(draftId)}`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${jwt}` },
+        });
+        if (res.ok) state.draftClaimed = true;
+      } catch {}
+    }
+
+    const voiceState = {
+      ws: null,
+      audioCtx: null,
+      micStream: null,
+      processor: null,
+      analyser: null,
+      countdownTimer: null,
+      vuRaf: null,
+      muted: false,
+      aiSpeaking: false,
+      speechDetected: false,
+      lastSpeechAt: 0,
+      turnStartedAt: 0,
+      hasMic: false,
+    };
+
+    function showVoiceError(msg) {
+      const box = $("voice-error");
+      if (!msg) {
+        box.classList.remove("visible");
+        $("voice-error-text").textContent = "";
+        return;
+      }
+      $("voice-error-text").textContent = msg;
+      box.classList.add("visible");
+    }
+
+    function appendVoiceMessage(role, text) {
+      const log = $("voice-log");
+      const div = document.createElement("div");
+      div.className = `voice-msg ${role === "user" ? "user" : "ai"}`;
+      div.innerHTML = `<span class="who">${role === "user" ? "You" : "Brand Strategist"}</span><span>${esc(text)}</span>`;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function stopVoiceSession() {
+      if (voiceState.countdownTimer) { clearInterval(voiceState.countdownTimer); voiceState.countdownTimer = null; }
+      if (voiceState.vuRaf) { cancelAnimationFrame(voiceState.vuRaf); voiceState.vuRaf = null; }
+      if (voiceState.processor) { try { voiceState.processor.disconnect(); } catch {} voiceState.processor = null; }
+      if (voiceState.micStream) {
+        voiceState.micStream.getTracks().forEach((t) => t.stop());
+        voiceState.micStream = null;
+      }
+      if (voiceState.audioCtx) { try { voiceState.audioCtx.close(); } catch {} voiceState.audioCtx = null; }
+      if (voiceState.ws) { try { voiceState.ws.close(); } catch {} voiceState.ws = null; }
+      voiceState.aiSpeaking = false;
+      voiceState.speechDetected = false;
+    }
+
+    function downsampleTo24kPcm16(float32Samples, inputSampleRate) {
+      const targetRate = 24000;
+      const ratio = inputSampleRate / targetRate;
+      const outLen = Math.max(1, Math.floor(float32Samples.length / ratio));
+      const pcm = new Int16Array(outLen);
+      for (let i = 0; i < outLen; i++) {
+        const start = Math.floor(i * ratio);
+        const end = Math.min(float32Samples.length, Math.floor((i + 1) * ratio));
+        let sum = 0;
+        let count = 0;
+        for (let j = start; j < end; j++) {
+          sum += float32Samples[j];
+          count++;
+        }
+        const sample = count ? sum / count : float32Samples[start] || 0;
+        const clamped = Math.max(-1, Math.min(1, sample));
+        pcm[i] = clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff;
+      }
+      return pcm;
+    }
+
+    function int16ToBase64(int16Arr) {
+      const bytes = new Uint8Array(int16Arr.buffer);
+      let binary = "";
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    async function playAgentWav(b64Wav) {
+      if (!b64Wav) return;
+      voiceState.aiSpeaking = true;
+      $("voice-orb").classList.add("speaking");
+      $("voice-state-label").textContent = "AI Speaking";
+      $("btn-voice-done").disabled = true;
+
+      try {
+        if (!voiceState.audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          voiceState.audioCtx = new Ctx();
+        }
+        if (voiceState.audioCtx.state === "suspended") {
+          await voiceState.audioCtx.resume();
+        }
+        const bin = atob(b64Wav);
+        const buf = new ArrayBuffer(bin.length);
+        const view = new Uint8Array(buf);
+        for (let i = 0; i < bin.length; i++) view[i] = bin.charCodeAt(i);
+        const decoded = await voiceState.audioCtx.decodeAudioData(buf);
+        await new Promise((resolve) => {
+          const src = voiceState.audioCtx.createBufferSource();
+          src.buffer = decoded;
+          src.connect(voiceState.audioCtx.destination);
+          src.onended = resolve;
+          src.start();
+        });
+      } catch {}
+
+      voiceState.aiSpeaking = false;
+      voiceState.speechDetected = false;
+      voiceState.turnStartedAt = performance.now();
+      voiceState.lastSpeechAt = performance.now();
+      $("voice-orb").classList.remove("speaking");
+      $("voice-state-label").textContent = voiceState.hasMic && !voiceState.muted ? "Listening…" : "Ready (type or unmute)";
+      $("btn-voice-done").disabled = !voiceState.hasMic;
+    }
+
+    async function setupVoiceMic() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
+        });
+        voiceState.micStream = stream;
+        if (!voiceState.audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          voiceState.audioCtx = new Ctx();
+        }
+        const source = voiceState.audioCtx.createMediaStreamSource(stream);
+        const analyser = voiceState.audioCtx.createAnalyser();
+        analyser.fftSize = 512;
+        source.connect(analyser);
+        voiceState.analyser = analyser;
+
+        const processor = voiceState.audioCtx.createScriptProcessor(4096, 1, 1);
+        source.connect(processor);
+        processor.connect(voiceState.audioCtx.destination);
+        voiceState.processor = processor;
+        voiceState.hasMic = true;
+
+        processor.onaudioprocess = (evt) => {
+          if (!voiceState.ws || voiceState.ws.readyState !== WebSocket.OPEN) return;
+          if (voiceState.aiSpeaking || voiceState.muted) return;
+
+          const input = evt.inputBuffer.getChannelData(0);
+          let peak = 0;
+          for (let i = 0; i < input.length; i++) {
+            const abs = Math.abs(input[i]);
+            if (abs > peak) peak = abs;
+          }
+          const scale = 1 + Math.min(peak * 2.2, 0.45);
+          $("voice-orb-stage").style.setProperty("--orb-scale", scale.toFixed(2));
+          $("voice-orb-stage").style.setProperty("--orb-core-scale", (1 + Math.min(peak, 0.2)).toFixed(2));
+
+          const now = performance.now();
+          if (peak > 0.028) {
+            voiceState.speechDetected = true;
+            voiceState.lastSpeechAt = now;
+          } else if (voiceState.speechDetected && now - voiceState.lastSpeechAt > 2200) {
+            voiceState.speechDetected = false;
+            submitVoiceTurn();
+            return;
+          }
+
+          const pcm16 = downsampleTo24kPcm16(input, voiceState.audioCtx.sampleRate);
+          voiceState.ws.send(JSON.stringify({ type: "audio_chunk", audio_b64: int16ToBase64(pcm16) }));
+        };
+      } catch {
+        voiceState.hasMic = false;
+        showVoiceError("Microphone access was blocked or unavailable — you can still type your answers below.");
+      }
+    }
+
+    function submitVoiceTurn() {
+      if (!voiceState.ws || voiceState.ws.readyState !== WebSocket.OPEN || voiceState.aiSpeaking) return;
+      voiceState.aiSpeaking = true;
+      $("btn-voice-done").disabled = true;
+      $("voice-state-label").textContent = "Transcribing & thinking…";
+      voiceState.ws.send(JSON.stringify({ type: "end_turn" }));
+    }
+
+    async function startVoiceDiscovery() {
+      const jwt = state.authToken || (() => { try { return localStorage.getItem("admin_jwt") || ""; } catch { return ""; } })();
+      if (!jwt) {
+        location.href = "signup.html";
+        return;
+      }
+
+      stopVoiceSession();
+      showVoiceError("");
+      $("voice-log").innerHTML = "";
+      $("voice-active-q").textContent = "Preparing your tailored brand discovery questions…";
+      $("voice-state-label").textContent = "Connecting to Gradium…";
+      goTo("voice");
+
+      await claimDraftIfNeeded();
+      await setupVoiceMic();
+
+      const proto = location.protocol === "https:" ? "wss" : "ws";
+      const draftId = state.summaryResult?.draft_id || "";
+      const wsUrl = `${proto}://${location.host}/api/v1/onboarding/voice-ws?token=${encodeURIComponent(jwt)}&draft_id=${encodeURIComponent(draftId)}`;
+      const ws = new WebSocket(wsUrl);
+      voiceState.ws = ws;
+
+      ws.onmessage = async (event) => {
+        const msg = JSON.parse(event.data || "{}");
+        if (msg.type === "session_ready") {
+          $("voice-q-total").textContent = String((msg.questions || []).length || 4);
+          let remaining = Number(msg.max_seconds || 240);
+          const renderClock = () => {
+            const m = String(Math.floor(remaining / 60)).padStart(2, "0");
+            const s = String(remaining % 60).padStart(2, "0");
+            $("voice-countdown").textContent = `${m}:${s}`;
+          };
+          renderClock();
+          voiceState.countdownTimer = setInterval(() => {
+            remaining = Math.max(0, remaining - 1);
+            renderClock();
+            if (remaining === 0 && voiceState.ws?.readyState === WebSocket.OPEN) {
+              voiceState.ws.send(JSON.stringify({ type: "finish_now" }));
+            }
+          }, 1000);
+        } else if (msg.type === "agent_turn") {
+          $("voice-q-num").textContent = String(msg.question_index || 1);
+          $("voice-q-total").textContent = String(msg.total_questions || 4);
+          $("voice-active-q").textContent = msg.text || "";
+          appendVoiceMessage("assistant", msg.text || "");
+          await playAgentWav(msg.audio_wav_b64 || "");
+          if (msg.is_final) {
+            $("voice-state-label").textContent = "Saving brand profile…";
+          }
+        } else if (msg.type === "user_transcript") {
+          appendVoiceMessage("user", msg.text || "");
+        } else if (msg.type === "error") {
+          showVoiceError(msg.detail || "Voice session error.");
+          $("voice-state-label").textContent = "Needs attention";
+          $("btn-voice-done").disabled = !voiceState.hasMic;
+        } else if (msg.type === "completed") {
+          stopVoiceSession();
+          location.href = msg.redirect || "dashboard.html";
+        }
+      };
+
+      ws.onerror = () => {
+        showVoiceError("WebSocket connection failed. Check that GRADIUM_API_KEY is configured and the server is running.");
+      };
+    }
+
+    $("btn-voice-done").addEventListener("click", submitVoiceTurn);
+    $("btn-voice-mute").addEventListener("click", () => {
+      voiceState.muted = !voiceState.muted;
+      $("btn-voice-mute").textContent = voiceState.muted ? "Unmute mic" : "Mute mic";
+      $("voice-state-label").textContent = voiceState.muted ? "Mic muted" : "Listening…";
+    });
+    $("btn-voice-finish").addEventListener("click", () => {
+      if (voiceState.ws && voiceState.ws.readyState === WebSocket.OPEN) {
+        $("voice-state-label").textContent = "Wrapping up & saving…";
+        voiceState.ws.send(JSON.stringify({ type: "finish_now" }));
+      } else {
+        location.href = "dashboard.html";
+      }
+    });
+    $("voice-text-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = $("voice-text-input");
+      const text = input.value.trim();
+      if (!text || !voiceState.ws || voiceState.ws.readyState !== WebSocket.OPEN) return;
+      input.value = "";
+      $("voice-state-label").textContent = "Thinking…";
+      voiceState.ws.send(JSON.stringify({ type: "text_turn", text }));
+    });
+
+    if (new URLSearchParams(location.search).get("mode") === "voice") {
+      startVoiceDiscovery();
+    }
   </script>
 </body>
 </html>

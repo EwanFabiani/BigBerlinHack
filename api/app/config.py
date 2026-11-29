@@ -11,6 +11,10 @@ class Settings(BaseSettings):
     public_mcp_url: str = "http://localhost:8001/mcp"
     deepmind_key: str = ""
     gemini_model: str = "gemini-3-flash-preview"
+    gradium_api_key: str = ""
+    gradium_voice_id: str = "YTpq7expH9539ERJ"
+    gradium_region: str = "eu"
+    upload_dir: str = "/app/uploads"
 
     model_config = SettingsConfigDict(
         env_file=(".env", "../.env"),

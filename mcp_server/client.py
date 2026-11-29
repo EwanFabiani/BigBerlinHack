@@ -39,6 +39,7 @@ class BrandApiClient:
         method: str,
         path: str,
         json_body: dict[str, Any] | None = None,
+        params: dict[str, str] | None = None,
     ) -> Any:
         headers = {
             "Authorization": f"Bearer {self.token}",
@@ -58,6 +59,7 @@ class BrandApiClient:
                     url=path,
                     headers=headers,
                     json=json_body,
+                    params=params,
                 )
                 response.raise_for_status()
                 return response.json()
@@ -76,14 +78,43 @@ class BrandApiClient:
     async def get_context(self) -> dict[str, Any]:
         return await self._request("GET", "/api/v1/employee/context")
 
-    async def get_brand(self) -> dict[str, Any]:
-        return await self._request("GET", "/api/v1/employee/brand")
+    async def get_brand(self, category: str | None = None) -> dict[str, Any]:
+        params = {"category": category.strip()} if category and category.strip() else None
+        return await self._request("GET", "/api/v1/employee/brand", params=params)
 
-    async def create_change_request(self, label: str, new_value: str) -> dict[str, Any]:
+    async def get_assets(self, query: str | None = None, kind: str | None = None) -> list[dict[str, Any]]:
+        params: dict[str, str] = {}
+        if query and query.strip():
+            params["q"] = query.strip()
+        if kind and kind.strip():
+            params["kind"] = kind.strip()
+        return await self._request("GET", "/api/v1/employee/assets", params=params or None)
+
+    async def create_change_request(
+        self,
+        *,
+        key: str,
+        proposed_value: Any,
+        category: str = "custom",
+        label: str = "",
+        value_type: str = "text",
+        target_scope: str = "block",
+        action: str = "upsert",
+        reason: str = "",
+    ) -> dict[str, Any]:
         return await self._request(
             "POST",
             "/api/v1/employee/requests",
-            json_body={"label": label, "new_value": new_value},
+            json_body={
+                "action": action,
+                "target_scope": target_scope,
+                "category": category,
+                "key": key,
+                "label": label,
+                "value_type": value_type,
+                "proposed_value": proposed_value,
+                "reason": reason,
+            },
         )
 
     async def list_change_requests(self) -> list[dict[str, Any]]:

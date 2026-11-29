@@ -52,6 +52,7 @@ class WebsiteBundle:
     html_text: str
     html_bytes_len: int
     css_files: list[tuple[str, str, str, int]]  # (css_url, short_name, css_text, css_bytes_len)
+    logo_urls: list[tuple[str, str]]  # (logo_url, description)
 
 
 def normalize_website_url(raw_url: str) -> str:
@@ -182,7 +183,7 @@ def _is_html_response(content_type: str, data: bytes) -> bool:
 
 
 class _StylesheetAndTitleParser(HTMLParser):
-    """Extract document <title>, <link rel='stylesheet'>, and <style> @import URLs."""
+    """Extract document <title>, <link rel='stylesheet'>, <style> @import URLs, and logo/icon URLs."""
 
     def __init__(self, base_url: str) -> None:
         super().__init__(convert_charrefs=True)
@@ -193,19 +194,32 @@ class _StylesheetAndTitleParser(HTMLParser):
         self._style_parts: list[str] = []
         self.css_urls: list[str] = []
         self._seen_urls: set[str] = set()
+        self.logo_urls: list[tuple[str, str]] = []
+        self._seen_logos: set[str] = set()
 
-    def _add_css_url(self, raw_href: str | None) -> None:
+    def _resolve_http_url(self, raw_href: str | None) -> str | None:
         href = (raw_href or "").strip()
         if not href or href.startswith("data:") or href.startswith("javascript:"):
-            return
+            return None
         resolved = urljoin(self.base_url, href)
         parsed = urlparse(resolved)
         if parsed.scheme.lower() not in ("http", "https"):
-            return
-        clean = urlunparse(parsed._replace(fragment=""))
-        if clean not in self._seen_urls:
+            return None
+        return urlunparse(parsed._replace(fragment=""))
+
+    def _add_css_url(self, raw_href: str | None) -> None:
+        clean = self._resolve_http_url(raw_href)
+        if clean and clean not in self._seen_urls:
             self._seen_urls.add(clean)
             self.css_urls.append(clean)
+
+    def _add_logo_url(self, raw_href: str | None, desc: str) -> None:
+        if len(self.logo_urls) >= 5:
+            return
+        clean = self._resolve_http_url(raw_href)
+        if clean and clean not in self._seen_logos:
+            self._seen_logos.add(clean)
+            self.logo_urls.append((clean, desc[:200]))
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         tag_lower = tag.lower()
@@ -219,6 +233,17 @@ class _StylesheetAndTitleParser(HTMLParser):
             rel = (attr_map.get("rel") or "").lower().split()
             if "stylesheet" in rel:
                 self._add_css_url(attr_map.get("href"))
+            elif "icon" in rel or "apple-touch-icon" in rel:
+                self._add_logo_url(attr_map.get("href"), "Website favicon / icon")
+        elif tag_lower == "img":
+            alt = attr_map.get("alt") or ""
+            cls_attr = attr_map.get("class") or ""
+            id_attr = attr_map.get("id") or ""
+            src = attr_map.get("src") or ""
+            marker = f"{alt} {cls_attr} {id_attr} {src}".lower()
+            if "logo" in marker or "brand" in marker:
+                label = alt.strip() or "Detected website logo"
+                self._add_logo_url(src, label)
 
     def handle_endtag(self, tag: str) -> None:
         tag_lower = tag.lower()
@@ -245,7 +270,7 @@ class _StylesheetAndTitleParser(HTMLParser):
         return collapsed[:120]
 
 
-def _extract_html_metadata(base_url: str, html_bytes: bytes) -> tuple[str | None, list[str], str]:
+def _extract_html_metadata(base_url: str, html_bytes: bytes) -> tuple[str | None, list[str], list[tuple[str, str]], str]:
     html_text = html_bytes.decode("utf-8", errors="replace")
     parser = _StylesheetAndTitleParser(base_url)
     try:
@@ -253,7 +278,7 @@ def _extract_html_metadata(base_url: str, html_bytes: bytes) -> tuple[str | None
         parser.close()
     except Exception:
         pass
-    return parser.title, parser.css_urls, html_text
+    return parser.title, parser.css_urls, parser.logo_urls, html_text
 
 
 def _is_cert_verify_error(exc: BaseException) -> bool:
@@ -348,7 +373,7 @@ async def check_website_url(raw_url: str) -> WebsiteCheckResponse:
             error=f"Expected an HTML page, but received '{content_type or 'unknown'}'.",
         )
 
-    title, css_urls, _ = _extract_html_metadata(final_url, data)
+    title, css_urls, _, _ = _extract_html_metadata(final_url, data)
     return WebsiteCheckResponse(
         ok=True,
         normalized_url=final_url,
@@ -433,7 +458,7 @@ async def download_website_bundle(raw_url: str) -> WebsiteBundle:
                 f"Expected an HTML page, but received '{content_type or 'unknown'}'."
             )
 
-        title, css_urls, html_text = _extract_html_metadata(final_url, html_bytes)
+        title, css_urls, logo_urls, html_text = _extract_html_metadata(final_url, html_bytes)
         html_text = html_text.strip()
         if len(html_text) > MAX_HTML_CHARS:
             html_text = (
@@ -474,6 +499,7 @@ async def download_website_bundle(raw_url: str) -> WebsiteBundle:
             html_text=html_text,
             html_bytes_len=len(html_bytes),
             css_files=css_results,
+            logo_urls=logo_urls,
         )
     except WebsiteFetchError:
         raise

@@ -9,6 +9,7 @@ from app.auth import (
     hash_password,
     verify_password,
 )
+from app.draft_claim import claim_onboarding_draft
 from app.models import CompanyAccount, CompanyPassword
 from app.schemas import (
     CompanyProfileResponse,
@@ -68,6 +69,12 @@ def register_company(payload: RegisterRequest, session: DbSession) -> RegisterRe
         ) from exc
 
     session.refresh(company)
+    if payload.draft_id is not None:
+        try:
+            claim_onboarding_draft(session, company.id, payload.draft_id)
+        except HTTPException:
+            # Do not block registration if draft_id was stale or invalid; signup still succeeds.
+            pass
     access_token, _ = create_admin_access_token(company.id)
 
     return RegisterResponse(
