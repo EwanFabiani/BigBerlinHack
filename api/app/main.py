@@ -1,6 +1,5 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, status
@@ -18,6 +17,7 @@ from app.routers.analytics import router as analytics_router
 from app.routers.assets import router as assets_router
 from app.routers.auth import router as auth_router
 from app.routers.employee import router as employee_router
+from app.routers.employee_onboarding import router as employee_onboarding_router
 from app.routers.onboarding import router as onboarding_router
 from app.routers.voice_onboarding import router as voice_onboarding_router
 from app.routers.workspace_files import router as workspace_files_router
@@ -77,6 +77,7 @@ app.include_router(auth_router)
 app.include_router(admin_router)
 app.include_router(assets_router)
 app.include_router(employee_router)
+app.include_router(employee_onboarding_router)
 app.include_router(onboarding_router)
 app.include_router(voice_onboarding_router)
 app.include_router(workspace_files_router)
@@ -89,6 +90,12 @@ _STATIC_DIR = Path(__file__).parent / "static"
 @app.get("/onboarding/", include_in_schema=False)
 def onboarding_page() -> FileResponse:
     return FileResponse(_STATIC_DIR / "onboarding.html")
+
+
+@app.get("/employee-onboarding", include_in_schema=False)
+@app.get("/employee-onboarding/", include_in_schema=False)
+def employee_onboarding_page() -> FileResponse:
+    return FileResponse(_STATIC_DIR / "employee-onboarding.html")
 
 
 # Frontend (landing page + dashboard). Mounted last so API routes take precedence.

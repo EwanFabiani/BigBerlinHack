@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -10,7 +10,7 @@ JSON_COL = JSON().with_variant(JSONB(), "postgresql")
 
 
 def utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class CompanyAccount(SQLModel, table=True):
@@ -146,6 +146,11 @@ class Employee(SQLModel, table=True):
         )
     )
     name: str = Field(max_length=255, nullable=False)
+    phone_number: str | None = Field(default=None, index=True, max_length=32, nullable=True)
+    phone_verified_at: datetime | None = Field(
+        default=None,
+        sa_column=Column(DateTime(timezone=True), nullable=True),
+    )
     token_prefix: str = Field(max_length=32, nullable=False)
     token_hash: str = Field(index=True, unique=True, max_length=64, nullable=False)
     created_at: datetime = Field(
@@ -159,6 +164,71 @@ class Employee(SQLModel, table=True):
     revoked_at: datetime | None = Field(
         default=None,
         sa_column=Column(DateTime(timezone=True), nullable=True),
+    )
+
+
+class EmployeeInvite(SQLModel, table=True):
+    __tablename__ = "employee_invites"
+
+    id: UUID = Field(
+        default_factory=uuid4,
+        sa_column=Column(Uuid(as_uuid=True), primary_key=True, nullable=False),
+    )
+    company_id: UUID = Field(
+        sa_column=Column(
+            Uuid(as_uuid=True),
+            ForeignKey("company_accounts.id", ondelete="CASCADE"),
+            index=True,
+            nullable=False,
+        )
+    )
+    invite_code: str = Field(index=True, unique=True, max_length=64, nullable=False)
+    label: str = Field(default="Team Onboarding Link", max_length=160, nullable=False)
+    uses_count: int = Field(default=0, nullable=False)
+    expires_at: datetime = Field(sa_column=Column(DateTime(timezone=True), nullable=False))
+    revoked_at: datetime | None = Field(
+        default=None,
+        sa_column=Column(DateTime(timezone=True), nullable=True),
+    )
+    created_at: datetime = Field(
+        default_factory=utc_now,
+        sa_column=Column(DateTime(timezone=True), nullable=False),
+    )
+
+
+class EmployeeTwoFactorChallenge(SQLModel, table=True):
+    __tablename__ = "employee_two_factor_challenges"
+
+    id: UUID = Field(
+        default_factory=uuid4,
+        sa_column=Column(Uuid(as_uuid=True), primary_key=True, nullable=False),
+    )
+    request_id: str = Field(index=True, unique=True, max_length=128, nullable=False)
+    company_id: UUID = Field(
+        sa_column=Column(
+            Uuid(as_uuid=True),
+            ForeignKey("company_accounts.id", ondelete="CASCADE"),
+            index=True,
+            nullable=False,
+        )
+    )
+    invite_id: UUID | None = Field(
+        default=None,
+        sa_column=Column(Uuid(as_uuid=True), nullable=True),
+    )
+    employee_name: str = Field(max_length=255, nullable=False)
+    phone_number: str = Field(max_length=32, nullable=False)
+    code_hash: str = Field(max_length=64, nullable=False)
+    is_demo: bool = Field(default=False, nullable=False)
+    attempts: int = Field(default=0, nullable=False)
+    verified_at: datetime | None = Field(
+        default=None,
+        sa_column=Column(DateTime(timezone=True), nullable=True),
+    )
+    expires_at: datetime = Field(sa_column=Column(DateTime(timezone=True), nullable=False))
+    created_at: datetime = Field(
+        default_factory=utc_now,
+        sa_column=Column(DateTime(timezone=True), nullable=False),
     )
 
 

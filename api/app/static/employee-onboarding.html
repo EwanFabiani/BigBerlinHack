@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Employee SMS 2FA Onboarding · Branded</title>
+  <link rel="stylesheet" href="landing.css" />
+  <style>
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.14);
+      color: #c4b5fd;
+      margin-bottom: 14px;
+    }
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 12px;
+      margin-bottom: 18px;
+    }
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: #86efac;
+    }
+    .status-dot.warn { color: #fcd34d; }
+    .audit-card {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      background: rgba(139, 92, 246, 0.08);
+      font-size: 12.5px;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+    .audit-card .rowline {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 0;
+    }
+    .audit-card code {
+      font-family: var(--mono);
+      font-size: 12px;
+      word-break: break-all;
+    }
+    .sandbox-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fde68a;
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .token-panel {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      margin: 12px 0;
+    }
+    .token-panel pre {
+      margin: 8px 0 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: var(--mono);
+      font-size: 12px;
+      max-height: 180px;
+      overflow: auto;
+      opacity: 0.92;
+    }
+    .input select {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      outline: none;
+    }
+    .hidden { display: none !important; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="auth">
+    <aside class="auth-side" id="brand-aside">
+      <div class="glow a"></div><div class="glow b"></div>
+      <a href="index.html" class="logo"><span class="logo-mark"></span>Branded</a>
+      <div>
+        <p class="auth-quote">Verify by <em class="serif grad-text">Vonage SMS</em>.<br />Onboard in 15 seconds.</p>
+        <div class="mini-kit" aria-hidden="true">
+          <div class="top"><span>Workspace</span><b id="aside-brand-name">Branded</b></div>
+          <div class="bot"><span>2FA Channel: Vonage SMS</span><span id="aside-sms-from">Vonage APIs</span></div>
+        </div>
+        <div class="auth-points">
+          <div>Real SMS OTP dispatched via Vonage Messages API v1</div>
+          <div>Employee token &amp; MCP context granted only after OTP check</div>
+          <div>Zero passwords — phone verified on every employee profile</div>
+        </div>
+      </div>
+      <p class="auth-foot">© Branded</p>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-top">
+        <a href="index.html" class="logo" style="font-size:18px"><span class="logo-mark"></span>Branded</a>
+        <a href="login.html" class="back">Admin log in →</a>
+      </div>
+
+      <div class="auth-form" style="max-width:480px">
+        <div class="status-strip">
+          <span class="status-dot" id="vonage-live-dot">Checking Vonage SMS status…</span>
+          <span style="opacity:.7;font-family:var(--mono)" id="vonage-endpoint-badge">Messages v1 SMS</span>
+        </div>
+
+        <!-- STEP 1: IDENTIFY & PHONE -->
+        <form id="step-1-form" novalidate>
+          <span class="step-badge">Step 1 of 2 · Phone Verification</span>
+          <h1>Employee onboarding</h1>
+          <p class="sub" id="invite-sub">Enter your name and mobile number to receive a Vonage SMS 2FA code.</p>
+
+          <label class="field" id="company-select-wrap">
+            <span>Company workspace</span>
+            <div class="input">
+              <select id="company-select" name="company_username"></select>
+            </div>
+          </label>
+
+          <label class="field">
+            <span>Your full name</span>
+            <div class="input"><input id="emp-name" name="name" placeholder="Alex Meyer" required /></div>
+          </label>
+
+          <label class="field">
+            <span>Mobile phone number (SMS 2FA) <small>+49 / E.164</small></span>
+            <div class="input"><input id="emp-phone" name="phone_number" type="tel" autocomplete="tel" placeholder="+49 178 6737998" required /></div>
+          </label>
+
+          <button class="btn grad block" type="submit" id="btn-send-sms">Send Vonage SMS 2FA code <span class="arrow">→</span></button>
+          <p class="err" id="err-1" role="alert"></p>
+          <p class="fine">Vonage trial keys deliver live SMS directly to registered test numbers (e.g. <code>491786737998</code>) and auto-enable Jury Sandbox OTP for other numbers.</p>
+        </form>
+
+        <!-- STEP 2: ENTER VONAGE SMS OTP -->
+        <form id="step-2-form" class="hidden" novalidate>
+          <span class="step-badge">Step 2 of 2 · Enter Vonage SMS Code</span>
+          <h1>Check your SMS</h1>
+          <p class="sub">Enter the 6-digit verification code sent to <strong id="otp-phone-display"></strong>.</p>
+
+          <div class="audit-card" id="audit-card">
+            <div class="rowline"><span>Provider</span><code id="audit-provider">Vonage Messages API v1</code></div>
+            <div class="rowline"><span>Auth Key</span><code id="audit-key">—</code></div>
+            <div class="rowline"><span>Sender (`from`)</span><code id="audit-from">Vonage APIs</code></div>
+            <div class="rowline"><span>Dispatch Status</span><code id="audit-status">—</code></div>
+            <div class="rowline"><span>Message UUID</span><code id="audit-req-id">—</code></div>
+          </div>
+
+          <div class="sandbox-box hidden" id="sandbox-notice-box">
+            <div id="sandbox-notice-text"></div>
+            <div style="margin-top:8px">
+              <button type="button" class="btn ghost sm" id="btn-fill-sandbox">Use sandbox code</button>
+            </div>
+          </div>
+
+          <label class="field">
+            <span>6-digit SMS code</span>
+            <div class="input"><input id="otp-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" required style="letter-spacing:0.22em;font-weight:700" /></div>
+          </label>
+
+          <div class="btn-row">
+            <button class="btn grad" type="submit" id="btn-verify-sms" style="flex:1">Verify &amp; register <span class="arrow">→</span></button>
+            <button class="btn ghost" type="button" id="btn-back-step1">← Change / Resend</button>
+          </div>
+          <p class="err" id="err-2" role="alert"></p>
+        </form>
+
+        <!-- STEP 3: REGISTERED -->
+        <div id="step-3-done" class="hidden">
+          <span class="step-badge">✓ Verified &amp; Registered</span>
+          <h1>Welcome to <span id="done-brand">Branded</span></h1>
+          <p class="sub">Your phone (<strong id="done-phone"></strong>) passed Vonage SMS 2FA and your scoped employee access is active.</p>
+
+          <div class="token-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <strong style="font-size:12.5px">Your Employee Key</strong>
+              <button type="button" class="btn ghost sm" id="btn-copy-key">Copy key</button>
+            </div>
+            <pre id="done-token"></pre>
+          </div>
+
+          <div class="token-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <strong style="font-size:12.5px">One-shot AI Agent Prompt (<a href="/skills/BRAND.md" target="_blank" rel="noopener">BRAND.md ↗</a>)</strong>
+              <button type="button" class="btn ghost sm" id="btn-copy-prompt">Copy setup</button>
+            </div>
+            <pre id="done-message"></pre>
+          </div>
+
+          <div class="btn-row" style="margin-top:14px">
+            <button type="button" class="btn grad" id="btn-verify-context">Test live Brand Context API</button>
+            <button type="button" class="btn ghost" id="btn-onboard-another">Onboard another</button>
+          </div>
+
+          <div class="token-panel hidden" id="live-context-box" style="margin-top:14px">
+            <strong style="font-size:12.5px" id="live-context-summary">Verified live employee context</strong>
+            <pre id="live-context-json"></pre>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="api.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+    const inviteCode = (params.get("invite") || "").trim();
+
+    let activeRequestId = "";
+    let issuedEmployeeToken = "";
+    let issuedMessage = "";
+    let demoOtpHint = "";
+    let companiesList = [];
+
+    function applyBrandAccent(displayName, primary, secondary) {
+      if (displayName) $("aside-brand-name").textContent = displayName;
+      if (primary && CSS.supports("color", primary)) {
+        $("brand-aside").style.background = `radial-gradient(circle at 20% 20%, ${primary}33, transparent 55%), radial-gradient(circle at 80% 80%, ${(secondary || primary)}26, transparent 55%)`;
+      }
+    }
+
+    async function boot() {
+      try {
+        const st = await api("GET", "/api/v1/employee-onboarding/status");
+        const dot = $("vonage-live-dot");
+        if (st.live_configured) {
+          dot.className = "status-dot";
+          dot.textContent = `● Vonage SMS Live (Key ${st.api_key_masked})`;
+        } else {
+          dot.className = "status-dot warn";
+          dot.textContent = "● Sandbox OTP Fallback (Vonage keys not set)";
+        }
+        $("aside-sms-from").textContent = st.sms_from || "Vonage APIs";
+      } catch {
+        $("vonage-live-dot").textContent = "● API check failed";
+      }
+
+      if (inviteCode) {
+        try {
+          const info = await api("GET", `/api/v1/employee-onboarding/invite/${encodeURIComponent(inviteCode)}`);
+          $("company-select-wrap").classList.add("hidden");
+          $("invite-sub").innerHTML = `Invited to join <strong>${esc(info.brand_display_name)}</strong>. Enter your name and mobile number for Vonage SMS 2FA.`;
+          applyBrandAccent(info.brand_display_name, info.primary_color, info.secondary_color);
+          return;
+        } catch (err) {
+          $("err-1").textContent = `${err.message} — you can still choose a workspace below.`;
+        }
+      }
+
+      try {
+        companiesList = await api("GET", "/api/v1/employee-onboarding/companies");
+        const sel = $("company-select");
+        sel.innerHTML = companiesList
+          .map((c) => `<option value="${esc(c.username)}">${esc(c.display_name)} (@${esc(c.username)})</option>`)
+          .join("");
+        if (companiesList.length) {
+          applyBrandAccent(companiesList[0].display_name, companiesList[0].primary_color, companiesList[0].secondary_color);
+        }
+        sel.addEventListener("change", () => {
+          const match = companiesList.find((x) => x.username === sel.value);
+          if (match) applyBrandAccent(match.display_name, match.primary_color, match.secondary_color);
+        });
+      } catch (err) {
+        $("err-1").textContent = err.message;
+      }
+    }
+
+    $("step-1-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("err-1").textContent = "";
+      const name = $("emp-name").value.trim();
+      const phone = $("emp-phone").value.trim();
+      if (!name) { $("err-1").textContent = "Please enter your name."; return; }
+      if (!phone) { $("err-1").textContent = "Please enter a mobile phone number (e.g. +49 178 6737998)."; return; }
+
+      await busy($("btn-send-sms"), async () => {
+        try {
+          const body = {
+            name,
+            phone_number: phone,
+            invite_code: inviteCode || null,
+            company_username: $("company-select").value || null,
+          };
+          const res = await api("POST", "/api/v1/employee-onboarding/start", { body });
+          activeRequestId = res.request_id;
+          demoOtpHint = res.demo_otp_hint || "";
+
+          $("otp-phone-display").textContent = res.phone_number_masked;
+          $("audit-provider").textContent = res.provider || "Vonage Messages API v1";
+          $("audit-key").textContent = res.api_key_masked || "sandbox";
+          $("audit-from").textContent = res.sms_from || "Vonage APIs";
+          $("audit-status").textContent = res.provider_http_status
+            ? `${res.provider_status} (HTTP ${res.provider_http_status})`
+            : res.provider_status;
+          $("audit-req-id").textContent = res.request_id;
+
+          if (res.demo_mode) {
+            $("sandbox-notice-text").textContent = res.notice || `Sandbox mode active. Use code ${demoOtpHint}.`;
+            $("btn-fill-sandbox").textContent = `Use sandbox code (${demoOtpHint})`;
+            $("sandbox-notice-box").classList.remove("hidden");
+          } else {
+            $("sandbox-notice-box").classList.add("hidden");
+          }
+
+          $("otp-code").value = "";
+          $("step-1-form").classList.add("hidden");
+          $("step-2-form").classList.remove("hidden");
+          $("otp-code").focus();
+        } catch (err) {
+          $("err-1").textContent = err.message;
+        }
+      });
+    });
+
+    $("btn-fill-sandbox").addEventListener("click", () => {
+      if (demoOtpHint) $("otp-code").value = demoOtpHint;
+      $("otp-code").focus();
+    });
+
+    $("btn-back-step1").addEventListener("click", () => {
+      $("err-2").textContent = "";
+      $("step-2-form").classList.add("hidden");
+      $("step-1-form").classList.remove("hidden");
+    });
+
+    $("step-2-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("err-2").textContent = "";
+      const code = $("otp-code").value.trim();
+      if (!code) { $("err-2").textContent = "Enter the 6-digit SMS code."; return; }
+
+      await busy($("btn-verify-sms"), async () => {
+        try {
+          const res = await api("POST", "/api/v1/employee-onboarding/verify", {
+            body: { request_id: activeRequestId, code },
+          });
+          issuedEmployeeToken = res.employee.employee_token;
+          issuedMessage = res.employee.onboarding_message;
+          $("done-brand").textContent = res.brand_display_name;
+          $("done-phone").textContent = `+${res.employee.phone_number || ""}`;
+          $("done-token").textContent = issuedEmployeeToken;
+          $("done-message").textContent = issuedMessage;
+          $("live-context-box").classList.add("hidden");
+          $("step-2-form").classList.add("hidden");
+          $("step-3-done").classList.remove("hidden");
+        } catch (err) {
+          $("err-2").textContent = err.message;
+        }
+      });
+    });
+
+    $("btn-copy-key").addEventListener("click", () => copyText(issuedEmployeeToken));
+    $("btn-copy-prompt").addEventListener("click", () => copyText(issuedMessage));
+
+    $("btn-verify-context").addEventListener("click", async () => {
+      if (!issuedEmployeeToken) return;
+      await busy($("btn-verify-context"), async () => {
+        try {
+          const ctx = await api("GET", "/api/v1/employee/context", { token: issuedEmployeeToken });
+          const name = ctx.profile?.display_name || ctx.company_username;
+          const blockCount = (ctx.blocks || []).length;
+          $("live-context-summary").textContent = `✓ Authenticated as Employee · ${name} (${blockCount} brand block${blockCount === 1 ? "" : "s"})`;
+          $("live-context-json").textContent = JSON.stringify(ctx, null, 2);
+          $("live-context-box").classList.remove("hidden");
+        } catch (err) {
+          toast(err.message, "error");
+        }
+      });
+    });
+
+    $("btn-onboard-another").addEventListener("click", () => {
+      activeRequestId = "";
+      issuedEmployeeToken = "";
+      $("step-3-done").classList.add("hidden");
+      $("step-1-form").classList.remove("hidden");
+      $("emp-name").value = "";
+      $("emp-phone").value = "";
+      $("emp-name").focus();
+    });
+
+    boot();
+  </script>
+</body>
+</html>

@@ -308,14 +308,74 @@
 
     <!-- ============ EMPLOYEES ============ -->
     <section data-section="employees" class="hidden">
-      <div class="page-head"><div><h1>Employees</h1><p>Issue scoped, revocable tokens so employees and their AI coding tools can read brand data via MCP.</p></div></div>
-      <form class="card" id="emp-form">
-        <div class="row" style="align-items:flex-end">
-          <label class="grow">Employee name or email<input name="name" required placeholder="alice@email.com" /></label>
-          <button class="btn" type="submit">Issue token</button>
+      <div class="page-head">
+        <div>
+          <h1>Employees</h1>
+          <p>Verify every employee via Vonage SMS 2FA before issuing their scoped MCP &amp; API access key.</p>
         </div>
+        <div class="row" style="gap:8px">
+          <span class="pill" id="vonage-status-pill">Checking Vonage SMS…</span>
+          <button class="btn ghost sm" type="button" id="btn-toggle-vonage-keys">Configure Vonage Keys</button>
+        </div>
+      </div>
+
+      <form class="card hidden" id="vonage-config-form">
+        <div class="card-head" style="margin-bottom:8px">
+          <div>
+            <h2>Private Vonage SMS 2FA Credentials</h2>
+            <p class="muted small" style="margin:2px 0 0">Stored privately in your local git-ignored <code>.env</code> and live server memory — never committed or displayed back.</p>
+          </div>
+        </div>
+        <div class="grid cols-3" style="gap:10px">
+          <label>Vonage API Key<input name="api_key" id="vonage-key-input" placeholder="your_vonage_api_key" autocomplete="off" required /></label>
+          <label>Vonage API Secret<input name="api_secret" id="vonage-secret-input" type="password" autocomplete="new-password" placeholder="Paste API Secret privately" required /></label>
+          <label>SMS Sender (`from`)<input name="sms_from" id="vonage-from-input" value="Vonage APIs" required /></label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn sm" type="submit">Save keys privately</button>
+          <button class="btn ghost sm" type="button" id="btn-cancel-vonage-keys">Close</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <div class="card-head" style="margin-bottom:8px">
+          <div>
+            <h2>Self-Service Employee Onboarding Link (Vonage SMS 2FA)</h2>
+            <p class="muted small" style="margin:2px 0 0">Share with employees or open directly for the Jury Demo — phone numbers verify via SMS before token creation.</p>
+          </div>
+        </div>
+        <div class="token-box" style="margin-top:8px">
+          <code id="emp-invite-url">Loading onboarding link…</code>
+          <button class="btn ghost sm" type="button" data-action="copy-invite-url">Copy link</button>
+          <a class="btn sm" id="emp-invite-open" href="/employee-onboarding" target="_blank" rel="noopener">Open 2FA onboarding ↗</a>
+          <button class="btn ghost sm" type="button" data-action="rotate-invite-url">Rotate</button>
+        </div>
+      </div>
+
+      <form class="card" id="emp-form">
+        <h2 style="margin-bottom:10px">Onboard employee right here (Admin + SMS 2FA)</h2>
+        <div id="emp-start-fields">
+          <div class="grid cols-2" style="gap:10px">
+            <label>Employee full name<input name="name" id="emp-name-input" required placeholder="Alex Meyer" /></label>
+            <label>Employee mobile phone (SMS 2FA)<input name="phone_number" id="emp-phone-input" type="tel" required placeholder="+49 178 6737998" /></label>
+          </div>
+          <div class="row">
+            <button class="btn" type="submit" id="btn-emp-send-sms">Send Vonage SMS 2FA Code</button>
+            <span class="muted small">Sends a real 6-digit SMS via Vonage Messages API v1 (<code>from: Vonage APIs</code>).</span>
+          </div>
+        </div>
+
+        <div id="emp-otp-step" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+          <div class="callout" id="emp-otp-banner">SMS 2FA code dispatched via Vonage. Enter the 6-digit code below to complete registration.</div>
+          <div class="row" style="align-items:flex-end;margin-top:10px">
+            <label class="grow">6-digit SMS verification code<input id="emp-otp-input" class="mono" inputmode="numeric" maxlength="10" placeholder="123456" autocomplete="one-time-code" /></label>
+            <button class="btn" type="button" id="btn-emp-verify-sms">Verify &amp; Register Employee</button>
+            <button class="btn ghost" type="button" id="btn-emp-cancel-sms">Change / Resend</button>
+          </div>
+        </div>
+
         <div id="new-token" class="hidden" style="margin-top:16px">
-          <div class="callout">⚠️ Copy this token and invite message now. They are shown only once.</div>
+          <div class="callout">✓ Vonage SMS 2FA verified! Copy this employee token and AI setup message now (shown once).</div>
           <div class="token-box"><code id="new-token-value"></code><button class="btn ghost" type="button" data-action="copy-token">Copy token</button><button class="btn ghost" type="button" data-action="try-token">Try it</button></div>
           <div style="margin-top:14px">
             <div class="row" style="justify-content:space-between;margin-bottom:6px">
@@ -330,7 +390,7 @@
         </div>
       </form>
       <div class="card">
-        <div class="card-head"><h2>Tokens</h2><label class="row small" style="font-weight:400;gap:6px"><input type="checkbox" id="show-revoked" style="width:auto;margin:0" /> Show revoked</label></div>
+        <div class="card-head"><h2>Registered Employees &amp; Tokens</h2><label class="row small" style="font-weight:400;gap:6px"><input type="checkbox" id="show-revoked" style="width:auto;margin:0" /> Show revoked</label></div>
         <div class="table-wrap" id="employees"></div>
       </div>
     </section>
@@ -1058,37 +1118,139 @@ $("btn-delete-current-folder").addEventListener("click", async () => {
   } catch (err) { fail(err); }
 });
 
-/* ---------- Employees ---------- */
+/* ---------- Employees (Vonage SMS 2FA Onboarding + Keys) ---------- */
+let empPendingRequestId = "";
+
+function renderVonageStatus(st) {
+  const pill = $("vonage-status-pill");
+  if (!pill) return;
+  if (st.live_configured) {
+    pill.className = "pill ok";
+    pill.textContent = `● Vonage SMS Live (${st.api_key_masked || "configured"})`;
+  } else {
+    pill.className = "pill warn";
+    pill.textContent = "● Sandbox OTP Mode — Set Vonage Keys";
+  }
+  if ($("vonage-from-input") && st.sms_from) {
+    $("vonage-from-input").value = st.sms_from;
+  }
+}
+
+async function loadEmployeeOnboardingMeta() {
+  try {
+    const [st, inv] = await Promise.all([
+      admin("GET", "/api/v1/admin/employees/vonage-status"),
+      admin("GET", "/api/v1/admin/employees/invite-link"),
+    ]);
+    renderVonageStatus(st);
+    $("emp-invite-url").textContent = inv.invite_url;
+    $("emp-invite-open").href = inv.invite_url;
+  } catch (err) {
+    if ($("vonage-status-pill")) $("vonage-status-pill").textContent = "● Status unavailable";
+  }
+}
+
+$("btn-toggle-vonage-keys").addEventListener("click", () => {
+  $("vonage-config-form").classList.toggle("hidden");
+});
+$("btn-cancel-vonage-keys").addEventListener("click", () => {
+  $("vonage-config-form").classList.add("hidden");
+});
+
+$("vonage-config-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const payload = {
+    api_key: $("vonage-key-input").value.trim(),
+    api_secret: $("vonage-secret-input").value.trim(),
+    sms_from: $("vonage-from-input").value.trim() || "Vonage APIs",
+  };
+  busy(e.submitter, async () => {
+    try {
+      const st = await admin("PUT", "/api/v1/admin/employees/vonage-config", payload);
+      $("vonage-secret-input").value = "";
+      $("vonage-config-form").classList.add("hidden");
+      renderVonageStatus(st);
+      toast(`Vonage SMS keys saved (${st.api_key_masked})`, "success");
+    } catch (err) { fail(err); }
+  });
+});
+
 function renderEmployees() {
   const showRevoked = $("show-revoked").checked;
   const list = state.employees.filter((x) => showRevoked || !x.revoked_at);
   $("employees").innerHTML = list.length
-    ? `<table><thead><tr><th>Name</th><th>Token</th><th>Created</th><th>Last used</th><th>Status</th><th></th></tr></thead><tbody>
-      ${list.map((x) => `<tr>
-        <td><strong>${esc(x.name)}</strong></td>
-        <td><code>${esc(x.token_prefix)}…</code></td>
-        <td class="muted">${fmt(x.created_at)}</td>
-        <td class="muted">${x.last_used_at ? fmt(x.last_used_at) : "Never"}</td>
-        <td>${x.revoked_at ? `<span class="pill off">Revoked</span>` : `<span class="pill ok">Active</span>`}</td>
-        <td style="text-align:right">${x.revoked_at ? "" : `<button class="btn ghost sm" data-action="revoke" data-id="${esc(x.id)}" data-name="${esc(x.name)}" style="color:var(--danger)">Revoke</button>`}</td>
-      </tr>`).join("")}</tbody></table>`
-    : `<div class="empty"><div class="big">◍</div>${state.employees.length ? "No active tokens. Tick “Show revoked” to see old ones." : "No employee tokens yet. Issue one above."}</div>`;
+    ? `<table><thead><tr><th>Name</th><th>Phone (2FA)</th><th>Token</th><th>Created</th><th>Last used</th><th>Status</th><th></th></tr></thead><tbody>
+      ${list.map((x) => {
+        const phoneCell = x.phone_number
+          ? `<span class="mono">+${esc(x.phone_number)}</span> ${x.phone_verified_at ? '<span class="pill ok">✓ SMS 2FA</span>' : ""}`
+          : '<span class="muted small">Direct key</span>';
+        return `<tr>
+          <td><strong>${esc(x.name)}</strong></td>
+          <td>${phoneCell}</td>
+          <td><code>${esc(x.token_prefix)}…</code></td>
+          <td class="muted">${fmt(x.created_at)}</td>
+          <td class="muted">${x.last_used_at ? fmt(x.last_used_at) : "Never"}</td>
+          <td>${x.revoked_at ? `<span class="pill off">Revoked</span>` : `<span class="pill ok">Active</span>`}</td>
+          <td style="text-align:right">${x.revoked_at ? "" : `<button class="btn ghost sm" data-action="revoke" data-id="${esc(x.id)}" data-name="${esc(x.name)}" style="color:var(--danger)">Revoke</button>`}</td>
+        </tr>`;
+      }).join("")}</tbody></table>`
+    : `<div class="empty"><div class="big">◍</div>${state.employees.length ? "No active tokens. Tick “Show revoked” to see old ones." : "No employee tokens yet. Onboard one above via Vonage SMS 2FA."}</div>`;
 }
-async function loadEmployees() { state.employees = await admin("GET", "/api/v1/admin/employees"); renderEmployees(); }
+async function loadEmployees() {
+  state.employees = await admin("GET", "/api/v1/admin/employees");
+  renderEmployees();
+  loadEmployeeOnboardingMeta();
+}
 $("show-revoked").addEventListener("change", renderEmployees);
 
 $("emp-form").addEventListener("submit", (e) => {
   e.preventDefault();
-  busy(e.submitter, async () => {
+  const name = $("emp-name-input").value.trim();
+  const phone_number = $("emp-phone-input").value.trim();
+  busy($("btn-emp-send-sms"), async () => {
     try {
-      const r = await admin("POST", "/api/v1/admin/employees", { name: e.target.elements.name.value });
-      e.target.elements.name.value = "";
+      const r = await admin("POST", "/api/v1/admin/employees/onboard/start", { name, phone_number });
+      empPendingRequestId = r.request_id;
+      $("new-token").classList.add("hidden");
+      $("emp-otp-input").value = r.demo_mode && r.demo_otp_hint ? r.demo_otp_hint : "";
+      $("emp-otp-banner").textContent = r.demo_mode
+        ? (r.notice || `Sandbox OTP active for ${r.phone_number_masked}: code ${r.demo_otp_hint}`)
+        : `Vonage SMS (${r.provider_status}${r.provider_http_status ? ` · HTTP ${r.provider_http_status}` : ""}) sent to ${r.phone_number_masked}. ID: ${r.request_id}`;
+      $("emp-otp-step").classList.remove("hidden");
+      $("emp-otp-input").focus();
+      toast(`SMS 2FA code dispatched to ${r.phone_number_masked}`, "success");
+    } catch (err) { fail(err); }
+  });
+});
+
+$("btn-emp-cancel-sms").addEventListener("click", () => {
+  empPendingRequestId = "";
+  $("emp-otp-step").classList.add("hidden");
+  $("emp-otp-input").value = "";
+});
+
+$("btn-emp-verify-sms").addEventListener("click", () => {
+  if (!empPendingRequestId) { toast("Start SMS verification first.", "error"); return; }
+  const code = $("emp-otp-input").value.trim();
+  if (!code) { toast("Enter the 6-digit SMS code.", "error"); return; }
+  busy($("btn-emp-verify-sms"), async () => {
+    try {
+      const res = await admin("POST", "/api/v1/admin/employees/onboard/verify", {
+        request_id: empPendingRequestId,
+        code,
+      });
+      const r = res.employee;
+      empPendingRequestId = "";
+      $("emp-name-input").value = "";
+      $("emp-phone-input").value = "";
+      $("emp-otp-input").value = "";
+      $("emp-otp-step").classList.add("hidden");
       $("new-token-value").textContent = r.employee_token;
       $("new-onboarding-msg").textContent = r.onboarding_message;
       $("new-onboarding-msg").dataset.prompt = r.onboarding_prompt;
       $("new-token").classList.remove("hidden");
       await loadEmployees(); renderOverview();
-      toast(`Token issued for ${r.name}`, "success");
+      toast(`Verified & registered ${r.name}`, "success");
     } catch (err) { fail(err); }
   });
 });
@@ -1183,6 +1345,15 @@ const actions = {
   logout,
   copy: (b) => copyText(b.dataset.value),
   "copy-token": () => copyText($("new-token-value").textContent),
+  "copy-invite-url": () => copyText($("emp-invite-url").textContent),
+  "rotate-invite-url": (b) => busy(b, async () => {
+    try {
+      const inv = await admin("POST", "/api/v1/admin/employees/invite-link/rotate");
+      $("emp-invite-url").textContent = inv.invite_url;
+      $("emp-invite-open").href = inv.invite_url;
+      toast("Generated fresh employee onboarding link", "success");
+    } catch (err) { fail(err); }
+  }),
   "copy-onboarding-msg": () => copyText($("new-onboarding-msg").textContent),
   "copy-onboarding-prompt": () => copyText($("new-onboarding-msg").dataset.prompt || ""),
   "try-token": () => { $("emp-token").value = $("new-token-value").textContent; location.hash = "playground"; pgSend(); },

@@ -1,9 +1,17 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 from urllib.parse import urlparse
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, PlainSerializer, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    PlainSerializer,
+    field_validator,
+    model_validator,
+)
 
 from app.brand_catalog import (
     ALLOWED_ASSET_KINDS,
@@ -17,9 +25,9 @@ def _serialize_utc(dt: datetime | None) -> str | None:
     if dt is None:
         return None
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
+        dt = dt.replace(tzinfo=UTC)
     else:
-        dt = dt.astimezone(timezone.utc)
+        dt = dt.astimezone(UTC)
     return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
@@ -363,6 +371,8 @@ class EmployeeCreatedResponse(BaseModel):
     id: UUID
     company_id: UUID
     name: str
+    phone_number: str | None = None
+    phone_verified_at: OptionalUTCDatetime = None
     token_prefix: str
     employee_token: str
     onboarding_prompt: str
@@ -375,10 +385,137 @@ class EmployeeListItemResponse(BaseModel):
 
     id: UUID
     name: str
+    phone_number: str | None = None
+    phone_verified_at: OptionalUTCDatetime = None
     token_prefix: str
     created_at: UTCDatetime
     last_used_at: OptionalUTCDatetime
     revoked_at: OptionalUTCDatetime
+
+
+# --- Employee SMS 2FA Onboarding & Vonage Config Schemas ---
+
+
+class VonagePublicStatusResponse(BaseModel):
+    live_configured: bool
+    api_key_masked: str
+    sms_from: str
+    channel: str = "sms"
+    endpoint: str = "https://api.nexmo.com/v1/messages"
+    sandbox_fallback: bool = True
+
+
+class VonageConfigUpdateRequest(BaseModel):
+    api_key: str = Field(min_length=4, max_length=64)
+    api_secret: str = Field(min_length=6, max_length=256)
+    sms_from: str = Field(default="Vonage APIs", min_length=1, max_length=32)
+
+    @field_validator("api_key", "api_secret", "sms_from")
+    @classmethod
+    def strip_required(cls, v: str) -> str:
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("Field cannot be empty")
+        return cleaned
+
+
+class OnboardingCompanyDirectoryItem(BaseModel):
+    username: str
+    display_name: str
+    primary_color: str
+    secondary_color: str
+    tagline: str
+
+
+class EmployeeInviteResponse(BaseModel):
+    invite_code: str
+    invite_url: str
+    company_username: str
+    brand_display_name: str
+    uses_count: int
+    expires_at: UTCDatetime
+
+
+class EmployeeInvitePublicInfoResponse(BaseModel):
+    valid: bool
+    company_username: str
+    brand_display_name: str
+    primary_color: str
+    secondary_color: str
+
+
+class AdminEmployeeOnboardStartRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=255)
+    phone_number: str = Field(min_length=6, max_length=32)
+
+    @field_validator("name", "phone_number")
+    @classmethod
+    def clean_non_empty(cls, v: str) -> str:
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("Field cannot be empty")
+        return cleaned
+
+
+class PublicEmployeeOnboardStartRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=255)
+    phone_number: str = Field(min_length=6, max_length=32)
+    invite_code: str | None = Field(default=None, max_length=64)
+    company_username: str | None = Field(default=None, max_length=100)
+
+    @field_validator("name", "phone_number")
+    @classmethod
+    def clean_non_empty(cls, v: str) -> str:
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("Field cannot be empty")
+        return cleaned
+
+    @field_validator("invite_code", "company_username")
+    @classmethod
+    def clean_optional(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        cleaned = v.strip()
+        return cleaned or None
+
+
+class EmployeeOnboardStartResponse(BaseModel):
+    request_id: str
+    employee_name: str
+    phone_number_masked: str
+    company_username: str
+    brand_display_name: str
+    channel: str = "sms"
+    provider: str = "Vonage Messages API v1"
+    provider_status: str
+    provider_http_status: int | None = None
+    api_key_masked: str = ""
+    sms_from: str = "Vonage APIs"
+    expires_in: int = 600
+    demo_mode: bool = False
+    demo_otp_hint: str | None = None
+    notice: str | None = None
+
+
+class EmployeeOnboardVerifyRequest(BaseModel):
+    request_id: str = Field(min_length=4, max_length=128)
+    code: str = Field(min_length=4, max_length=16)
+
+    @field_validator("request_id", "code")
+    @classmethod
+    def clean_required(cls, v: str) -> str:
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("Field cannot be empty")
+        return cleaned
+
+
+class EmployeeOnboardVerifyResponse(BaseModel):
+    verified: bool = True
+    employee: EmployeeCreatedResponse
+    company_username: str
+    brand_display_name: str
 
 
 # --- Employee Read-Only Context ---

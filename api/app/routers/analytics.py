@@ -126,8 +126,10 @@ def get_analytics(
         else:
             status = "idle"
         emp_items.append({
-            "id": str(e.id), "name": e.name, "token_prefix": e.token_prefix, "status": status,
-            "created_at": _iso(e.created_at), "last_used_at": _iso(e.last_used_at),
+            "id": str(e.id), "name": e.name, "phone_number": e.phone_number,
+            "phone_verified": bool(e.phone_verified_at), "token_prefix": e.token_prefix,
+            "status": status, "created_at": _iso(e.created_at),
+            "last_used_at": _iso(e.last_used_at),
             "pending_requests": pending_by_emp.get(e.id, 0),
         })
     emp_name = {e.id: e.name for e in employees}
