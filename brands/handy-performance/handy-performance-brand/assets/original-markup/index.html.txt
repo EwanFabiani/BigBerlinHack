@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><script>try{if(sessionStorage.getItem("hp-veil")){document.documentElement.classList.add("veil-arrive")}}catch(e){}</script>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handy Performance Berlin — Handys, Tarife & VIP-Nummern</title>
+<meta name="description" content="Handys, Tarife und exklusive VIP-Nummern in Berlin. Per WhatsApp anfragen, im Laden abholen. Zweimal in Berlin.">
+<link rel="canonical" href="https://handy-performance.de/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Handy Performance">
+<meta property="og:locale" content="de_DE">
+<meta property="og:url" content="https://handy-performance.de/">
+<meta property="og:title" content="Handy Performance Berlin — Handys, Tarife & VIP-Nummern">
+<meta property="og:description" content="Handys, Tarife und exklusive VIP-Nummern in Berlin. Per WhatsApp anfragen, im Laden abholen. Zweimal in Berlin.">
+<meta property="og:image" content="https://handy-performance.de/assets/img/og-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#dbe8e1">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/img/handy-performance-icon.png?v=hp-symbol-2">
+<link rel="icon" href="/favicon.ico?v=hp-symbol-2" sizes="48x48 32x32 16x16">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=hp-symbol-2">
+<link rel="stylesheet" href="assets/base.css?v=motion-plum-1">
+<link rel="stylesheet" href="assets/home-premium.css?v=conversion-20261105">
+<noscript><style>
+  .reveal,.bubble{opacity:1!important;transform:none!important}
+  .product-story,.product-story-pin{min-height:auto!important;height:auto!important}
+  .product-story-pin{position:relative!important;top:auto!important}
+  .story-track{display:grid!important;width:100%!important;height:auto!important;transform:none!important}
+  .story-panel{width:100%!important;min-height:760px!important}
+  .story-backtype,.story-progress{display:none!important}
+</style></noscript>
+<style>
+  /* Seiten-spezifisch: Hero mit Chat-Mockup (voll-breiter Tint-Grund, Inhalt zentriert) */
+  .hero { text-align: center; padding: 96px 22px 72px; }
+  .hero .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.01em; color: var(--olive);
+    background: var(--olive-tint); border-radius: 980px; padding: 6px 16px;
+    margin-bottom: 26px;
+  }
+  .hero .cta-row { display: flex; gap: 14px; justify-content: center; margin-top: 34px; flex-wrap: wrap; }
+  .hero .condition { margin-top: 18px; }
+  .hero-visual { margin: 64px auto 0; max-width: 820px; }
+  .phone {
+    width: 300px; margin: 0 auto; background: #111;
+    border-radius: 44px; padding: 12px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.18), 0 8px 24px rgba(0,0,0,0.10);
+  }
+  .phone-screen {
+    background: var(--bg-soft); border-radius: 34px; overflow: hidden;
+    display: flex; flex-direction: column; height: 560px;
+  }
+  .wa-header {
+    background: rgba(255,255,255,0.85);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    padding: 14px 16px 12px; display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+  }
+  .wa-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: #111; color: #fff; font-size: 0.625rem; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  }
+  .wa-name { font-size: 0.84375rem; font-weight: 700; }
+  .wa-status { font-size: 0.6875rem; color: var(--olive); font-weight: 600; }
+  .wa-chat { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 10px; }
+  .bubble {
+    max-width: 82%; font-size: 0.8rem; line-height: 1.4;
+    padding: 9px 12px; border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    opacity: 0; transform: translateY(10px) scale(0.97);
+    transition: opacity 450ms var(--spring), transform 450ms var(--spring);
+  }
+  .bubble.shown { opacity: 1; transform: none; }
+  .bubble.out { align-self: flex-end; background: var(--olive-tint); border-bottom-right-radius: 4px; }
+  .bubble.in  { align-self: flex-start; background: #fff; border-bottom-left-radius: 4px; }
+  .bubble .time { display: block; font-size: 0.59375rem; color: #5c5c60; text-align: right; margin-top: 3px; }
+  .wa-note { text-align: center; font-size: 0.78125rem; color: var(--ink-soft); padding: 0 22px 18px; }
+  .hero-caption { text-align: center; margin-top: 26px; font-size: 0.90625rem; color: var(--ink-soft); }
+  .hero-caption b { color: var(--ink); }
+  @media (max-width: 640px) {
+    .hero { padding: 56px 20px 56px; }
+    .hero .eyebrow { max-width: 100%; text-align: center; }
+    .hero-visual { margin-top: 48px; }
+    .phone { width: min(270px, 100%); }
+    .phone-screen { height: 520px; }
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://handy-performance.de/#organization",
+      "name": "Handy Performance",
+      "url": "https://handy-performance.de/",
+      "telephone": "+4917677770677",
+      "email": "info@handy-performance.de",
+      "sameAs": [
+        "https://www.instagram.com/handy.performance",
+        "https://www.tiktok.com/@handy.performance"
+      ]
+    },
+    {
+      "@type": "MobilePhoneStore",
+      "@id": "https://handy-performance.de/#store-155",
+      "name": "Handy Performance — Potsdamer Str. 155",
+      "parentOrganization": { "@id": "https://handy-performance.de/#organization" },
+      "url": "https://handy-performance.de/kontakt.html",
+      "telephone": "+4917677770677",
+      "email": "info@handy-performance.de",
+      "priceRange": "€€",
+      "currenciesAccepted": "EUR",
+      "paymentAccepted": "Bargeld, EC-Karte",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Potsdamer Str. 155",
+        "postalCode": "10783",
+        "addressLocality": "Berlin",
+        "addressRegion": "Berlin",
+        "addressCountry": "DE"
+      },
+      "openingHoursSpecification": [{
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+        "opens": "10:30",
+        "closes": "19:30"
+      }],
+      "availableLanguage": ["de","en","ar","tr"],
+      "areaServed": { "@type": "City", "name": "Berlin" }
+    },
+    {
+      "@type": "MobilePhoneStore",
+      "@id": "https://handy-performance.de/#store-172",
+      "name": "Handy Performance — Potsdamer Str. 172",
+      "parentOrganization": { "@id": "https://handy-performance.de/#organization" },
+      "url": "https://handy-performance.de/kontakt.html",
+      "telephone": "+4917677775677",
+      "email": "info@handy-performance.de",
+      "priceRange": "€€",
+      "currenciesAccepted": "EUR",
+      "paymentAccepted": "Bargeld, EC-Karte",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Potsdamer Str. 172",
+        "postalCode": "10783",
+        "addressLocality": "Berlin",
+        "addressRegion": "Berlin",
+        "addressCountry": "DE"
+      },
+      "openingHoursSpecification": [{
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+        "opens": "10:30",
+        "closes": "19:30"
+      }],
+      "availableLanguage": ["de","en","ar","tr"],
+      "areaServed": { "@type": "City", "name": "Berlin" }
+    }
+  ]
+}
+</script>
+<link rel="stylesheet" href="assets/mobile-ui.css?v=action-blue-6">
+<link rel="stylesheet" href="assets/consent-analytics.css?v=analytics-2">
+</head>
+<body>
+
+<nav id="nav">
+  <div class="nav-inner">
+    <a href="index.html?v=motion-plum-1" class="nav-logo" aria-label="Handy Performance Startseite"><span class="nav-wordmark">HANDY&nbsp;PERFORMANCE</span></a>
+    <a href="index.html?v=motion-plum-1" class="nav-center-mark" aria-label="Handy Performance Startseite"><span class="hp-badge">HP</span></a>
+    <div class="nav-links">
+      <a href="index.html?v=motion-plum-1" class="active">Home</a>
+      <a href="angebote.html?v=motion-plum-1" data-track-id="navbar_navigate" data-track-section="navbar" data-track-label="Angebote" data-track-destination="/angebote.html">Angebote</a>
+      <a href="ueber-uns.html?v=motion-plum-1">Über uns</a>
+      <a href="kontakt.html?v=motion-plum-1" data-track-id="navbar_navigate_2" data-track-section="navbar" data-track-label="Kontakt" data-track-destination="/kontakt.html">Kontakt</a>
+      <a class="nav-switch" href="zulassung.html?v=motion-plum-1" title="Zum Performance Zulassungsdienst" data-track-id="navbar_navigate_3" data-track-section="navbar" data-track-label="Zulassung" data-track-destination="/zulassung.html">Zulassung</a>
+      <a class="nav-cta" href="https://wa.me/4917677770677" target="_blank" rel="noopener"
+         data-product="Beratung" data-detail="Ich habe eine Frage zu euren Angeboten." data-track-id="navbar_whatsapp" data-track-section="navbar" data-track-label="WhatsApp" data-track-destination="whatsapp" data-track-contact="whatsapp" data-clarity-mask="true">WhatsApp</a>
+    </div>
+    <button class="nav-burger" aria-label="Menü" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span></button>
+  </div>
+</nav>
+<div class="nav-menu" id="mobileMenu" role="dialog" aria-modal="true" aria-label="Menü" tabindex="-1"><ul class="nav-menu-list"><li><a href="index.html?v=motion-plum-1" class="active">Home</a></li><li><a href="angebote.html?v=motion-plum-1" data-track-id="mobile_menu_navigate" data-track-section="mobile_menu" data-track-label="Angebote" data-track-destination="/angebote.html">Angebote</a></li><li><a href="ueber-uns.html?v=motion-plum-1">Über uns</a></li><li><a href="kontakt.html?v=motion-plum-1" data-track-id="mobile_menu_navigate_2" data-track-section="mobile_menu" data-track-label="Kontakt" data-track-destination="/kontakt.html">Kontakt</a></li><li><a class="nav-menu-brand" href="zulassung.html?v=motion-plum-1" data-track-id="mobile_menu_navigate_3" data-track-section="mobile_menu" data-track-label="Kfz-Zulassungsdienst →" data-track-destination="/zulassung.html"><svg class="nav-service-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 10 2-5h10l2 5M4 10h16v8H4zM7 18v2m10-2v2M7 13h1m8 0h1"/></svg><span>Kfz-Zulassungsdienst</span><span class="nav-service-arrow" aria-hidden="true">→</span></a></li></ul><div class="nav-menu-foot"><p class="nav-menu-info">Zweimal in Berlin · Mo–Sa 10:30–19:30</p><a class="nav-menu-cta" href="https://wa.me/4917677770677" target="_blank" rel="noopener" data-product="Beratung" data-detail="Ich habe eine Frage." data-track-id="mobile_menu_whatsapp" data-track-section="mobile_menu" data-track-label="WhatsApp schreiben" data-track-destination="whatsapp" data-track-contact="whatsapp" data-clarity-mask="true">WhatsApp schreiben</a></div></div>
+
+
+<!-- Cinematic product stage: full-bleed type, strict grid and layered devices. -->
+<section class="hp-hero motion-scene" data-motion-scene="hero" data-track-service="hero">
+  <div class="hp-hero-pin scene-pin">
+    <div class="scene-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="hero-copy">
+      <p class="scene-kicker hero-kicker">Handy Performance · Berlin</p>
+      <h1>Dein Handy.<br><span>Dein bester Deal.</span></h1>
+      <p class="hero-lead">Handys, Tarife und exklusive VIP-Nummern. Persönlich beraten, direkt reserviert.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="https://wa.me/4917677770677" target="_blank" rel="noopener"
+           data-product="Beratung" data-detail="Ich suche ein neues Handy oder einen besseren Tarif. Wer kann mir weiterhelfen?" data-track-id="hero_whatsapp" data-track-section="hero" data-track-label="Per WhatsApp anfragen" data-track-destination="whatsapp" data-track-contact="whatsapp" data-clarity-mask="true">Per WhatsApp anfragen</a>
+        <a class="hero-link" href="angebote.html?sheet=iPhone%20Duo#iphone" data-track-id="hero_navigate" data-track-section="hero" data-track-label="iPhone Duo entdecken ↗" data-track-destination="/angebote.html">iPhone Duo entdecken <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div class="hero-products" role="link" tabindex="0" aria-label="iPhone-Angebote öffnen" data-offer-link="angebote.html#iphone">
+      <div class="hero-halo"></div>
+      <img class="hero-device hero-device-back" src="assets/img/products/galaxy-s25-ultra-cutout.webp" alt="">
+      <img class="hero-device hero-device-front" src="assets/img/products/iphone-17-pro-max-cutout.webp" alt="">
+    </div>
+    <div class="hero-service-orbit" aria-label="Unsere Services">
+      <a href="angebote.html?v=motion-plum-1#tarife" data-track-id="hero_navigate_2" data-track-section="hero" data-track-label="Tarife" data-track-destination="/angebote.html#tarife">Tarife</a><a href="#vip" data-track-id="hero_navigate_3" data-track-section="hero" data-track-label="VIP-Nummern" data-track-destination="/#vip">VIP-Nummern</a><a href="https://wa.me/4917677770677" target="_blank" rel="noopener" data-track-id="hero_whatsapp_2" data-track-section="hero" data-track-label="WhatsApp" data-track-destination="whatsapp" data-track-contact="whatsapp" data-clarity-mask="true">WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<section class="trust-strip" aria-label="Handy Performance auf einen Blick">
+  <p><b>2 x in Berlin</b><span>Potsdamer Straße 155 &amp; 172</span></p>
+  <p><b>4 x Sprachen</b><span aria-label="Deutsch, Englisch, Türkisch und Arabisch"><span aria-hidden="true">🇩🇪 🇬🇧 🇹🇷 🇦🇪</span></span></p>
+  <p><b>Direkter Kontakt</b><span>Beratung per WhatsApp</span></p>
+</section>
+
+<section class="product-story motion-scene" id="neuheiten" data-motion-scene="products" aria-label="Apple Neuheiten" data-track-service="neuheiten">
+  <div class="product-story-pin scene-pin">
+    <div class="story-backtype" aria-hidden="true">IPHONE&nbsp;&nbsp;IPHONE&nbsp;&nbsp;IPHONE</div>
+    <div class="story-track">
+      <article class="story-panel story-18">
+        <div class="story-copy"><h2>iPhone 18<br>Pro &amp; Max</h2><p>Vier Farben, zwei Größen und Speicher bis 2 TB. Verfügbarkeit bei uns bitte anfragen.</p><a class="story-action" href="https://wa.me/4917677770677" target="_blank" rel="noopener" data-product="iPhone 18 Pro oder Pro Max" data-detail="Wann sind iPhone 18 Pro und Pro Max bei euch erhältlich? Ich interessiere mich für Farbe und Speichergröße." data-track-id="neuheiten_whatsapp" data-track-section="neuheiten" data-track-label="Neuheit anfragen ↗" data-track-destination="whatsapp" data-track-contact="whatsapp" data-clarity-mask="true">Neuheit anfragen ↗</a></div>
+        <a class="story-image-hit" href="angebote.html?v=motion-plum-1&sheet=iPhone%2018%20Pro#iphone" aria-label="iPhone 18 Pro und Pro Max auf der Angebotsseite öffnen" data-track-id="neuheiten_navigate" data-track-section="neuheiten" data-track-label="iPhone  Pro und Pro Max auf der Angebotsseite öffnen" data-track-destination="/angebote.html#iphone"></a>
+        <img src="assets/img/products/iphone-18-pro.webp" alt="iPhone 18 Pro in Burgunder, Rückansicht" width="464" height="954">
+      </article>
+      <article class="story-panel story-duo">
+        <div class="story-copy"><h2>iPhone<br>Duo</h2><p>Das neue faltbare iPhone. Preis und Verfügbarkeit direkt per WhatsApp anfragen.</p><a class="story-action" href="https://wa.me/4917677770677" target="_blank" rel="noopener" data-product="iPhone Duo" data-detail="Wann ist das iPhone Duo bei euch erhältlich? Bitte informiert mich zu Farben und Speichergrößen." data-track-id="neuheiten_whatsapp_2" data-track-section="neuheiten" data-track-label="iPhone Duo per WhatsApp anfragen ↗" data-track-destination="whatsapp" data-track-contact="whatsapp" data-clarity-mask="true">iPhone Duo per WhatsApp anfragen ↗</a></div>
+        <a class="story-image-hit" href="angebote.html?v=motion-plum-1&sheet=iPhone%20Duo#iphone" aria-label="iPhone Duo auf der Angebotsseite öffnen" data-track-id="neuheiten_navigate_2" data-track-section="neuheiten" data-track-label="iPhone Duo auf der Angebotsseite öffnen" data-track-destination="/angebote.html#iphone"></a>
+        <img src="assets/img/products/iphone-duo-pair.webp" alt="iPhone Duo in Vorder- und Rückansicht" width="720" height="808">
+      </article>
+      <article class="story-panel story-17">
+        <div class="story-copy"><h2>iPhone 17<br>Pro Max</h2><p>Das bekannte Pro Modell mit 256 GB bis 2 TB.</p><a class="story-action" href="https://wa.me/4917677770677" target="_blank" rel="noopener" data-product="iPhone 17 Pro Max" data-detail="Welche Farben und Speichergrößen habt ihr gerade da?" data-track-id="neuheiten_whatsapp_3" data-track-section="neuheiten" data-track-label="Verfügbarkeit anfragen ↗" data-track-destination="whatsapp" data-track-contact="whatsapp" data-clarity-mask="true">Verfügbarkeit anfragen ↗</a></div>
+        <a class="story-image-hit" href="angebote.html?v=motion-plum-1&sheet=iPhone%2017%20Pro%20Max#iphone" aria-label="iPhone 17 Pro Max auf der Angebotsseite öffnen" data-track-id="neuheiten_navigate_3" data-track-section="neuheiten" data-track-label="iPhone  Pro Max auf der Angebotsseite öffnen" data-track-destination="/angebote.html#iphone"></a>
+        <img src="assets/img/products/iphone-17-pro-max-cutout.webp" alt="iPhone 17 Pro Max, Vorder- und Rückseite" width="945" height="1208">
+      </article>
+    </div>
+    <div class="story-progress" aria-hidden="true"><i></i></div>
+  </div>
+</section>
+
+<section class="product-story product-story--galaxy motion-scene" data-motion-scene="products" aria-label="Samsung Galaxy Modelle" data-track-service="products">
+  <div class="product-story-pin scene-pin">
+    <div class="story-backtype" aria-hidden="true">GALAXY&nbsp;&nbsp;GALAXY&nbsp;&nbsp;GALAXY</div>
+    <div class="story-track">
+      <article class="story-panel galaxy-s26">
+        <div class="story-copy"><h2>Galaxy S26<br>Ultra</h2><p>Das aktuelle Galaxy Flaggschiff mit S Pen. Speicher und Farben direkt anfragen.</p><a class="story-action" href="https://wa.me/4917677770677" target="_blank" rel="noopener" data-product="Samsung Galaxy S26 Ultra" data-detail="Welche Farben und Speichergrößen habt ihr gerade da?" data-track-id="products_whatsapp" data-track-section="products" data-track-label="Verfügbarkeit anfragen ↗" data-track-destination="whatsapp" data-track-contact="whatsapp" data-clarity-mask="true">Verfügbarkeit anfragen ↗</a></div>
+        <a class="story-image-hit" href="angebote.html?v=motion-plum-1&sheet=Samsung%20Galaxy%20S26%20Ultra#samsung" aria-label="Galaxy S26 Ultra auf der Angebotsseite öffnen" data-track-id="products_navigate" data-track-section="products" data-track-label="Galaxy S Ultra auf der Angebotsseite öffnen" data-track-destination="/angebote.html#samsung"></a>
+        <img src="assets/img/products/galaxy-s26-ultra-cutout.webp" alt="Galaxy S26 Ultra in Vorder- und Rückansicht mit S Pen" width="893" height="873">
+      </article>
+      <article class="story-panel galaxy-flip">
+        <div class="story-copy"><h2>Galaxy Z<br>Flip8</h2><p>Kompakt geschlossen, großzügig geöffnet und in vier Farben erhältlich.</p><a class="story-action" href="https://wa.me/4917677770677" target="_blank" rel="noopener" data-product="Samsung Galaxy Z Flip8" data-detail="Welche Farben und Speichergrößen habt ihr gerade da?" data-track-id="products_whatsapp_2" data-track-section="products" data-track-label="WhatsApp anfragen" data-track-destination="whatsapp" data-track-contact="whatsapp" data-clarity-mask="true">Flip8 anfragen ↗</a></div>
+        <a class="story-image-hit" href="angebote.html?v=motion-plum-1&sheet=Samsung%20Galaxy%20Z%20Flip8#samsung" aria-label="Galaxy Z Flip8 auf der Angebotsseite öffnen" data-track-id="products_navigate_2" data-track-section="products" data-track-label="Galaxy Z Flip auf der Angebotsseite öffnen" data-track-destination="/angebote.html#samsung"></a>
+        <img src="assets/img/products/galaxy-z-flip8-official.png" alt="Galaxy Z Flip8 geöffnet und gefaltet" width="802" height="615">
+      </article>
+      <article class="story-panel galaxy-s25">
+        <div class="story-copy"><h2>Galaxy S25<br>Ultra</h2><p>Pro Ausstattung der vorherigen Generation mit besonders attraktivem Preis.</p><a class="story-action" href="https://wa.me/4917677770677" target="_blank" rel="noopener" data-product="Samsung Galaxy S25 Ultra" data-detail="Welche Farben, Speichergrößen und Preise habt ihr gerade da?" data-track-id="products_whatsapp_3" data-track-section="products" data-track-label="Angebot anfragen ↗" data-track-destination="whatsapp" data-track-contact="whatsapp" data-clarity-mask="true">Angebot anfragen ↗</a></div>
+        <a class="story-image-hit" href="angebote.html?v=motion-plum-1&sheet=Samsung%20Galaxy%20S25%20Ultra#samsung" aria-label="Galaxy S25 Ultra auf der Angebotsseite öffnen" data-track-id="products_navigate_3" data-track-section="products" data-track-label="Galaxy S Ultra auf der Angebotsseite öffnen" data-track-destination="/angebote.html#samsung"></a>
+        <img src="assets/img/products/galaxy-s25-ultra-cutout.webp" alt="Galaxy S25 Ultra in Vorder- und Rückansicht" width="723" height="871">
+      </article>
+    </div>
+    <div class="story-progress" aria-hidden="true"><i></i></div>
+  </div>
+</section>
+
+<!-- ── Beweissektion (6.4): Reichweite + prüfbarer Beleg, Trennton ── -->
+<section class="section tight center metrics-section" aria-label="Handy Performance in Zahlen" data-track-service="section">
+  <div class="section-inner reveal">
+    <div class="stat-row" data-stagger>
+      <div><b class="metric-number" data-count="25000" data-live="true" data-suffix="+">0</b><span>Follower auf Instagram</span></div>
+      <div><b class="metric-number" data-count="2">0</b><span>Läden in Berlin</span></div>
+      <div><b class="metric-number" data-count="4">0</b><span>Sprachen im Laden</span></div>
+    </div>
+</div>
+</section>
+
+<!-- ── Bestseller ── -->
+<section class="section dark bestseller-motion motion-scene" id="bestseller" data-motion-scene="bestsellers" data-track-service="bestseller">
+  <div class="section-inner">
+    <div class="reveal center">
+      <h2 class="section-h">Unsere Bestseller.</h2>
+      <p class="sub" style="max-width:560px;margin:14px auto 0;">Sofort verfügbar im Laden. Anfragen, reservieren, abholen — zahlen kannst du bei uns.</p>
+    </div>
+
+    <div class="grid" data-stagger style="margin-top:48px;">
+      <div class="pcard reveal" data-sheet="iPhone 18 Pro Max"
+           data-storage="256GB|512GB|1TB|2TB"
+           data-colors="Burgundy|Glacier|Silver|Black"
+           data-dots="#67313b,#1f2022,#dfe2e3,#b6afa3" data-track-id="bestseller_iphone_18_pro_max_product_open" data-track-section="bestseller" data-track-label="Produktauswahl öffnen" data-track-destination="product_selection">
+        <!-- VARIANTEN: Client bestätigen -->
+        <div class="pcard-media" data-drift="-14"><img src="assets/img/products/iphone-18-pro.webp" alt="iPhone 18 Pro Max in Burgunder" loading="lazy" width="488" height="644"></div>
+        <div class="pcard-dots" aria-hidden="true"></div>
+        <span class="badge">Neu · Sofort verfügbar</span>
+        <h3>iPhone 18 Pro Max</h3>
+        <p class="desc">Die neue Pro Generation. Farben, Speicher und Verfügbarkeit direkt anfragen.</p>
+        <a class="wa-btn" href="https://wa.me/4917677770677" target="_blank" rel="noopener"
+           data-product="iPhone 18 Pro Max"
+           data-detail="Ich habe das iPhone 18 Pro Max auf eurer Website gesehen. Welche Farben und Speichergrößen habt ihr gerade da — und könnt ihr mir eins reservieren?" data-track-id="bestseller_product_open" data-track-section="bestseller" data-track-label="Produktauswahl öffnen" data-track-destination="product_selection" data-clarity-mask="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15.1L2 22l5-1.4A10 10 0 1 0 12 2zm5.5 14.1c-.2.7-1.3 1.3-1.9 1.4-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3s.7-2.1 1-2.4c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.4l.8 2c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.1.3.7 1.1 1.5 1.8 1 .9 1.9 1.2 2.2 1.3.3.1.5.1.6-.1l.9-1c.2-.2.4-.2.6-.1l2 .9c.2.1.4.2.4.3.1.2.1.6-.1 1z"/></svg>
+          Anfragen
+        </a>
+      </div>
+
+      <div class="pcard reveal">
+        <div class="pcard-media" data-drift="-14"><span class="noimg">0176 7777 0677</span></div>
+        <div class="pcard-dots" aria-hidden="true"></div>
+        <span class="badge">👑 Exklusiv nur bei uns</span>
+        <h3>VIP-Nummern</h3>
+        <p class="desc">Die größte Auswahl Berlins. Deine Wunschnummer — für Privat & Business.</p>
+        <p class="price"><b>1.839 Nummern</b> in 22 Kategorien</p>
+        <a class="btn-ghost" href="#vip" data-track-id="bestseller_navigate" data-track-section="bestseller" data-track-label="Auswahl ansehen ›" data-track-destination="/#vip">Auswahl ansehen ›</a>
+        <a class="wa-btn" href="https://wa.me/4917677770677" target="_blank" rel="noopener"
+           data-product="VIP-Nummer"
+           data-detail="Ich suche eine VIP-Nummer, weiß aber noch nicht welche Kategorie zu mir passt. Was habt ihr gerade da?" data-track-id="bestseller_whatsapp" data-track-section="bestseller" data-track-label="Anfragen" data-track-destination="whatsapp" data-track-contact="whatsapp" data-clarity-mask="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15.1L2 22l5-1.4A10 10 0 1 0 12 2zm5.5 14.1c-.2.7-1.3 1.3-1.9 1.4-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3s.7-2.1 1-2.4c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.4l.8 2c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.1.3.7 1.1 1.5 1.8 1 .9 1.9 1.2 2.2 1.3.3.1.5.1.6-.1l.9-1c.2-.2.4-.2.6-.1l2 .9c.2.1.4.2.4.3.1.2.1.6-.1 1z"/></svg>
+          Anfragen
+        </a>
+      </div>
+
+      <div class="pcard reveal">
+        <div class="pcard-media" data-drift="-14"><span class="noimg" style="font-size:3.5rem;">∞</span></div>
+        <div class="pcard-dots" aria-hidden="true"></div>
+        <span class="badge">Tarif-Deal</span>
+        <h3>Telekom Unlimited</h3>
+        <p class="desc">Unbegrenztes Datenvolumen, Allnet Flat, EU-Roaming + gratis Buds obendrauf.</p>
+        <p class="price"><b>Nur bei uns</b> — nicht online, nicht im Telekom-Shop</p>
+        <a class="wa-btn" href="https://wa.me/4917677770677" target="_blank" rel="noopener"
+           data-product="Telekom Unlimited Tarif"
+           data-detail="Unbegrenztes Datenvolumen, Allnet Flat, EU-Roaming + gratis Buds — steht so auf eurer Website. Was brauche ich dafür und wie schnell geht der Wechsel?" data-track-id="bestseller_whatsapp_2" data-track-section="bestseller" data-track-label="Anfragen" data-track-destination="whatsapp" data-track-contact="whatsapp" data-clarity-mask="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15.1L2 22l5-1.4A10 10 0 1 0 12 2zm5.5 14.1c-.2.7-1.3 1.3-1.9 1.4-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3s.7-2.1 1-2.4c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.4l.8 2c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.1.3.7 1.1 1.5 1.8 1 .9 1.9 1.2 2.2 1.3.3.1.5.1.6-.1l.9-1c.2-.2.4-.2.6-.1l2 .9c.2.1.4.2.4.3.1.2.1.6-.1 1z"/></svg>
+          Anfragen
+        </a>
+      </div>
+    </div>
+
+    <p class="condition center" style="margin-top:40px;">Vertrag zu teuer? <a class="textlink" href="https://wa.me/4917677770677" target="_blank" rel="noopener"
+       data-product="Kostenloser Vertrags-Check"
+       data-detail="Ich zahle vermutlich zu viel für meinen aktuellen Handyvertrag. Könnt ihr mal drüberschauen? Was braucht ihr von mir?" data-track-id="bestseller_whatsapp_3" data-track-section="bestseller" data-track-label="Kostenloser Vertrags-Check per WhatsApp ›" data-track-destination="whatsapp" data-track-contact="whatsapp" data-clarity-mask="true">Kostenloser Vertrags-Check per WhatsApp ›</a></p>
+  </div>
+</section>
+
+<!-- ── Kategorie-Strip: F10-Einstieg, ein Wort pro Tile ── -->
+<section class="section tight category-section" data-track-service="section">
+  <div class="section-inner">
+    <div class="reveal center">
+      <h2 class="section-h">Such dir deine Kategorie.</h2>
+    </div>
+    <div class="tile-grid" data-stagger style="margin-top:44px;">
+      <a class="tile reveal" href="angebote.html?v=motion-plum-1#iphone" data-track-id="section_navigate" data-track-section="section" data-track-label="iPhone Vom er bis zum  Pro Max. Ansehen ›" data-track-destination="/angebote.html#iphone">
+        <h3>iPhone</h3><p>Vom 11er bis zum 18 Pro Max.</p><span class="go">Ansehen ›</span>
+      </a>
+      <a class="tile reveal" href="angebote.html?v=motion-plum-1#samsung" data-track-id="section_navigate_2" data-track-section="section" data-track-label="Samsung Galaxy, Fold und Flip. Ansehen ›" data-track-destination="/angebote.html#samsung">
+        <h3>Samsung</h3><p>Galaxy, Fold und Flip.</p><span class="go">Ansehen ›</span>
+      </a>
+      <a class="tile reveal" href="angebote.html?v=motion-plum-1#tarife" data-track-id="section_navigate_3" data-track-section="section" data-track-label="Tarife Vertrag, Prepaid, Business. Ansehen ›" data-track-destination="/angebote.html#tarife">
+        <h3>Tarife</h3><p>Vertrag, Prepaid, Business.</p><span class="go">Ansehen ›</span>
+      </a>
+      <a class="tile reveal" href="angebote.html?v=motion-plum-1#zubehoer" data-track-id="section_navigate_4" data-track-section="section" data-track-label="Zubehör Hüllen, Glas, Laden, Sound. Ansehen ›" data-track-destination="/angebote.html#zubehoer">
+        <h3>Zubehör</h3><p>Hüllen, Glas, Laden, Sound.</p><span class="go">Ansehen ›</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── VIP-Nummern (hell, Client-Vorgabe: durchgehend heller Auftritt) ── -->
+<section class="section dark-2 vip-motion" id="vip" data-motion-scene="vip" data-track-service="vip">
+  <div class="section-inner">
+    <div class="vip-ghost" aria-hidden="true">0176 7777 0677</div>
+    <div class="reveal">
+      <span class="kicker">👑 Exklusiv bei Handy Performance</span>
+      <h2 class="section-h center">Deine Nummer.<br>So einzigartig wie du.</h2>
+      <p class="sub center" style="max-width:560px;margin:14px auto 0;">Die größte VIP-Nummern-Auswahl Berlins. Such dir deine Kategorie aus — wir schicken dir die passenden Nummern per WhatsApp.</p>
+    </div>
+
+    <div class="stat-row reveal" style="margin:44px 0 52px;">
+      <div><b>1.839</b><span>Nummern</span></div>
+      <div><b>22</b><span>Kategorien</span></div>
+    </div>
+
+    <div class="vip-grid" data-stagger>
+      <a class="vip-tile reveal" href="https://wa.me/4917677770677" target="_blank" rel="noopener"
+         data-product="VIP-Nummer: Top-Nummern"
+         data-detail="Zeigt mir bitte eure Top-Nummern (z. B. 017677770677). Was ist gerade verfügbar?" data-track-id="vip_whatsapp" data-track-section="vip" data-track-label="WhatsApp anfragen" data-track-destination="whatsapp" data-track-contact="whatsapp" data-clarity-mask="true">
+        <h3>Top-Nummern</h3><span class="ex">z. B. 0176 7777 0677</span>
+      </a>
+      <a class="vip-tile reveal" href="https://wa.me/4917677770677" target="_blank" rel="noopener"
+         data-product="VIP-Nummer: Geburtsdatum"
+         data-detail="Ich möchte eine Nummer mit meinem Geburtsdatum am Ende. Mein Datum schicke ich euch gleich — was habt ihr da?" data-track-id="vip_whatsapp_2" data-track-section="vip" data-track-label="Dein Geburtsdatum Tag + Monat am Ende" data-track-destination="whatsapp" data-track-contact="whatsapp" data-clarity-mask="true">
+        <h3>Dein Geburtsdatum</h3><span class="ex">Tag + Monat am Ende</span>
+      </a>
+      <a class="vip-tile reveal" href="https://wa.me/4917677770677" target="_blank" rel="noopener"
+         data-product="VIP-Nummer: Geburtsjahr"
+         data-detail="Ich möchte eine Nummer mit meinem Geburtsjahr. Welche Jahrgänge habt ihr noch?" data-track-id="vip_whatsapp_3" data-track-section="vip" data-track-label="WhatsApp anfragen" data-track-destination="whatsapp" data-track-contact="whatsapp" data-clarity-mask="true">
+        <h3>Dein Geburtsjahr</h3><span class="ex">1900–2028 verfügbar</span>
+      </a>
+      <a class="vip-tile reveal" href="https://wa.me/4917677770677" target="_blank" rel="noopener"
+         data-product="VIP-Nummer: Städte & Regionen"
+         data-detail="Ich suche eine Nummer mit meiner Stadt/Region (z. B. Berlin, Trabzon, Mardin, Muş, Ağrı, Tschetschenien). Was habt ihr?" data-track-id="vip_whatsapp_4" data-track-section="vip" data-track-label="Deine Heimat Berlin · Trabzon · Mardin · Muş …" data-track-destination="whatsapp" data-track-contact="whatsapp" data-clarity-mask="true">
+        <h3>Deine Heimat</h3><span class="ex">Berlin · Trabzon · Mardin · Muş …</span>
+      </a>
+      <a class="vip-tile reveal" href="https://wa.me/4917677770677" target="_blank" rel="noopener"
+         data-product="VIP-Nummer: Auto-Editionen"
+         data-detail="Zeigt mir die Auto-Nummern — Porsche (911/991/992) oder Mercedes AMG. Was ist verfügbar?" data-track-id="vip_whatsapp_5" data-track-section="vip" data-track-label="WhatsApp anfragen" data-track-destination="whatsapp" data-track-contact="whatsapp" data-clarity-mask="true">
+        <h3>Porsche & AMG</h3><span class="ex">911 · 991 · 992 · 63</span>
+      </a>
+      <a class="vip-tile reveal" href="https://wa.me/4917677770677" target="_blank" rel="noopener"
+         data-product="VIP-Nummer: Schnapszahlen & Muster"
+         data-detail="Ich suche eine Nummer mit auffälligem Muster (z. B. 4 gleiche Zahlen, Doppel-Endungen). Was gibt's ab welchem Preis?" data-track-id="vip_whatsapp_6" data-track-section="vip" data-track-label="WhatsApp anfragen" data-track-destination="whatsapp" data-track-contact="whatsapp" data-clarity-mask="true">
+        <h3>Muster & Endungen</h3><span class="ex">3333 · 2255 · fortlaufend</span>
+      </a>
+      <a class="vip-tile reveal" href="https://wa.me/4917677770677" target="_blank" rel="noopener"
+         data-product="VIP-Nummer: Special Angebote"
+         data-detail="Zeigt mir eure aktuellen VIP-Special-Angebote. Was ist gerade im Deal?" data-track-id="vip_whatsapp_7" data-track-section="vip" data-track-label="Special Angebote wechselnde Deals" data-track-destination="whatsapp" data-track-contact="whatsapp" data-clarity-mask="true">
+        <h3>Special Angebote</h3><span class="ex">wechselnde Deals</span>
+      </a>
+      <a class="vip-tile reveal" href="https://wa.me/4917677770677" target="_blank" rel="noopener"
+         data-product="VIP-Nummer: Beratung"
+         data-detail="Ich weiß noch nicht welche Kategorie — beratet mich kurz: Was passt zu mir/meinem Business?" data-track-id="vip_whatsapp_8" data-track-section="vip" data-track-label="WhatsApp anfragen" data-track-destination="whatsapp" data-track-contact="whatsapp" data-clarity-mask="true">
+        <h3>Alle 22 Kategorien</h3><span class="ex">unsicher? Wir beraten dich</span>
+      </a>
+    </div>
+
+    <div class="center reveal" style="margin-top:44px;">
+      <a class="btn-primary" href="https://wa.me/4917677770677" target="_blank" rel="noopener"
+         data-product="VIP-Nummer"
+         data-detail="Ich interessiere mich für eine VIP-Nummer. Schickt mir eine Auswahl — gerne mit Preisen." data-track-id="vip_whatsapp_9" data-track-section="vip" data-track-label="Anfragen" data-track-destination="whatsapp" data-track-contact="whatsapp" data-clarity-mask="true">
+        <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15.1L2 22l5-1.4A10 10 0 1 0 12 2zm5.5 14.1c-.2.7-1.3 1.3-1.9 1.4-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3s.7-2.1 1-2.4c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.4l.8 2c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.1.3.7 1.1 1.5 1.8 1 .9 1.9 1.2 2.2 1.3.3.1.5.1.6-.1l.9-1c.2-.2.4-.2.6-.1l2 .9c.2.1.4.2.4.3.1.2.1.6-.1 1z"/></svg>
+        Anfragen
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Three-step consultation story with a calm, scroll-driven card stack. -->
+<section class="process-scene motion-scene" data-motion-scene="process" id="ablauf" data-track-service="ablauf">
+  <div class="process-pin scene-pin">
+    <div class="process-heading">
+      <p class="scene-kicker">So einfach läuft’s</p>
+      <h2>Vom ersten Hallo<br>bis zur Abholung.</h2>
+      <p>Drei Schritte. Eine persönliche Ansprechperson. Kein Formular-Marathon.</p>
+    </div>
+    <div class="process-stack">
+      <article class="process-card process-card-1"><h3>Anfragen</h3><p>Schreib uns, welches Handy, welchen Tarif oder welche Nummer du suchst.</p></article>
+      <article class="process-card process-card-2"><h3>Reservieren</h3><p>Wir klären Verfügbarkeit und Details direkt mit dir.</p></article>
+      <article class="process-card process-card-3"><h3>Abholen</h3><p>Vor Ort in Berlin ansehen, entscheiden und mitnehmen.</p></article>
+    </div>
+    <div class="process-chat" aria-label="Beispiel einer WhatsApp-Beratung">
+      <p class="chat-head">Handy Performance <small>online</small></p>
+      <p class="chat-out">Ich suche eine Nummer, die man nicht vergisst.</p>
+      <p class="chat-in">Wir schicken dir gleich eine passende Auswahl.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Aufklappende Themenbühne: eine Karte führt, die anderen bleiben als Teaser sichtbar ── -->
+<section class="section feature-flick-section" id="kennenlernen" data-track-service="kennenlernen">
+  <div class="section-inner">
+    <div class="reveal">
+      <h2 class="section-h">Lern uns kennen.</h2>
+    </div>
+    <div class="feature-rail" data-feature-flick data-stagger>
+      <a class="feature-card reveal is-active" href="ueber-uns.html?v=motion-plum-1" data-short="Story" data-track-id="kennenlernen_navigate" data-track-section="kennenlernen" data-track-label="Unsere Story Ehrlich beraten. Aus Erfahrung. Wir hören zu. Wir erklären klar. Wir bleiben erreichbar" data-track-destination="/ueber-uns.html">
+        <span class="fc-eyebrow">Unsere Story</span>
+        <h3>Ehrlich beraten.<br>Aus Erfahrung.</h3>
+        <span class="fc-visual quiet">Wir hören zu. Wir erklären klar. Wir bleiben erreichbar.</span>
+        <span class="fc-plus" aria-hidden="true">+</span>
+      </a>
+      <a class="feature-card reveal" href="kontakt.html?v=motion-plum-1" data-short="Sprachen" data-track-id="kennenlernen_navigate_2" data-track-section="kennenlernen" data-track-label="Sprachen Beratung, wie du sie verstehst. Hallo. Hello. مرحبا. Merhaba. +" data-track-destination="/kontakt.html">
+        <span class="fc-eyebrow">Sprachen</span>
+        <h3>Beratung, wie du<br>sie verstehst.</h3>
+        <span class="fc-visual">Hallo.<br>Hello.<br><span dir="rtl">مرحبا.</span><br>Merhaba.</span>
+        <span class="fc-plus" aria-hidden="true">+</span>
+      </a>
+      <a class="feature-card reveal" href="#vip" data-short="VIP" data-track-id="kennenlernen_navigate_3" data-track-section="kennenlernen" data-track-label="VIP-Nummern Die größte Auswahl Berlins.    +" data-track-destination="/#vip">
+        <span class="fc-eyebrow">VIP-Nummern</span>
+        <h3>Die größte Auswahl<br>Berlins.</h3>
+        <span class="fc-visual">0176 7777 0677</span>
+        <span class="fc-plus" aria-hidden="true">+</span>
+      </a>
+      <a class="feature-card reveal" href="kontakt.html?v=motion-plum-1" data-short="Berlin" data-track-id="kennenlernen_navigate_4" data-track-section="kennenlernen" data-track-label="Standorte Zweimal in Berlin.  &amp;  +" data-track-destination="/kontakt.html">
+        <span class="fc-eyebrow">Standorte</span>
+        <h3>Zweimal<br>in Berlin.</h3>
+        <span class="fc-visual quiet">155 &amp; 172</span>
+        <span class="fc-plus" aria-hidden="true">+</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Standorte-Teaser ── -->
+<section class="section tight soft center locations-section" data-track-service="section">
+  <div class="section-inner reveal">
+    <h2 class="section-h">Zwei Läden in Berlin.</h2>
+    <p class="sub" style="margin-top:14px;"><span class="nb">Zwei eigene Standorte</span> &nbsp;·&nbsp; <span class="nb">Potsdamer Str. 155</span> &nbsp;·&nbsp; <span class="nb">Potsdamer Str. 172</span> &nbsp;·&nbsp; <span class="nb">Mo–Sa 10:30–19:30</span></p>
+    <div style="margin-top:24px;"><a class="btn-ghost" href="kontakt.html?v=motion-plum-1" data-track-id="section_navigate_5" data-track-section="section" data-track-label="Route planen ›" data-track-destination="/kontakt.html">Route planen ›</a></div>
+  </div>
+</section>
+
+
+<!-- ── Partner: ruhiges Endlos-Laufband, Logos einfarbig ── -->
+<section id="partner" class="partners dark-3" aria-label="Unsere Netz- und Tarifpartner" data-track-service="partner">
+  <p class="partners-label">Unsere Partner</p>
+  <div class="partners-viewport">
+    <div class="partners-track">
+      <div class="partners-group">
+        <span class="partner-logo partner-logo--vodafone"><img src="assets/img/partners/vodafone.svg?v=original-1" alt="Vodafone" width="120" height="26" loading="lazy"></span>
+        <span class="partner-logo partner-logo--telekom"><img src="assets/img/partners/telekom.svg?v=original-1" alt="Telekom" width="120" height="26" loading="lazy"></span>
+        <span class="partner-logo partner-logo--o2"><img src="assets/img/partners/o2.svg?v=original-1" alt="o2" width="120" height="26" loading="lazy"></span>
+        <span class="partner-logo partner-logo--1und1"><img src="assets/img/partners/1und1.svg?v=original-1" alt="1&amp;1" width="120" height="26" loading="lazy"></span>
+        <span class="partner-logo partner-logo--freenet"><img src="assets/img/partners/freenet.svg?v=original-1" alt="freenet" width="120" height="26" loading="lazy"></span>
+        <span class="partner-logo partner-logo--otelo"><img src="assets/img/partners/otelo.svg?v=original-1" alt="otelo" width="120" height="26" loading="lazy"></span>
+        <span class="partner-logo partner-logo--ayyildiz"><img src="assets/img/partners/ayyildiz.svg?v=original-1" alt="Ay Yildiz" width="120" height="26" loading="lazy"></span>
+        <span class="partner-logo partner-logo--ortel"><img src="assets/img/partners/ortel.svg?v=original-1" alt="Ortel Mobile" width="120" height="26" loading="lazy"></span>
+      </div>
+      <div class="partners-group" aria-hidden="true">
+        <span class="partner-logo partner-logo--vodafone"><img src="assets/img/partners/vodafone.svg?v=original-1" alt="Vodafone" width="120" height="26" loading="lazy"></span>
+        <span class="partner-logo partner-logo--telekom"><img src="assets/img/partners/telekom.svg?v=original-1" alt="Telekom" width="120" height="26" loading="lazy"></span>
+        <span class="partner-logo partner-logo--o2"><img src="assets/img/partners/o2.svg?v=original-1" alt="o2" width="120" height="26" loading="lazy"></span>
+        <span class="partner-logo partner-logo--1und1"><img src="assets/img/partners/1und1.svg?v=original-1" alt="1&amp;1" width="120" height="26" loading="lazy"></span>
+        <span class="partner-logo partner-logo--freenet"><img src="assets/img/partners/freenet.svg?v=original-1" alt="freenet" width="120" height="26" loading="lazy"></span>
+        <span class="partner-logo partner-logo--otelo"><img src="assets/img/partners/otelo.svg?v=original-1" alt="otelo" width="120" height="26" loading="lazy"></span>
+        <span class="partner-logo partner-logo--ayyildiz"><img src="assets/img/partners/ayyildiz.svg?v=original-1" alt="Ay Yildiz" width="120" height="26" loading="lazy"></span>
+        <span class="partner-logo partner-logo--ortel"><img src="assets/img/partners/ortel.svg?v=original-1" alt="Ortel Mobile" width="120" height="26" loading="lazy"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div>
+        <h2 class="footer-h">Handy Performance</h2>
+        Potsdamer Str. 155, 10783 Berlin<br>
+        Potsdamer Str. 172, 10783 Berlin<br>
+        Mo–Sa 10:30–19:30
+      </div>
+      <div>
+        <h2 class="footer-h">Seiten</h2>
+        <a href="index.html?v=motion-plum-1">Home</a><br>
+        <a href="angebote.html?v=motion-plum-1" data-track-id="footer_navigate" data-track-section="footer" data-track-label="Angebote" data-track-destination="/angebote.html">Angebote</a><br>
+        <a href="ueber-uns.html?v=motion-plum-1">Über uns</a><br>
+        <a href="kontakt.html?v=motion-plum-1" data-track-id="footer_navigate_2" data-track-section="footer" data-track-label="Kontakt" data-track-destination="/kontakt.html">Kontakt</a>
+      </div>
+      <div class="footer-contact">
+        <h2 class="footer-h">Kontakt</h2>
+        <ul class="contact-list">
+          <li><a href="https://wa.me/4917677770677" target="_blank" rel="noopener" data-product="Beratung" data-detail="Ich habe eine Frage." data-track-id="footer_whatsapp" data-track-section="footer" data-track-label="WhatsApp anfragen" data-track-destination="whatsapp" data-track-contact="whatsapp" data-clarity-mask="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 11.8a8.5 8.5 0 0 1-12.6 7.4L3.6 20.4l1.4-4.1A8.5 8.5 0 1 1 20.4 11.8Z"/><path d="M9.3 9.2c.5-.2.9.4 1.1.9.1.3-.4.6-.4.9.3.8 1 1.4 1.8 1.7.3 0 .5-.4.9-.3.5.2 1.1.6.9 1.1-.2.5-.9.9-1.5.8-2-.3-3.5-1.8-3.8-3.8-.1-.6.3-1.2.9-1.4Z"/></svg><span>+49 176 77770677</span></a></li>
+          <li><a href="https://www.instagram.com/handy.performance" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.1" cy="6.9" r=".9"/></svg><span>@handy.performance</span></a></li>
+          <li><a href="https://www.tiktok.com/@handy.performance" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.4 3.4v10.9a3.6 3.6 0 1 1-3.1-3.6"/><path d="M14.4 3.4c.3 2.7 1.9 4.3 4.6 4.6"/></svg><span>@handy.performance</span></a></li>
+          <li><a href="mailto:info@handy-performance.de" data-track-id="footer_email" data-track-section="footer" data-track-label="E-Mail schreiben" data-track-destination="email" data-track-contact="email" data-clarity-mask="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.2" width="18" height="13.6" rx="2.6"/><path d="m3.9 7 7.2 5c.5.4 1.3.4 1.8 0l7.2-5"/></svg><span>info@handy-performance.de</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-h">Sprachen</h2>
+        Deutsch · English<br>العربية · Türkçe
+      </div>
+    </div>
+    <div class="footer-legal">
+      <span>© 2026 Handy Performance</span>
+      <span><a href="impressum.html?v=motion-plum-1">Impressum</a> &nbsp;·&nbsp; <a href="agb.html?v=motion-plum-1">AGB</a> &nbsp;·&nbsp; <a href="datenschutz.html?v=motion-plum-1">Datenschutz</a> &nbsp;·&nbsp; <a href="datenschutz.html#einstellungen" data-consent-settings>Datenschutz-Einstellungen</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/contact-links.js?v=analytics-2"></script><script src="assets/funnel.js?v=conversion-20261105"></script>
+<script src="assets/home-motion.js?v=conversion-20261105"></script>
+<script src="assets/analytics-config.js?v=analytics-2"></script><script src="assets/consent.js?v=analytics-2"></script><script src="assets/analytics.js?v=analytics-2"></script>
+
+</body>
+</html>

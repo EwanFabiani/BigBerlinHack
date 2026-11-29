@@ -1,0 +1,53 @@
+/* Unveränderte Basisvariablen. NICHT gleichbedeutend mit finalen Buttonfarben. Siehe tokens.json und BRAND.md. */
+:root {
+  /* Farben exakt nach apple.design.md. Action Blue ist die EINZIGE
+     Handlungsfarbe — jeder Link, jede Pille, jeder Fokusring. */
+  /* Spring Green (Kundenentscheidung). Zwingend ein ZWEI-TON-System:
+     #00E676 ist als Textlink auf Weiss nur 1,67:1 — unlesbar. Deshalb traegt
+     der helle Ton ausschliesslich FLAECHEN, und Text auf hellem Grund bekommt
+     den dunklen Geschwisterton derselben Farbfamilie.
+       Fuellung             #00e676  (Schrift darauf schwarz, 10,08:1)
+       Text auf Weiss       #00753c  (5,2:1)
+       Text auf Kachel      #00e676  (8,93:1)
+     Wer hier etwas aendert, muss beide Rollen mitdenken. */
+  --accent: #00e676;              /* nur Flaechen */
+  --on-accent: #1d1d1f;           /* Schrift auf der Flaeche */
+  --accent-text: #00753c;         /* Text/Rahmen auf hellem Grund */
+  --accent-focus: #00753c;        /* Fokusring, muss auf Weiss sichtbar sein */
+  --accent-on-dark: #00e676;      /* Text auf dunkler Kachel */
+
+  --ink: #1d1d1f;                 /* colors.ink / colors.body */
+  --ink-soft: #6e6e73;
+  --ink-muted-80: #333333;
+  --ink-muted-48: #7a7a7a;
+  --on-dark: #ffffff;             /* colors.body-on-dark */
+  --body-muted: #cccccc;          /* colors.body-muted, nur auf dunklen Kacheln */
+
+  --bg: #ffffff;                  /* colors.canvas */
+  --bg-soft: #f5f5f7;             /* colors.canvas-parchment */
+  --pearl: #fafafc;               /* colors.surface-pearl */
+  --tile-1: #272729;              /* colors.surface-tile-1 */
+  --tile-2: #2a2a2c;              /* colors.surface-tile-2 */
+  --tile-3: #252527;              /* colors.surface-tile-3 */
+  --black: #000000;               /* colors.surface-black */
+  --chip-translucent: rgba(210,210,215,0.64);
+
+  --hairline: #e0e0e0;            /* colors.hairline */
+  --divider-soft: #f0f0f0;        /* colors.divider-soft */
+  --hairline-on-dark: rgba(255,255,255,0.18);
+
+  /* rounded-Leiter, unveraendert aus der md */
+  --r-xs: 5px;
+  --r-sm: 8px;
+  --r-md: 11px;
+  --r-lg: 18px;
+  --radius: var(--r-lg);
+  --pill: 9999px;
+
+  /* Der einzige Schatten des Systems: nur unter Produktfotos.
+     Stillgelegt, solange die Produkt-WebPs keinen Alphakanal haben
+     (sie sind auf #f5f5f7 geflattet) — sonst schattiert er das Rechteck. */
+  --shadow-product: 3px 5px 30px rgba(0,0,0,0.22);
+
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
+}
