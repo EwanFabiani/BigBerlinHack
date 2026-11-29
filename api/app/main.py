@@ -1,10 +1,11 @@
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
@@ -45,6 +46,12 @@ app.add_middleware(
 
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next) -> Response:
+    if (
+        request.method == "GET"
+        and request.url.path == "/"
+        and os.environ.get("VOICE_PREVIEW_DEFAULT_ROOT") == "1"
+    ):
+        return RedirectResponse(url="/preview/voice", status_code=307)
     response = await call_next(request)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")

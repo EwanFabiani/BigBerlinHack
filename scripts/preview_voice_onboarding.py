@@ -29,12 +29,19 @@ def _load_env_file(path: Path) -> None:
             os.environ[key] = value
 
 
-def _configure_preview_env() -> None:
+def _configure_preview_env(*, default_root: bool = False) -> None:
     _load_env_file(ENV_FILE)
     db_url = os.environ.get("DATABASE_URL", "").strip()
     if not db_url or "@db:" in db_url:
         sqlite_path = API_DIR / ".preview_voice.db"
         os.environ["DATABASE_URL"] = f"sqlite:///{sqlite_path}"
+    existing_pp = os.environ.get("PYTHONPATH", "").strip()
+    if str(API_DIR) not in existing_pp.split(os.pathsep):
+        os.environ["PYTHONPATH"] = (
+            f"{API_DIR}{os.pathsep}{existing_pp}" if existing_pp else str(API_DIR)
+        )
+    if default_root:
+        os.environ.setdefault("VOICE_PREVIEW_DEFAULT_ROOT", "1")
 
 
 def _dump_latest_raw_doc() -> int:
@@ -86,7 +93,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    _configure_preview_env()
+    _configure_preview_env(default_root=not args.dump_latest)
     if args.dump_latest:
         return _dump_latest_raw_doc()
 
@@ -114,8 +121,10 @@ def main() -> int:
 
     import uvicorn
 
+    os.chdir(str(API_DIR))
     uvicorn.run(
         "app.main:app",
+        app_dir=str(API_DIR),
         host=args.host,
         port=args.port,
         reload=True,

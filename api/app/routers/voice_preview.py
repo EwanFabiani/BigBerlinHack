@@ -29,7 +29,7 @@ _PREVIEW_HTML = r"""<!doctype html>
       --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
     }
     * { box-sizing: border-box; }
-    html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); }
+    html, body { min-height: 100vh; margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); }
     body { display: flex; flex-direction: column; }
 
     .topbar {
@@ -55,6 +55,9 @@ _PREVIEW_HTML = r"""<!doctype html>
     button:hover:not(:disabled) { border-color: var(--accent); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.primary { background: var(--accent); color: #08101e; border-color: var(--accent); }
+    button.sample {
+      background: rgba(56, 189, 248, 0.14); color: #bae6fd; border-color: rgba(56, 189, 248, 0.5);
+    }
     button.preend {
       background: rgba(245, 158, 11, 0.16); color: #fde68a; border-color: rgba(245, 158, 11, 0.6);
     }
@@ -78,10 +81,10 @@ _PREVIEW_HTML = r"""<!doctype html>
     }
 
     .layout {
-      flex: 1; min-height: 0; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px;
-      padding: 14px 20px;
+      flex: 1; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px;
+      padding: 14px 20px; align-items: start;
     }
-    @media (max-width: 1024px) { .layout { grid-template-columns: 1fr; height: auto; } }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
 
     .col {
       display: flex; flex-direction: column; min-height: 0; gap: 12px;
@@ -90,9 +93,51 @@ _PREVIEW_HTML = r"""<!doctype html>
     .col-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .col-head h2 { margin: 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 
+    .question-card {
+      border: 1px solid rgba(56, 189, 248, 0.55); border-radius: 10px; padding: 12px 14px;
+      background: rgba(56, 189, 248, 0.09); display: flex; flex-direction: column; gap: 8px;
+    }
+    .question-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font: 11px var(--mono); color: #bae6fd; }
+    .question-text { font-size: 15px; line-height: 1.45; font-weight: 600; color: var(--text); }
+    .question-card audio { width: 100%; height: 32px; }
+    .probe-note {
+      font-size: 12px; color: #fecdd3; background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.45); border-radius: 8px; padding: 8px 10px;
+    }
+    .probe-note.hidden { display: none; }
+
+    .composer {
+      display: flex; flex-direction: column; gap: 8px;
+      background: #0f162a; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    }
+    .composer label { font-size: 12px; font-weight: 600; color: #cbd5e1; }
+    textarea {
+      width: 100%; min-height: 84px; resize: vertical; border-radius: 8px; padding: 10px 12px;
+      border: 1px solid #3b4f7d; background: #0f172a; color: var(--text); font: 14px/1.45 var(--sans);
+    }
+    textarea:focus { outline: none; border: 2px solid var(--accent); padding: 9px 11px; }
+    .composer-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .err-inline { font-size: 12px; color: #fca5a5; min-height: 16px; }
+
+    .chat-log {
+      max-height: 240px; min-height: 90px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+      padding: 6px 4px; border-top: 1px solid var(--border);
+    }
+    .msg {
+      max-width: 94%; border-radius: 10px; padding: 9px 11px; font-size: 13px; line-height: 1.4;
+      border: 1px solid var(--border);
+    }
+    .msg.agent { align-self: flex-start; background: var(--panel-2); }
+    .msg.founder { align-self: flex-end; background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.35); }
+    .msg-meta {
+      display: flex; gap: 8px; align-items: center; margin-bottom: 4px;
+      font: 11px var(--mono); color: var(--muted);
+    }
+
+    details.script-box { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: rgba(24, 34, 61, 0.35); }
+    details.script-box summary { cursor: pointer; font: 600 12px var(--mono); color: var(--muted); }
     .script-rail {
-      max-height: 210px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
-      padding-right: 4px; border-bottom: 1px solid var(--border); padding-bottom: 10px;
+      margin-top: 8px; max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px;
     }
     .block-card {
       border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
@@ -109,30 +154,6 @@ _PREVIEW_HTML = r"""<!doctype html>
     .badge.skipped { color: #fcd34d; border-color: rgba(245, 158, 11, 0.6); }
     .badge.probe { color: #fda4af; border-color: rgba(244, 63, 94, 0.6); background: rgba(244, 63, 94, 0.12); }
 
-    .chat-log {
-      flex: 1; min-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
-      padding: 6px 4px;
-    }
-    .msg {
-      max-width: 92%; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45;
-      border: 1px solid var(--border);
-    }
-    .msg.agent { align-self: flex-start; background: var(--panel-2); }
-    .msg.founder { align-self: flex-end; background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.35); }
-    .msg-meta {
-      display: flex; gap: 8px; align-items: center; margin-bottom: 4px;
-      font: 11px var(--mono); color: var(--muted);
-    }
-    .msg audio { margin-top: 6px; width: 100%; height: 32px; }
-
-    .composer { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); padding-top: 10px; }
-    textarea {
-      width: 100%; min-height: 66px; resize: vertical; border-radius: 8px; padding: 10px;
-      border: 1px solid var(--border); background: #0d1324; color: var(--text); font: 13px/1.4 var(--sans);
-    }
-    textarea:focus { outline: none; border-color: var(--accent); }
-    .composer-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-
     .banner {
       border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.4;
       border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
@@ -145,15 +166,15 @@ _PREVIEW_HTML = r"""<!doctype html>
 
     .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 8px; flex-wrap: wrap; }
     .tab.active { background: var(--accent); color: #08101e; border-color: var(--accent); }
-    .tab-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+    .tab-panel { display: flex; flex-direction: column; gap: 8px; }
     .tab-panel.hidden { display: none; }
     pre.doc {
-      flex: 1; min-height: 240px; margin: 0; overflow: auto; padding: 12px; border-radius: 8px;
+      min-height: 280px; max-height: 460px; margin: 0; overflow: auto; padding: 12px; border-radius: 8px;
       background: #0a0f1d; border: 1px solid var(--border); font: 12px/1.5 var(--mono);
       color: #dbeafe; white-space: pre-wrap; word-break: break-word;
     }
     iframe.board {
-      flex: 1; min-height: 320px; width: 100%; border: 1px solid var(--border); border-radius: 8px; background: #fff;
+      min-height: 360px; width: 100%; border: 1px solid var(--border); border-radius: 8px; background: #fff;
     }
     .dna-summary { font-size: 12px; line-height: 1.5; background: #0d1324; border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
   </style>
@@ -167,8 +188,8 @@ _PREVIEW_HTML = r"""<!doctype html>
       <span class="pill timer" id="timer-pill">⏱ 05:00</span>
     </div>
     <div class="actions">
-      <button class="primary" id="btn-start">▶ Start Interview</button>
-      <button class="preend" id="btn-preend" disabled title="Shortcut: Cmd+. / Ctrl+. or type /end">
+      <button class="primary" id="btn-start">↻ Restart Interview</button>
+      <button class="preend" id="btn-preend" title="Shortcut: Cmd+. / Ctrl+. or type /end">
         ⏹ Pre-End &amp; See Written Doc (⌘.)
       </button>
     </div>
@@ -180,33 +201,49 @@ _PREVIEW_HTML = r"""<!doctype html>
   </div>
 
   <main class="layout">
-    <!-- LEFT: SCRIPT + LIVE CONVERSATION -->
+    <!-- LEFT: ACTIVE QUESTION + ANSWER BOX ABOVE THE FOLD -->
     <section class="col">
       <div class="col-head">
-        <h2>1. Interview Script &amp; Conversation</h2>
-        <span class="pill" id="block-pill">Not started</span>
+        <h2>1. Interview Studio</h2>
+        <span class="pill" id="block-pill">Starting session…</span>
       </div>
 
-      <div class="script-rail" id="script-rail"></div>
-
-      <div class="chat-log" id="chat-log">
-        <div class="banner">Click <strong>▶ Start Interview</strong> to hear/read Block 1 from <code>voice_onboarding_protocol.md</code> and start writing <code>00_interview_raw.md</code> in parallel.</div>
+      <div class="question-card" id="active-question-card">
+        <div class="question-meta">
+          <span id="q-block-label">Block 1/7 · loading…</span>
+          <span id="q-slots-label"></span>
+        </div>
+        <div class="question-text" id="q-prompt-text">Loading Block 1 from voice_onboarding_protocol.md…</div>
+        <div class="probe-note hidden" id="probe-note"></div>
+        <audio id="prompt-audio" controls hidden></audio>
       </div>
 
       <div class="composer">
-        <textarea id="answer-input" placeholder="Speak via Mic or type founder answer… (Tip: type /end and press Enter to pre-end immediately)" disabled></textarea>
+        <label for="answer-input">Your Founder Answer (type here, use Mic, or click a Sample button below):</label>
+        <textarea id="answer-input" placeholder="Type a concrete product answer, click 'Write Concrete Sample' below, or type /end + Enter to pre-end immediately…"></textarea>
         <div class="composer-row">
           <div class="actions">
-            <button id="btn-mic" disabled>🎙️ Record Mic Answer</button>
-            <button id="btn-send" class="primary" disabled>Send Answer</button>
-            <button id="btn-skip" disabled>Skip Block</button>
-          </div>
-          <div class="actions">
-            <button id="btn-sample" disabled title="Fill concrete answer for current block">Fill Concrete Sample</button>
-            <button id="btn-vague" disabled title="Trigger anti-buzzword probe">Fill Vague Buzzword</button>
+            <button id="btn-sample" class="sample" title="Write a concrete sample answer into the field">✨ Write Concrete Sample</button>
+            <button id="btn-auto-turn" class="sample" title="Write a concrete sample and submit this turn in 1 click">⚡ Write &amp; Send Sample Turn</button>
+            <button id="btn-vague" title="Write a vague buzzword answer to test the anti-buzzword probe">💬 Write Vague Buzzword</button>
           </div>
         </div>
+        <div class="composer-row">
+          <div class="actions">
+            <button id="btn-send" class="primary">Send Answer ↵</button>
+            <button id="btn-mic">🎙️ Record Mic Answer</button>
+            <button id="btn-skip">Skip Block</button>
+          </div>
+          <span class="err-inline" id="ui-err" role="alert"></span>
+        </div>
       </div>
+
+      <div class="chat-log" id="chat-log"></div>
+
+      <details class="script-box" id="script-details">
+        <summary>📜 View full 7-block script (voice_onboarding_protocol.md)</summary>
+        <div class="script-rail" id="script-rail"></div>
+      </details>
     </section>
 
     <!-- RIGHT: PARALLEL RAW INPUT DOC + BRAND BOARD -->
@@ -220,7 +257,7 @@ _PREVIEW_HTML = r"""<!doctype html>
       </div>
 
       <div class="banner" id="doc-banner">
-        Waiting for session start… Every turn writes <code>00_interview_raw.md</code> and <code>00_interview_raw.json</code> to disk in parallel.
+        Initializing session… Every turn writes <code>00_interview_raw.md</code> and <code>00_interview_raw.json</code> to disk in parallel.
       </div>
       <div class="paths" id="doc-paths"></div>
 
@@ -231,7 +268,7 @@ _PREVIEW_HTML = r"""<!doctype html>
       </div>
 
       <div class="tab-panel" id="panel-md">
-        <pre class="doc" id="doc-md">(Start an interview to watch the raw input document populate turn-by-turn.)</pre>
+        <pre class="doc" id="doc-md">(Connecting to session…)</pre>
       </div>
       <div class="tab-panel hidden" id="panel-json">
         <pre class="doc" id="doc-json">{}</pre>
@@ -276,6 +313,10 @@ _PREVIEW_HTML = r"""<!doctype html>
       activeAudio: null,
       rec: null,
     };
+
+    function showErr(msg) {
+      $("#ui-err").textContent = msg || "";
+    }
 
     function formatApiError(detail, status) {
       if (typeof detail === "string" && detail.trim()) return detail;
@@ -338,14 +379,41 @@ _PREVIEW_HTML = r"""<!doctype html>
       }
     }
 
-    function playB64Wav(b64) {
-      if (!b64) return null;
+    function playB64Wav(b64, { autoplay = true } = {}) {
+      const audioEl = $("#prompt-audio");
+      if (!b64) {
+        audioEl.hidden = true;
+        return null;
+      }
       stopAudioPlayback();
       const src = `data:audio/wav;base64,${b64}`;
-      const audio = new Audio(src);
-      S.activeAudio = audio;
-      audio.play().catch(() => {});
+      audioEl.src = src;
+      audioEl.hidden = false;
+      S.activeAudio = audioEl;
+      if (autoplay) audioEl.play().catch(() => {});
       return src;
+    }
+
+    function renderActiveQuestion(promptText, { blockId = null, blockIndex = 0, totalBlocks = 7, isProbe = false, done = false, preEnded = false } = {}) {
+      const blocks = S.protocol?.blocks || [];
+      const block = blocks.find((b) => b.id === blockId);
+      if (done) {
+        $("#q-block-label").textContent = preEnded ? "Pre-Ended Early" : "Interview Complete";
+        $("#q-slots-label").textContent = "00_interview_raw.md + BrandDNA ready";
+        $("#q-prompt-text").textContent = promptText;
+        $("#probe-note").classList.add("hidden");
+        return;
+      }
+      $("#q-block-label").textContent = `Block ${blockIndex + 1}/${totalBlocks} · ${blockId || ""}`;
+      $("#q-slots-label").textContent = block ? `Slots: ${(block.target_slots || []).join(", ")}` : "";
+      $("#q-prompt-text").textContent = promptText || (block ? block.spoken_prompt : "");
+      const probeEl = $("#probe-note");
+      if (isProbe) {
+        probeEl.textContent = "Anti-buzzword probe triggered: answer was short or abstract — give one concrete example.";
+        probeEl.classList.remove("hidden");
+      } else {
+        probeEl.classList.add("hidden");
+      }
     }
 
     function renderScriptRail() {
@@ -364,20 +432,11 @@ _PREVIEW_HTML = r"""<!doctype html>
       }).join("");
     }
 
-    function appendMsg(role, text, { meta = "", audioSrc = "", isProbe = false } = {}) {
+    function appendMsg(role, text, { meta = "", isProbe = false } = {}) {
       const box = $("#chat-log");
-      if (box.children.length === 1 && box.firstElementChild.classList.contains("banner")) {
-        box.innerHTML = "";
-      }
       const div = document.createElement("div");
       div.className = `msg ${role}`;
       div.innerHTML = `<div class="msg-meta"><strong>${role === "agent" ? "Gradium Agent" : "Founder"}</strong>${meta ? `<span>· ${esc(meta)}</span>` : ""}${isProbe ? '<span class="badge probe">ANTI-BUZZWORD PROBE</span>' : ""}</div><div>${esc(text)}</div>`;
-      if (audioSrc) {
-        const audio = document.createElement("audio");
-        audio.controls = true;
-        audio.src = audioSrc;
-        div.appendChild(audio);
-      }
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
     }
@@ -417,12 +476,6 @@ _PREVIEW_HTML = r"""<!doctype html>
       }
     }
 
-    function setControls(enabled) {
-      ["#answer-input", "#btn-mic", "#btn-send", "#btn-skip", "#btn-sample", "#btn-vague", "#btn-preend"].forEach((s) => {
-        $(s).disabled = !enabled;
-      });
-    }
-
     function switchTab(tab) {
       S.activeTab = tab;
       $$(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
@@ -440,10 +493,18 @@ _PREVIEW_HTML = r"""<!doctype html>
       const gp = $("#gradium-pill");
       gp.textContent = proto.gradium_configured ? "Gradium Live TTS/STT" : "Offline WAV Chime Mode";
       gp.className = `pill ${proto.gradium_configured ? "live" : "offline"}`;
+      if (proto.blocks?.length && !S.sessionId) {
+        renderActiveQuestion(proto.blocks[0].spoken_prompt, {
+          blockId: proto.blocks[0].id,
+          blockIndex: 0,
+          totalBlocks: proto.blocks.length,
+        });
+      }
       renderScriptRail();
     }
 
-    async function startSession() {
+    async function startSession({ silentAutoplay = false } = {}) {
+      showErr("");
       await ensureAuth();
       if (S.timerHandle) clearInterval(S.timerHandle);
       stopAudioPlayback();
@@ -461,14 +522,17 @@ _PREVIEW_HTML = r"""<!doctype html>
       S.startedAtMs = Date.now();
       S.blockStatuses[res.current_block_id] = "asking";
 
-      $("#btn-start").textContent = "↻ Restart Interview";
       $("#block-pill").textContent = `Block 1/${res.total_blocks}: ${res.current_block_id}`;
-      setControls(true);
+      $("#btn-preend").disabled = false;
       switchTab("md");
       renderScriptRail();
-
-      const audioSrc = playB64Wav(res.agent_audio_wav_b64);
-      appendMsg("agent", res.agent_text, { meta: res.current_block_id, audioSrc });
+      renderActiveQuestion(res.agent_text, {
+        blockId: res.current_block_id,
+        blockIndex: 0,
+        totalBlocks: res.total_blocks,
+      });
+      playB64Wav(res.agent_audio_wav_b64, { autoplay: !silentAutoplay });
+      appendMsg("agent", res.agent_text, { meta: res.current_block_id });
       updateDocs(res);
 
       S.timerHandle = setInterval(() => {
@@ -476,6 +540,12 @@ _PREVIEW_HTML = r"""<!doctype html>
         const elapsed = Math.floor((Date.now() - S.startedAtMs) / 1000);
         $("#timer-pill").textContent = `⏱ ${fmtSec(S.totalBudget - elapsed)}`;
       }, 500);
+    }
+
+    async function ensureActiveSession() {
+      if (!S.active || !S.sessionId) {
+        await startSession({ silentAutoplay: true });
+      }
     }
 
     function elapsedSec() {
@@ -496,9 +566,17 @@ _PREVIEW_HTML = r"""<!doctype html>
       } else {
         $("#block-pill").textContent = res.pre_ended ? "Pre-Ended Early" : "Completed";
       }
+      renderActiveQuestion(res.agent_text, {
+        blockId: res.current_block_id,
+        blockIndex: res.block_index,
+        totalBlocks: res.total_blocks,
+        isProbe: res.action === "probe",
+        done: res.done,
+        preEnded: res.pre_ended,
+      });
       if (res.done) {
         S.active = false;
-        setControls(false);
+        $("#btn-preend").disabled = true;
         if (S.timerHandle) clearInterval(S.timerHandle);
         $("#timer-pill").textContent = "⏱ 00:00";
         for (const bid of (res.interview_raw?.timeouts_or_skips || [])) {
@@ -509,12 +587,13 @@ _PREVIEW_HTML = r"""<!doctype html>
     }
 
     async function sendTurn({ transcript = "", audioB64 = null, skip = false } = {}) {
-      if (!S.active || !S.sessionId) return;
+      showErr("");
       const trimmed = transcript.trim();
       if (!skip && !audioB64 && ["/end", "/preend", "/finish"].includes(trimmed.toLowerCase())) {
         $("#answer-input").value = "";
         return preEndSession();
       }
+      await ensureActiveSession();
       const prevBlockId = S.currentBlockId;
       const res = await api("POST", `/api/v1/admin/brand/voice/sessions/${S.sessionId}/turn`, {
         transcript: trimmed,
@@ -528,10 +607,9 @@ _PREVIEW_HTML = r"""<!doctype html>
       if (skip) appendMsg("founder", "[Skipped block]", { meta: prevBlockId });
       else if (res.user_transcript) appendMsg("founder", res.user_transcript, { meta: audioB64 ? `${prevBlockId} · 🎤 STT` : prevBlockId });
 
-      const audioSrc = playB64Wav(res.agent_audio_wav_b64);
+      playB64Wav(res.agent_audio_wav_b64, { autoplay: true });
       appendMsg("agent", res.agent_text, {
         meta: res.current_block_id || "COMPLETE",
-        audioSrc,
         isProbe: res.action === "probe",
       });
       applyBlockTransition(prevBlockId, res);
@@ -539,14 +617,17 @@ _PREVIEW_HTML = r"""<!doctype html>
     }
 
     async function preEndSession() {
-      if (!S.sessionId) return;
+      showErr("");
+      if (!S.sessionId) {
+        await ensureActiveSession();
+      }
       if (S.rec && S.rec.recording) await stopMicAndSend(false);
       stopAudioPlayback();
       const prevBlockId = S.currentBlockId;
       const res = await api("POST", `/api/v1/admin/brand/voice/sessions/${S.sessionId}/finish?auto_publish=true`, {});
       appendMsg("founder", "[Pre-Ended conversation via shortcut]", { meta: prevBlockId || "END" });
-      const audioSrc = playB64Wav(res.agent_audio_wav_b64);
-      appendMsg("agent", res.agent_text, { meta: "PRE-ENDED", audioSrc });
+      playB64Wav(res.agent_audio_wav_b64, { autoplay: true });
+      appendMsg("agent", res.agent_text, { meta: "PRE-ENDED" });
       applyBlockTransition(prevBlockId, res);
       updateDocs(res, { preEnded: true });
       switchTab("md");
@@ -588,6 +669,7 @@ _PREVIEW_HTML = r"""<!doctype html>
     }
 
     async function startMic() {
+      await ensureActiveSession();
       stopAudioPlayback();
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -616,26 +698,47 @@ _PREVIEW_HTML = r"""<!doctype html>
       await sendTurn({ audioB64 });
     }
 
-    $("#btn-start").onclick = () => startSession().catch((e) => alert(e.message));
-    $("#btn-preend").onclick = () => preEndSession().catch((e) => alert(e.message));
+    function fillSampleText(vague = false) {
+      const sample = vague
+        ? "We are fast, seamless, and AI-powered."
+        : (SAMPLES[S.currentBlockId] || SAMPLES.B1_VALUE_AND_MECHANIC);
+      $("#answer-input").value = sample;
+      $("#answer-input").focus();
+      return sample;
+    }
+
+    $("#btn-start").onclick = () => startSession({ silentAutoplay: false }).catch((e) => showErr(e.message));
+    $("#btn-preend").onclick = () => preEndSession().catch((e) => showErr(e.message));
     $("#btn-send").onclick = () => {
       const val = $("#answer-input").value;
-      if (!val.trim()) return;
+      if (!val.trim()) { showErr("Type an answer or click 'Write Concrete Sample' first."); return; }
       $("#answer-input").value = "";
-      sendTurn({ transcript: val }).catch((e) => alert(e.message));
+      sendTurn({ transcript: val }).catch((e) => showErr(e.message));
     };
-    $("#btn-skip").onclick = () => sendTurn({ skip: true }).catch((e) => alert(e.message));
-    $("#btn-sample").onclick = () => {
-      $("#answer-input").value = SAMPLES[S.currentBlockId] || SAMPLES.B1_VALUE_AND_MECHANIC;
-      $("#answer-input").focus();
+    $("#btn-skip").onclick = () => sendTurn({ skip: true }).catch((e) => showErr(e.message));
+    $("#btn-sample").onclick = async () => {
+      try {
+        await ensureActiveSession();
+        fillSampleText(false);
+      } catch (e) { showErr(e.message); }
     };
-    $("#btn-vague").onclick = () => {
-      $("#answer-input").value = "We are fast, seamless, and AI-powered.";
-      $("#answer-input").focus();
+    $("#btn-auto-turn").onclick = async () => {
+      try {
+        await ensureActiveSession();
+        const sample = fillSampleText(false);
+        $("#answer-input").value = "";
+        await sendTurn({ transcript: sample });
+      } catch (e) { showErr(e.message); }
+    };
+    $("#btn-vague").onclick = async () => {
+      try {
+        await ensureActiveSession();
+        fillSampleText(true);
+      } catch (e) { showErr(e.message); }
     };
     $("#btn-mic").onclick = () => {
-      if (S.rec && S.rec.recording) stopMicAndSend(true).catch((e) => alert(e.message));
-      else startMic().catch((e) => alert("Mic unavailable: " + e.message));
+      if (S.rec && S.rec.recording) stopMicAndSend(true).catch((e) => showErr(e.message));
+      else startMic().catch((e) => showErr("Mic unavailable: " + e.message));
     };
     $("#answer-input").addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
@@ -663,7 +766,7 @@ _PREVIEW_HTML = r"""<!doctype html>
     document.addEventListener("keydown", (e) => {
       if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === ".") {
         e.preventDefault();
-        if (S.active) preEndSession().catch((err) => alert(err.message));
+        preEndSession().catch((err) => showErr(err.message));
       } else if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "s") {
         e.preventDefault();
         switchTab("md");
@@ -674,7 +777,15 @@ _PREVIEW_HTML = r"""<!doctype html>
       }
     });
 
-    loadProtocol().catch((e) => { $("#script-pill").textContent = "Script error: " + e.message; });
+    (async () => {
+      try {
+        await loadProtocol();
+        await startSession({ silentAutoplay: true });
+      } catch (e) {
+        showErr(e.message);
+        $("#script-pill").textContent = "Script error: " + e.message;
+      }
+    })();
   })();
   </script>
 </body>

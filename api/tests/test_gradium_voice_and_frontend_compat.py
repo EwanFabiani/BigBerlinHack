@@ -311,13 +311,25 @@ def test_dynamic_script_parallel_raw_doc_and_preend_shortcuts(client: TestClient
     assert len(pdata["blocks"]) == 7
     assert pdata["blocks"][0]["exit_condition"]
 
-    # 2. Preview HTML page serves cleanly with Pre-End shortcut UI & valid preview email
+    # 2. Preview HTML page serves cleanly with immediately enabled input, sample buttons & root redirect
     preview = client.get("/preview/voice")
     assert preview.status_code == 200
     assert "Gradium Onboarding Interview Preview" in preview.text
     assert "Pre-End" in preview.text
     assert "@brandhome.local" not in preview.text
     assert "formatApiError" in preview.text
+    assert 'textarea id="answer-input" placeholder=' in preview.text
+    assert "Write Concrete Sample" in preview.text
+    assert "Write &amp; Send Sample Turn" in preview.text
+
+    monkeypatch = pytest.MonkeyPatch()
+    monkeypatch.setenv("VOICE_PREVIEW_DEFAULT_ROOT", "1")
+    try:
+        redir = client.get("/", follow_redirects=False)
+        assert redir.status_code == 307
+        assert redir.headers.get("location") == "/preview/voice"
+    finally:
+        monkeypatch.undo()
 
     preview_email = "preview_founder@brandhome.dev"
     reg_prev = client.post(
