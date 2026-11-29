@@ -20,6 +20,11 @@ class Settings(BaseSettings):
 
     gemini_api_key: str = ""
     tavily_api_key: str = ""
+    gradium_api_key: str = ""
+    gradium_base_url: str = "https://eu.api.gradium.ai/api/"
+    gradium_voice_id: str = ""
+    gradium_sandbox_fallback: bool = True
+    voice_interview_budget_sec: int = 300
     cors_origins: str = (
         "http://localhost:5173,http://127.0.0.1:5173,"
         "http://localhost:8000,http://127.0.0.1:8000"

@@ -4,15 +4,32 @@ import logging
 import re
 import socket
 from collections import Counter
+from datetime import UTC
 from typing import Annotated, Any
 from urllib.parse import urlparse
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import httpx
-from fastapi import APIRouter, Depends, Header, HTTPException, Response, status
+from fastapi import (
+    APIRouter,
+    Body,
+    Depends,
+    Header,
+    HTTPException,
+    Response,
+    WebSocket,
+    WebSocketDisconnect,
+    status,
+)
 from sqlmodel import col, select
 
-from app.auth import CurrentCompany, DbSession, generate_employee_token, verify_step_up_token
+from app.auth import (
+    CurrentCompany,
+    DbSession,
+    decode_admin_token,
+    generate_employee_token,
+    verify_step_up_token,
+)
 from app.brandpipe.config import Settings as BrandpipeSettings
 from app.brandpipe.pipeline import (
     load_catalog,
@@ -26,12 +43,28 @@ from app.brandpipe.sorter import sort_brand_candidates
 from app.brandpipe.stage3_deviation import update_slider_score
 from app.brandpipe.stage4_render import render_brand_board_html, resolve_active_dna
 from app.config import get_settings
+from app.db import get_session
+from app.gradium_voice import (
+    COMPLETION_SPEECH,
+    VOICE_BLOCKS,
+    GradiumVoiceAdapter,
+    GradiumVoiceError,
+    advance_interview_state,
+    build_interview_raw,
+    decode_audio_b64,
+    encode_wav_b64,
+    get_gradium_adapter,
+    interview_raw_to_text,
+    parse_json_list,
+    protocol_metadata,
+)
 from app.models import (
     BrandChangeRequest,
     CompanyBrand,
     CompanyLogo,
     CompanyPassword,
     Employee,
+    VoiceOnboardingSession,
     utc_now,
 )
 from app.onboarding import build_employee_onboarding
@@ -57,6 +90,10 @@ from app.schemas import (
     EmployeeCreateRequest,
     EmployeeListItemResponse,
     LogoCreateRequest,
+    VoiceSessionStartRequest,
+    VoiceSessionStartResponse,
+    VoiceTurnRequest,
+    VoiceTurnResponse,
 )
 
 router = APIRouter(prefix="/api/v1/admin", tags=["Admin Management"])
@@ -231,8 +268,16 @@ def patch_brand(
             detail="Brand configuration not found. Create it first with PUT /api/v1/admin/brand",
         )
 
-    for field, value in payload.model_dump(exclude_unset=True).items():
+    updates = payload.model_dump(exclude_unset=True)
+    brand_dna_patch = updates.pop("brand_dna", None)
+    for field, value in updates.items():
         setattr(brand, field, value)
+
+    if isinstance(brand_dna_patch, dict):
+        current_dna = json.loads(brand.brand_dna_json) if (brand.brand_dna_json or "").strip() else {}
+        current_dna.update(brand_dna_patch)
+        brand.brand_dna_json = json.dumps(current_dna, ensure_ascii=False)
+
     brand.version = (brand.version or 1) + 1
     brand.updated_at = utc_now()
 
@@ -260,30 +305,26 @@ def get_brand(
     return AdminBrandResponse.model_validate(brand)
 
 
-@router.post(
-    "/brand/onboard",
-    response_model=BrandOnboardResponse,
-    status_code=status.HTTP_200_OK,
-)
-def onboard_brand(
-    payload: BrandOnboardRequest,
-    current_company: CurrentCompany,
+def _execute_brand_onboard(
+    *,
+    raw_text: str,
+    fixture_id: str | None,
+    working_name: str | None,
+    sector_override: str | None,
+    slider_value: int | None,
+    publish: bool,
+    company_id: UUID,
     session: DbSession,
 ) -> BrandOnboardResponse:
-    if not payload.fixture_id and not payload.raw_text.strip():
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Provide either fixture_id or non-empty raw_text.",
-        )
-
     app_settings = get_settings()
     bp_settings = BrandpipeSettings(gemini_api_key=app_settings.gemini_api_key)
 
     try:
         state = run_first_pass(
-            raw_text=payload.raw_text,
+            raw_text=raw_text,
             settings=bp_settings,
-            fixture_id=payload.fixture_id,
+            fixture_id=fixture_id,
+            allow_offline_synth=True,
         )
     except (ValueError, RuntimeError) as exc:
         raise HTTPException(
@@ -292,15 +333,15 @@ def onboard_brand(
         ) from exc
 
     overrides: dict[str, str] = {}
-    if payload.working_name and payload.working_name.strip():
-        overrides["working_name"] = payload.working_name.strip()
-    if payload.sector_override and payload.sector_override.strip():
-        overrides["inferred_sector"] = payload.sector_override.strip()
+    if working_name and working_name.strip():
+        overrides["working_name"] = working_name.strip()
+    if sector_override and sector_override.strip():
+        overrides["inferred_sector"] = sector_override.strip()
     if overrides:
         state = rerun_with_overrides(state, overrides, settings=bp_settings)
 
-    if payload.slider_value is not None:
-        state = update_slider(state, payload.slider_value)
+    if slider_value is not None:
+        state = update_slider(state, slider_value)
 
     candidates: list[dict[str, Any]] = [
         {"kind": "belief", "value": b.claim, "source": b.source_ref}
@@ -328,7 +369,7 @@ def onboard_brand(
     board_html = render_state_board(state, settings=bp_settings)
 
     brand_record: CompanyBrand | None = None
-    if payload.publish:
+    if publish:
         font_str = _font_display_from_dna(state.active_dna.font_pairing_id, bp_settings)
         values_str = "; ".join(b.claim for b in state.active_dna.belief_pillars)
         claims_str = "; ".join(
@@ -348,10 +389,10 @@ def onboard_brand(
         )
         dna_json = state.active_dna.model_dump_json()
 
-        brand_record = session.get(CompanyBrand, current_company.id)
+        brand_record = session.get(CompanyBrand, company_id)
         if brand_record is None:
             brand_record = CompanyBrand(
-                company_id=current_company.id,
+                company_id=company_id,
                 name=state.active_dna.brand_name,
                 font=font_str,
                 primary_color=state.active_dna.palette.primary,
@@ -395,8 +436,47 @@ def onboard_brand(
         scores=state.scores.model_dump(mode="json"),
         quarantined_items=sort_res["quarantined"],
         board_html=board_html,
-        saved=payload.publish,
+        saved=publish,
         brand=AdminBrandResponse.model_validate(brand_record) if brand_record is not None else None,
+    )
+
+
+@router.post(
+    "/brand/onboard",
+    response_model=BrandOnboardResponse,
+    status_code=status.HTTP_200_OK,
+)
+def onboard_brand(
+    payload: BrandOnboardRequest,
+    current_company: CurrentCompany,
+    session: DbSession,
+) -> BrandOnboardResponse:
+    raw_body = (payload.raw_text or payload.text or "").strip()
+    if payload.turns:
+        raw_body = json.dumps(
+            build_interview_raw(
+                session_id=payload.session_id or f"onboard-{uuid4().hex[:8]}",
+                duration_sec=payload.duration_sec or 300,
+                turns=payload.turns,
+                timeouts_or_skips=payload.timeouts_or_skips,
+            ),
+            ensure_ascii=False,
+        )
+    if not payload.fixture_id and not raw_body:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Provide either fixture_id, turns, or non-empty raw_text/text.",
+        )
+
+    return _execute_brand_onboard(
+        raw_text=raw_body,
+        fixture_id=payload.fixture_id,
+        working_name=payload.working_name,
+        sector_override=payload.sector_override,
+        slider_value=payload.slider_value,
+        publish=payload.publish,
+        company_id=current_company.id,
+        session=session,
     )
 
 
@@ -1067,3 +1147,373 @@ def update_dimension(
     session.add(brand)
     session.commit()
     return DimensionUpdateResponse(applied=True, version=brand.version, value=payload.new_value)
+
+
+# --- 5-Minute Automated Gradium Voice Onboarding ---
+
+
+def _voice_elapsed_sec(voice_sess: VoiceOnboardingSession, override: int | None = None) -> int:
+    if override is not None:
+        return max(0, int(override))
+    started = voice_sess.started_at
+    if started.tzinfo is None:
+        started = started.replace(tzinfo=UTC)
+    return max(0, int((utc_now() - started).total_seconds()))
+
+
+def _get_voice_session_for_company(
+    session_id: str,
+    company_id: UUID,
+    session: DbSession,
+) -> VoiceOnboardingSession:
+    voice_sess = session.exec(
+        select(VoiceOnboardingSession).where(
+            VoiceOnboardingSession.session_id == session_id,
+            VoiceOnboardingSession.company_id == company_id,
+        )
+    ).first()
+    if voice_sess is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Voice onboarding session not found",
+        )
+    return voice_sess
+
+
+async def _handle_voice_turn(
+    *,
+    voice_sess: VoiceOnboardingSession,
+    payload: VoiceTurnRequest,
+    gradium: GradiumVoiceAdapter,
+    session: DbSession,
+) -> VoiceTurnResponse:
+    if voice_sess.status == "completed":
+        turns = parse_json_list(voice_sess.turns_json)
+        skips = [str(x) for x in parse_json_list(voice_sess.timeouts_or_skips_json)]
+        elapsed = _voice_elapsed_sec(voice_sess, payload.elapsed_sec)
+        raw_obj = build_interview_raw(
+            session_id=voice_sess.session_id,
+            duration_sec=elapsed,
+            turns=turns,
+            timeouts_or_skips=skips,
+        )
+        wav_bytes, is_live = await gradium.synthesize_wav(
+            COMPLETION_SPEECH, voice_id=voice_sess.voice_id or None
+        )
+        return VoiceTurnResponse(
+            session_id=voice_sess.session_id,
+            done=True,
+            status="completed",
+            remaining_sec=0,
+            current_block_id=None,
+            block_index=len(VOICE_BLOCKS),
+            total_blocks=len(VOICE_BLOCKS),
+            user_transcript="",
+            action="complete",
+            agent_text=COMPLETION_SPEECH,
+            agent_audio_wav_b64=encode_wav_b64(wav_bytes),
+            gradium_live=is_live,
+            interview_raw=raw_obj,
+            onboard_result=None,
+        )
+
+    user_text = (payload.transcript or "").strip()
+    if not payload.skip and payload.audio_b64 and not user_text:
+        try:
+            audio_bytes = decode_audio_b64(payload.audio_b64)
+            user_text, _ = await gradium.transcribe_audio(
+                audio_bytes, audio_format=payload.audio_format
+            )
+        except (ValueError, GradiumVoiceError) as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=str(exc),
+            ) from exc
+
+    elapsed = _voice_elapsed_sec(voice_sess, payload.elapsed_sec)
+    turns = parse_json_list(voice_sess.turns_json)
+    skips = [str(x) for x in parse_json_list(voice_sess.timeouts_or_skips_json)]
+
+    transition = advance_interview_state(
+        current_block_idx=voice_sess.current_block_idx,
+        probed_current_block=voice_sess.probed_current_block,
+        turns=turns,
+        timeouts_or_skips=skips,
+        total_time_budget_sec=voice_sess.total_time_budget_sec,
+        elapsed_sec=elapsed,
+        user_transcript=user_text,
+        skip=payload.skip,
+    )
+
+    voice_sess.current_block_idx = transition["next_block_idx"]
+    voice_sess.probed_current_block = transition["probed_current_block"]
+    voice_sess.turns_json = json.dumps(transition["turns"], ensure_ascii=False)
+    voice_sess.timeouts_or_skips_json = json.dumps(
+        transition["timeouts_or_skips"], ensure_ascii=False
+    )
+    voice_sess.status = "completed" if transition["done"] else "active"
+    voice_sess.updated_at = utc_now()
+    session.add(voice_sess)
+    session.commit()
+    session.refresh(voice_sess)
+
+    wav_bytes, is_live = await gradium.synthesize_wav(
+        transition["agent_text"], voice_id=voice_sess.voice_id or None
+    )
+
+    interview_raw: dict[str, Any] | None = None
+    onboard_result: BrandOnboardResponse | None = None
+    if transition["done"]:
+        interview_raw = build_interview_raw(
+            session_id=voice_sess.session_id,
+            duration_sec=max(1, elapsed),
+            turns=transition["turns"],
+            timeouts_or_skips=transition["timeouts_or_skips"],
+        )
+        raw_text = interview_raw_to_text(interview_raw)
+        if raw_text:
+            onboard_result = _execute_brand_onboard(
+                raw_text=json.dumps(interview_raw, ensure_ascii=False),
+                fixture_id=None,
+                working_name=None,
+                sector_override=None,
+                slider_value=None,
+                publish=payload.auto_publish,
+                company_id=voice_sess.company_id,
+                session=session,
+            )
+
+    next_idx = int(voice_sess.current_block_idx)
+    cur_block_id = VOICE_BLOCKS[next_idx].id if next_idx < len(VOICE_BLOCKS) else None
+    remaining = max(0, voice_sess.total_time_budget_sec - elapsed) if not transition["done"] else 0
+
+    return VoiceTurnResponse(
+        session_id=voice_sess.session_id,
+        done=bool(transition["done"]),
+        status=voice_sess.status,
+        remaining_sec=remaining,
+        current_block_id=cur_block_id,
+        block_index=min(next_idx, len(VOICE_BLOCKS)),
+        total_blocks=len(VOICE_BLOCKS),
+        user_transcript=user_text,
+        action=transition["action"],
+        agent_text=transition["agent_text"],
+        agent_audio_wav_b64=encode_wav_b64(wav_bytes),
+        gradium_live=is_live,
+        interview_raw=interview_raw,
+        onboard_result=onboard_result,
+    )
+
+
+@router.get(
+    "/brand/voice/protocol",
+    status_code=status.HTTP_200_OK,
+)
+def get_voice_protocol(
+    gradium: Annotated[GradiumVoiceAdapter, Depends(get_gradium_adapter)],
+) -> dict[str, Any]:
+    return protocol_metadata(gradium_configured=gradium.is_configured)
+
+
+@router.post(
+    "/brand/voice/sessions",
+    response_model=VoiceSessionStartResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def start_voice_onboarding(
+    current_company: CurrentCompany,
+    session: DbSession,
+    gradium: Annotated[GradiumVoiceAdapter, Depends(get_gradium_adapter)],
+    payload: Annotated[VoiceSessionStartRequest | None, Body()] = None,
+) -> VoiceSessionStartResponse:
+    settings = get_settings()
+    budget = (
+        payload.duration_budget_sec
+        if payload is not None
+        else settings.voice_interview_budget_sec
+    )
+    voice_id = (payload.voice_id if payload and payload.voice_id else settings.gradium_voice_id).strip()
+    sess_id = f"voice-{uuid4().hex[:12]}"
+    first_block = VOICE_BLOCKS[0]
+
+    voice_sess = VoiceOnboardingSession(
+        session_id=sess_id,
+        company_id=current_company.id,
+        status="active",
+        total_time_budget_sec=budget,
+        current_block_idx=0,
+        probed_current_block=False,
+        turns_json="[]",
+        timeouts_or_skips_json="[]",
+        voice_id=voice_id,
+    )
+    session.add(voice_sess)
+    session.commit()
+    session.refresh(voice_sess)
+
+    wav_bytes, is_live = await gradium.synthesize_wav(
+        first_block.spoken_prompt, voice_id=voice_id or None
+    )
+    return VoiceSessionStartResponse(
+        session_id=sess_id,
+        status="active",
+        total_time_budget_sec=budget,
+        remaining_sec=budget,
+        current_block_id=first_block.id,
+        block_index=0,
+        total_blocks=len(VOICE_BLOCKS),
+        agent_text=first_block.spoken_prompt,
+        agent_audio_wav_b64=encode_wav_b64(wav_bytes),
+        gradium_live=is_live,
+    )
+
+
+@router.post(
+    "/brand/voice/sessions/{session_id}/turn",
+    response_model=VoiceTurnResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def submit_voice_turn(
+    session_id: str,
+    payload: VoiceTurnRequest,
+    current_company: CurrentCompany,
+    session: DbSession,
+    gradium: Annotated[GradiumVoiceAdapter, Depends(get_gradium_adapter)],
+) -> VoiceTurnResponse:
+    voice_sess = _get_voice_session_for_company(session_id, current_company.id, session)
+    return await _handle_voice_turn(
+        voice_sess=voice_sess,
+        payload=payload,
+        gradium=gradium,
+        session=session,
+    )
+
+
+@router.post(
+    "/brand/voice/sessions/{session_id}/finish",
+    response_model=VoiceTurnResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def finish_voice_onboarding(
+    session_id: str,
+    current_company: CurrentCompany,
+    session: DbSession,
+    gradium: Annotated[GradiumVoiceAdapter, Depends(get_gradium_adapter)],
+    auto_publish: bool = True,
+) -> VoiceTurnResponse:
+    voice_sess = _get_voice_session_for_company(session_id, current_company.id, session)
+    turns = parse_json_list(voice_sess.turns_json)
+    skips = [str(x) for x in parse_json_list(voice_sess.timeouts_or_skips_json)]
+    for idx in range(voice_sess.current_block_idx, len(VOICE_BLOCKS)):
+        bid = VOICE_BLOCKS[idx].id
+        if bid not in skips:
+            skips.append(bid)
+
+    elapsed = max(1, _voice_elapsed_sec(voice_sess))
+    voice_sess.current_block_idx = len(VOICE_BLOCKS)
+    voice_sess.probed_current_block = False
+    voice_sess.timeouts_or_skips_json = json.dumps(skips, ensure_ascii=False)
+    voice_sess.status = "completed"
+    voice_sess.updated_at = utc_now()
+    session.add(voice_sess)
+    session.commit()
+
+    interview_raw = build_interview_raw(
+        session_id=voice_sess.session_id,
+        duration_sec=elapsed,
+        turns=turns,
+        timeouts_or_skips=skips,
+    )
+    raw_text = interview_raw_to_text(interview_raw)
+    onboard_result: BrandOnboardResponse | None = None
+    if raw_text:
+        onboard_result = _execute_brand_onboard(
+            raw_text=json.dumps(interview_raw, ensure_ascii=False),
+            fixture_id=None,
+            working_name=None,
+            sector_override=None,
+            slider_value=None,
+            publish=auto_publish,
+            company_id=voice_sess.company_id,
+            session=session,
+        )
+
+    wav_bytes, is_live = await gradium.synthesize_wav(
+        COMPLETION_SPEECH, voice_id=voice_sess.voice_id or None
+    )
+    return VoiceTurnResponse(
+        session_id=voice_sess.session_id,
+        done=True,
+        status="completed",
+        remaining_sec=0,
+        current_block_id=None,
+        block_index=len(VOICE_BLOCKS),
+        total_blocks=len(VOICE_BLOCKS),
+        user_transcript="",
+        action="complete",
+        agent_text=COMPLETION_SPEECH,
+        agent_audio_wav_b64=encode_wav_b64(wav_bytes),
+        gradium_live=is_live,
+        interview_raw=interview_raw,
+        onboard_result=onboard_result,
+    )
+
+
+@router.websocket("/brand/voice/ws/{session_id}")
+async def voice_onboarding_ws(websocket: WebSocket, session_id: str) -> None:
+    token = websocket.query_params.get("token", "").strip()
+    if not token:
+        auth_hdr = websocket.headers.get("authorization", "")
+        if auth_hdr.lower().startswith("bearer "):
+            token = auth_hdr[7:].strip()
+
+    db_gen = get_session()
+    db_sess = next(db_gen)
+    try:
+        try:
+            company = decode_admin_token(token, db_sess)
+            voice_sess = _get_voice_session_for_company(session_id, company.id, db_sess)
+        except HTTPException:
+            await websocket.close(code=4401)
+            return
+
+        await websocket.accept()
+        gradium = get_gradium_adapter()
+        while True:
+            try:
+                msg = await websocket.receive_json()
+            except WebSocketDisconnect:
+                break
+
+            msg_type = str(msg.get("type") or "text").lower()
+            if msg_type == "finish":
+                res = await finish_voice_onboarding(
+                    session_id=session_id,
+                    current_company=company,
+                    session=db_sess,
+                    gradium=gradium,
+                    auto_publish=bool(msg.get("auto_publish", True)),
+                )
+                await websocket.send_json({"type": "completed", **res.model_dump(mode="json")})
+                break
+
+            turn_req = VoiceTurnRequest(
+                audio_b64=msg.get("audio_b64"),
+                audio_format=str(msg.get("audio_format") or "wav"),
+                transcript=str(msg.get("transcript") or ""),
+                skip=bool(msg.get("skip", False) or msg_type == "skip"),
+                elapsed_sec=msg.get("elapsed_sec"),
+                auto_publish=bool(msg.get("auto_publish", True)),
+            )
+            res = await _handle_voice_turn(
+                voice_sess=voice_sess,
+                payload=turn_req,
+                gradium=gradium,
+                session=db_sess,
+            )
+            event_type = "completed" if res.done else "agent_turn"
+            await websocket.send_json({"type": event_type, **res.model_dump(mode="json")})
+            if res.done:
+                break
+    finally:
+        db_gen.close()

@@ -195,3 +195,39 @@ class TwoFactorChallenge(SQLModel, table=True):
         default_factory=utc_now,
         sa_column=Column(DateTime(timezone=True), nullable=False),
     )
+
+
+class VoiceOnboardingSession(SQLModel, table=True):
+    __tablename__ = "voice_onboarding_sessions"
+
+    id: UUID = Field(
+        default_factory=uuid4,
+        sa_column=Column(Uuid(as_uuid=True), primary_key=True, nullable=False),
+    )
+    session_id: str = Field(index=True, unique=True, max_length=64, nullable=False)
+    company_id: UUID = Field(
+        sa_column=Column(
+            Uuid(as_uuid=True),
+            ForeignKey("company_accounts.id", ondelete="CASCADE"),
+            index=True,
+            nullable=False,
+        )
+    )
+    status: str = Field(default="active", max_length=32, nullable=False)
+    total_time_budget_sec: int = Field(default=300, nullable=False)
+    current_block_idx: int = Field(default=0, nullable=False)
+    probed_current_block: bool = Field(
+        default=False,
+        sa_column=Column(Boolean, nullable=False, server_default="false"),
+    )
+    turns_json: str = Field(default="[]", sa_column=Column(Text, nullable=False))
+    timeouts_or_skips_json: str = Field(default="[]", sa_column=Column(Text, nullable=False))
+    voice_id: str = Field(default="", max_length=128, nullable=False)
+    started_at: datetime = Field(
+        default_factory=utc_now,
+        sa_column=Column(DateTime(timezone=True), nullable=False),
+    )
+    updated_at: datetime = Field(
+        default_factory=utc_now,
+        sa_column=Column(DateTime(timezone=True), nullable=False),
+    )

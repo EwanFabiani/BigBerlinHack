@@ -19,6 +19,8 @@ from app.brandpipe.schemas import (
     DemoFixture,
     DesignCatalog,
     DeviationReport,
+    GroundedBelief,
+    NormalizedInput,
     SectorBaselineCorpus,
     TradeoffReport,
 )
@@ -76,11 +78,119 @@ def _write_json(path: Path, model: BaseModel) -> None:
     path.write_text(model.model_dump_json(indent=2), encoding="utf-8")
 
 
+def _offline_synth_from_input(
+    norm_input: NormalizedInput,
+    *,
+    run_id: str,
+    fixtures: dict[str, DemoFixture],
+) -> tuple[CompanyProfile, BrandAnchorSet]:
+    """Build deterministic quote-grounded profile and anchors from raw text/interview when Gemini key is unset."""
+    text = norm_input.raw_text
+    low = text.lower()
+    if any(k in low for k in ("bread", "bakery", "bäckerei", "sourdough", "flour", "oven", "pastry")):
+        sector = "baeckerei_meisterbetriebe"
+        base_fixture = fixtures.get("baeckerei") or next(iter(fixtures.values()))
+    elif any(k in low for k in ("patient", "clinic", "medical", "diagnostic", "hospital", "health")):
+        sector = "healthtech"
+        base_fixture = fixtures.get("devtools") or next(iter(fixtures.values()))
+    elif any(k in low for k in ("api", "sdk", "developer", "deploy", "ci", "code", "pipeline", "latency")):
+        sector = "b2b_devtools"
+        base_fixture = fixtures.get("devtools") or next(iter(fixtures.values()))
+    else:
+        sector = "bigtech_startup"
+        base_fixture = fixtures.get("devtools") or next(iter(fixtures.values()))
+
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    by_block: dict[str, str] = {}
+    plain_lines: list[str] = []
+    for ln in lines:
+        if ln.startswith("[") and "]" in ln:
+            bid = ln[1 : ln.index("]")].strip()
+            body = ln[ln.index("]") + 1 :].strip()
+            if body.startswith("(") and ")" in body:
+                body = body[body.index(")") + 1 :].strip()
+            if body:
+                by_block.setdefault(bid, body)
+                plain_lines.append(body)
+        else:
+            plain_lines.append(ln)
+
+    b1 = by_block.get("B1_VALUE_AND_MECHANIC") or (plain_lines[0] if plain_lines else text[:200])
+    b2 = by_block.get("B2_TARGET_AND_TRIGGER") or (
+        plain_lines[1] if len(plain_lines) > 1 else "Operational buyers needing verifiable quality"
+    )
+    b3 = by_block.get("B3_INTERNAL_PROCEDURE") or b1
+    b4 = by_block.get("B4_DELIBERATE_REFUSALS") or (
+        plain_lines[2] if len(plain_lines) > 2 else "Never compromise quality for shortcuts"
+    )
+    b5 = by_block.get("B5_REAL_PROOF_AND_TRADEOFF") or b3
+    b7 = by_block.get("B7_META_AND_WRAP") or ""
+
+    working_name = "FounderBrand"
+    if b7:
+        tokens = [t.strip(".,!?:;\"'") for t in b7.split() if t.strip(".,!?:;\"'")]
+        cap_candidates = [t for t in tokens if len(t) >= 3 and t[0].isupper() and t.lower() not in {"we", "our", "last", "yes", "no"}]
+        if cap_candidates:
+            working_name = cap_candidates[0][:40]
+
+    beliefs = [
+        GroundedBelief(
+            claim=b3[:140],
+            source_ref="B3_INTERNAL_PROCEDURE" if "B3_INTERNAL_PROCEDURE" in by_block else "input:line_1",
+            verbatim_quote=b3[:220],
+            confidence="high",
+            quote_verified=True,
+            belief_category="craft",
+        ),
+        GroundedBelief(
+            claim=b5[:140],
+            source_ref="B5_REAL_PROOF_AND_TRADEOFF" if "B5_REAL_PROOF_AND_TRADEOFF" in by_block else "input:line_2",
+            verbatim_quote=b5[:220],
+            confidence="medium",
+            quote_verified=True,
+            belief_category="proof",
+        ),
+    ]
+
+    profile = CompanyProfile(
+        run_id=run_id,
+        input_hash=norm_input.input_hash,
+        inferred_sector=sector,
+        sector_confidence=0.72,
+        target_group=b2[:180],
+        working_name=working_name,
+        product_core_value=b1[:240],
+        switching_trigger=b2[:180],
+        operational_beliefs=beliefs,
+        non_negotiable_refusals=[b4[:140]],
+        tone_signals=["direct", "grounded", "evidence-first"],
+        low_confidence_assumptions=[],
+    )
+
+    patched_anchors = []
+    for anchor in base_fixture.anchors.anchors:
+        patched_anchors.append(
+            anchor.model_copy(
+                update={
+                    "brand_name": working_name,
+                    "tagline": b1[:90],
+                    "positioning_statement": f"{working_name}: {b1[:180]}",
+                    "belief_pillars": beliefs,
+                    "exemplars": [],
+                }
+            )
+        )
+    anchors = BrandAnchorSet(run_id=run_id, sector_id=sector, anchors=patched_anchors)
+    return profile, anchors
+
+
 def run_first_pass(
     raw_text: str,
     settings: Settings | None = None,
     client: GeminiClient | None = None,
     fixture_id: str | None = None,
+    *,
+    allow_offline_synth: bool = False,
 ) -> PipelineRunState:
     """Execute Stages 1->2->3->4 in one pass with zero mandatory dialogue."""
     cfg = settings or Settings()
@@ -103,12 +213,23 @@ def run_first_pass(
         is_offline = True
     else:
         llm = client or GeminiClient(cfg)
-        if not llm.has_api_key():
-            raise RuntimeError("GEMINI_API_KEY is not configured for Live Mode.")
         norm_input = normalize_input(raw_text, max_tokens=cfg.max_input_tokens)
-        profile = extract_profile(norm_input, run_id=run_id, client=llm, run_dir=run_dir)
-        anchors = synthesize_anchors(profile, corpus, catalog, client=llm, run_dir=run_dir)
-        is_offline = False
+        if not llm.has_api_key():
+            if not allow_offline_synth:
+                raise RuntimeError("GEMINI_API_KEY is not configured for Live Mode.")
+            fixtures = load_fixtures(cfg.data_dir)
+            profile, anchors = _offline_synth_from_input(
+                norm_input,
+                run_id=run_id,
+                fixtures=fixtures,
+            )
+            _write_json(run_dir / "01_profile.json", profile)
+            _write_json(run_dir / "02_brand_anchors.json", anchors)
+            is_offline = True
+        else:
+            profile = extract_profile(norm_input, run_id=run_id, client=llm, run_dir=run_dir)
+            anchors = synthesize_anchors(profile, corpus, catalog, client=llm, run_dir=run_dir)
+            is_offline = False
 
     scores = score_anchors(
         anchors=anchors,

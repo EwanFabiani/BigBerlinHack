@@ -1,18 +1,19 @@
 # BigBerlinHack — Unified Architecture & Two-Branch Build Strategy
 
-* **Last updated:** 2026-11-29 03:38 CET
+* **Last updated:** 2026-11-29 04:43 CET
 * **Track:** Living Brand & Design System (Home + Proactive Onboarding + Brand in Action)
 * **Core Thesis:** Scale leadership's brand judgment into **80% of everyday company workflows** (deterministic guardrails & automatic verification) while preserving **20% builder creativity** (controlled deviation + bottom-up promotion).
-* **Scope Guard:** Two laptops only (`sync/backend` + `sync/frontend`), integrating existing repo modules. **No live Gradium voice/mic integration**—Module 1 ingests `00_interview_raw.json`, plain transcripts, or READMEs.
+* **Essential Onboarding Feature:** **5-Minute (`300s` default) Automated Gradium Voice Onboarding Agent** (`/api/v1/admin/brand/voice/*`) + text/README/`00_interview_raw.json` + `Brandit` URL crawler.
 
 ---
 
 ## 1. North-Star Architecture (Whiteboard Modules `1–6` + Tech Partners + Track Loops)
 
 ```text
-[Module 1: Onboarding Input]                    [Module 1.5: Auto Crawling]
-Transcript / 00_interview_raw.json / README     Brandit URL/CSS/SVG Extractor
-+ Vonage 2FA Sign-Up/Login (No Live Mic)        Tavily Web/Review Discovery
+[Module 1: 5-Min Gradium Voice Agent]           [Module 1.5: Auto Crawling]
+POST/WS /admin/brand/voice/* (300s default)     Brandit URL/CSS/SVG Extractor
+OR Transcript / 00_interview_raw.json / README  Tavily Web/Review Discovery
++ Vonage 2FA Sign-Up/Login & Approval
                  │                                            │
                  └──────────────────┬─────────────────────────┘
                                     ▼
@@ -49,7 +50,7 @@ Transcript / 00_interview_raw.json / README     Brandit URL/CSS/SVG Extractor
 
 | Whiteboard Module | Partners | Function & Track-Winning Upgrade |
 |---|---|---|
-| **1. Onboarding Input** | `Vonage` | Plain text, README, or `00_interview_raw.json` upload (per `voice_onboarding_protocol.md`) + `Vonage Verify v2` 2FA-protected Admin login/step-up approval. **No live voice/mic UI.** |
+| **1. Onboarding Input** | `Gradium`, `Vonage` | **Essential Feature:** 5-minute (`300s` default) automated **Gradium** realtime voice interviewer (STT + TTS + anti-buzzword probe across 7 blocks in `voice_onboarding_protocol.md`) auto-publishing to `BrandDNA`, plus plain-text/README upload & `Vonage Verify v2` 2FA. |
 | **1.5 Auto Crawling** | `Tavily` | `brandit-onboarding/` extracts existing site CSS/SVG/logos; `Tavily` discovers press/product/review footprint without inventing unverified claims. |
 | **2. Brand DNA & Sorter** | `DeepMind` | `brandpipe` converts non-branding facts into quote-backed `01_profile.json` + `brand_dna.json` (`1.0σ–2.0σ` green-zone slider + WCAG AA). **Inbound Shortcut Sorter** quarantines one-off CSS/copy mistakes; adds `1–2` contrastive `exemplars` (`good_example`, `anti_example`, `why_it_works`, `<300 tokens`). |
 | **3. Storage & Playbook** | `Vonage`, `DeepMind` | Central `api/` stores `CompanyBrand` (**Decision 3A:** embeds `brand_dna` + `exemplars` alongside auto-synced flat fields, `dimensions`, logos, and OCC `version`); compiles **how/why/when** Playbook rules by `task_type` and company maturity. |
@@ -115,11 +116,16 @@ Sync branches: **`sync/backend`** $\leftrightarrow$ **`sync/frontend`** (both li
 ## 5. `⚑ DECISIONS` Status (All Wave 1 Decisions Locked & Shipped)
 
 * **#1 Locked (`1A`):** `Vonage Verify v2` via direct async `httpx` REST (`api/app/vonage_2fa.py`) with 0 new dependencies + `DEMO_2FA_BYPASS` sandbox fallback (`123456`).
-* **#2 Locked:** No live Gradium voice integration; existing repo modules + DeepMind Gemini + Tavily + Aikido hardening shipped.
+* **#2 Updated (Gradium Re-enabled):** **5-Minute Automated Gradium Voice Agent** (`api/app/gradium_voice.py`, `gradium==0.6.5`) is the essential onboarding feature (`300s` default), paired with offline WAV/transcript fallback when `GRADIUM_API_KEY` is unset.
 * **#3 Locked (`3A`):** `BrandDNA` + `<=2` contrastive `exemplars` embedded directly inside `CompanyBrand` with auto-synced flat fields.
-* **#4 Locked & Complete:** Wave 1 parallel backend sprint (`B1`, `B2`, `B3`) implemented, cross-service E2E verified, and pushed to `origin/sync/backend`.
+* **#4 Locked & Complete:** Wave 1 parallel backend sprint (`B1`, `B2`, `B3`) + Gradium 5-min voice + Frontend compat bridges shipped on `origin/sync/backend`.
 * **Additional Backend Endpoints Live for `sync/frontend`:**
-  * `POST /api/v1/auth/2fa/enroll` (auth required) `{destination}` — enrolls account for login & positioning-approval 2FA.
-  * `POST /api/v1/admin/brand/onboard` `{raw_text?, fixture_id?, working_name?, sector_override?, slider_value?, publish?}` — returns `{run_id, profile, brand_dna, scores, quarantined_items, board_html, saved, brand}`.
-  * `POST /api/v1/admin/brand/slider` `{slider_value, publish?}` — `<50ms` deterministic re-score & board HTML update.
-  * `POST /api/webhooks/company-app?run_cycle=true|false` on **`:8002`** — GitHub Release / Slack / generic webhook intake with HMAC (`X-Webhook-Secret` or `X-Hub-Signature-256`).
+  * **5-Min Gradium Voice Onboarding:**
+    * `GET /api/v1/admin/brand/voice/protocol` $\to$ `{default_duration_budget_sec: 300, gradium_configured, blocks[]}`
+    * `POST /api/v1/admin/brand/voice/sessions` (`{duration_budget_sec?: 300, voice_id?}`) $\to$ `{session_id, remaining_sec: 300, current_block_id, agent_text, agent_audio_wav_b64, gradium_live}`
+    * `POST /api/v1/admin/brand/voice/sessions/{session_id}/turn` (`{audio_b64?, audio_format?, transcript?, skip?, auto_publish?}`) $\to$ `{done, remaining_sec, action: "advance"|"probe"|"complete", user_transcript, agent_text, agent_audio_wav_b64, interview_raw?, onboard_result?}`
+    * `POST /api/v1/admin/brand/voice/sessions/{session_id}/finish` $\to$ finalizes early & auto-generates `BrandDNA` + `CompanyBrand`
+    * `WS /api/v1/admin/brand/voice/ws/{session_id}?token=<admin_jwt>` $\to$ realtime bidirectional turn/audio streaming
+  * `POST /api/v1/auth/2fa/enroll` (auth required, empty body defaults to account email) & `POST /api/v1/auth/login` (`otp` or `step_up_token` both accepted).
+  * `POST /api/v1/admin/brand/onboard` accepts `raw_text`, `text`, `turns` (`00_interview_raw.json`), or `fixture_id`.
+  * `POST /api/v1/employee/verify` accepts `content` or `output`; returns both `human_review_required` and `human_review_needed`.

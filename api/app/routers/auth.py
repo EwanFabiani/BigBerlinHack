@@ -1,9 +1,9 @@
 from datetime import UTC, timedelta
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Body, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
-from sqlmodel import or_, select
+from sqlmodel import col, or_, select
 
 from app.auth import (
     CurrentCompany,
@@ -94,7 +94,11 @@ def register_company(payload: RegisterRequest, session: DbSession) -> RegisterRe
     response_model=LoginResponse,
     status_code=status.HTTP_200_OK,
 )
-def login_company(payload: LoginRequest, session: DbSession) -> LoginResponse:
+async def login_company(
+    payload: LoginRequest,
+    session: DbSession,
+    vonage: Annotated[VonageVerifyClient, Depends(get_vonage_client)],
+) -> LoginResponse:
     company = session.exec(
         select(CompanyAccount).where(CompanyAccount.email == payload.email)
     ).first()
@@ -115,8 +119,57 @@ def login_company(payload: LoginRequest, session: DbSession) -> LoginResponse:
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    if (company_password.two_factor_destination or "").strip():
-        verify_step_up_token(payload.step_up_token)
+    dest = (company_password.two_factor_destination or "").strip()
+    if dest:
+        if payload.step_up_token:
+            verify_step_up_token(payload.step_up_token)
+        elif payload.otp:
+            challenge = session.exec(
+                select(TwoFactorChallenge)
+                .where(
+                    TwoFactorChallenge.destination == dest,
+                    TwoFactorChallenge.verified_at.is_(None),
+                )
+                .order_by(col(TwoFactorChallenge.created_at).desc())
+            ).first()
+            is_demo = challenge.is_demo if challenge is not None else True
+            req_id = challenge.request_id if challenge is not None else f"demo-login-{company.id.hex[:8]}"
+            try:
+                ok = await vonage.check_verification(
+                    request_id=req_id,
+                    code=payload.otp,
+                    is_demo=is_demo,
+                )
+            except VonageVerifyError as exc:
+                raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
+            if not ok:
+                raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid 2FA OTP code")
+            if challenge is not None:
+                challenge.verified_at = utc_now()
+                session.add(challenge)
+                session.commit()
+        else:
+            channel = "email" if "@" in dest else "sms"
+            try:
+                req_id, demo_mode = await vonage.start_verification(destination=dest, channel=channel)
+                session.add(
+                    TwoFactorChallenge(
+                        request_id=req_id,
+                        company_id=company.id,
+                        destination=dest,
+                        channel=channel,
+                        purpose="login",
+                        is_demo=demo_mode,
+                        expires_at=utc_now() + timedelta(minutes=10),
+                    )
+                )
+                session.commit()
+            except VonageVerifyError:
+                pass
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="2FA OTP required",
+            )
 
     access_token, expires_in = create_admin_access_token(company.id)
     return LoginResponse(
@@ -245,9 +298,9 @@ async def verify_two_factor(
     status_code=status.HTTP_200_OK,
 )
 def enroll_two_factor(
-    payload: TwoFactorEnrollRequest,
     current_company: CurrentCompany,
     session: DbSession,
+    payload: Annotated[TwoFactorEnrollRequest | None, Body()] = None,
 ) -> TwoFactorEnrollResponse:
     company_password = session.get(CompanyPassword, current_company.id)
     if company_password is None:
@@ -255,7 +308,8 @@ def enroll_two_factor(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Company credentials not found",
         )
-    company_password.two_factor_destination = payload.destination
+    dest = (payload.destination if payload and payload.destination else current_company.email).strip()
+    company_password.two_factor_destination = dest
     company_password.updated_at = utc_now()
     session.add(company_password)
     session.commit()

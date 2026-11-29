@@ -82,10 +82,46 @@ def _hydrate_brand_payload(data: Any) -> Any:
         payload["brand_dna"] = _parse_brand_dna_json(payload.get("brand_dna_json"))
 
     brand_dna = payload.get("brand_dna")
-    if isinstance(brand_dna, dict) and not payload.get("exemplars"):
+    if isinstance(brand_dna, dict):
+        if "sigma" not in brand_dna:
+            anchor_lvl = brand_dna.get("anchor_level", 50)
+            try:
+                brand_dna["sigma"] = round(1.0 + float(anchor_lvl) / 100.0, 2)
+            except (TypeError, ValueError):
+                brand_dna["sigma"] = 1.5
         raw_ex = brand_dna.get("exemplars")
         if isinstance(raw_ex, list):
-            payload["exemplars"] = raw_ex
+            normalized_ex: list[dict[str, Any]] = []
+            good_snippets = [
+                ex.get("snippet", "")
+                for ex in raw_ex
+                if isinstance(ex, dict) and ex.get("kind") == "good"
+            ]
+            anti_snippets = [
+                ex.get("snippet", "")
+                for ex in raw_ex
+                if isinstance(ex, dict) and ex.get("kind") == "anti"
+            ]
+            for ex in raw_ex:
+                if not isinstance(ex, dict):
+                    continue
+                item = dict(ex)
+                if "good_example" not in item:
+                    item["good_example"] = (
+                        item.get("snippet", "")
+                        if item.get("kind") == "good"
+                        else (good_snippets[0] if good_snippets else "")
+                    )
+                if "anti_example" not in item:
+                    item["anti_example"] = (
+                        item.get("snippet", "")
+                        if item.get("kind") == "anti"
+                        else (anti_snippets[0] if anti_snippets else "")
+                    )
+                normalized_ex.append(item)
+            brand_dna["exemplars"] = normalized_ex
+            if not payload.get("exemplars"):
+                payload["exemplars"] = normalized_ex
     elif payload.get("exemplars") is None:
         payload["exemplars"] = []
 
@@ -133,6 +169,7 @@ class LoginRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=1, max_length=128)
     step_up_token: str | None = None
+    otp: str | None = None
 
     @field_validator("email")
     @classmethod
@@ -173,11 +210,13 @@ class TwoFactorVerifyResponse(BaseModel):
 
 
 class TwoFactorEnrollRequest(BaseModel):
-    destination: str = Field(min_length=3, max_length=255)
+    destination: str | None = Field(default=None, min_length=3, max_length=255)
 
     @field_validator("destination")
     @classmethod
-    def clean_destination(cls, v: str) -> str:
+    def clean_destination(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
         cleaned = v.strip()
         if len(cleaned) < 3:
             raise ValueError("Destination must be at least 3 characters")
@@ -246,6 +285,7 @@ class BrandPatchRequest(BaseModel):
     story: str | None = None
     target_customers: str | None = None
     values: str | None = None
+    brand_dna: dict[str, Any] | None = None
 
     @field_validator("name", "font", "primary_color", "secondary_color")
     @classmethod
@@ -301,11 +341,17 @@ class AdminBrandResponse(BaseModel):
 
 class BrandOnboardRequest(BaseModel):
     raw_text: str = ""
+    text: str = ""
     fixture_id: str | None = None
     working_name: str | None = None
     sector_override: str | None = None
     slider_value: int | None = Field(default=None, ge=0, le=100)
     publish: bool = True
+    # Optional direct 00_interview_raw.json fields
+    session_id: str | None = None
+    duration_sec: int | None = None
+    turns: list[dict[str, Any]] | None = None
+    timeouts_or_skips: list[str] = Field(default_factory=list)
 
 
 class BrandOnboardResponse(BaseModel):
@@ -488,9 +534,18 @@ class EmployeeContextResponse(BaseModel):
 
 
 class EmployeeVerifyRequest(BaseModel):
-    content: str = Field(min_length=1)
+    content: str = ""
+    output: str = ""
     task_type: str = "general"
     mode: Literal["80_guardrail", "20_creative"] = "80_guardrail"
+
+    @model_validator(mode="after")
+    def resolve_content(self) -> "EmployeeVerifyRequest":
+        chosen = (self.content or self.output or "").strip()
+        if not chosen:
+            raise ValueError("Provide non-empty content or output to verify")
+        self.content = chosen
+        return self
 
 
 class EmployeeVerifyResponse(BaseModel):
@@ -501,8 +556,61 @@ class EmployeeVerifyResponse(BaseModel):
     hard_violations: list[dict[str, Any]] = Field(default_factory=list)
     soft_notes: list[str] = Field(default_factory=list)
     human_review_required: bool
+    human_review_needed: bool = False
     escalation_reason: str | None = None
     auto_fixes: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def sync_review_alias(self) -> "EmployeeVerifyResponse":
+        self.human_review_needed = self.human_review_required
+        return self
+
+
+# --- Gradium 5-Minute Voice Onboarding Schemas ---
+
+
+class VoiceSessionStartRequest(BaseModel):
+    duration_budget_sec: int = Field(default=300, ge=60, le=600)
+    voice_id: str | None = None
+
+
+class VoiceSessionStartResponse(BaseModel):
+    session_id: str
+    status: str
+    total_time_budget_sec: int
+    remaining_sec: int
+    current_block_id: str
+    block_index: int
+    total_blocks: int
+    agent_text: str
+    agent_audio_wav_b64: str
+    gradium_live: bool
+
+
+class VoiceTurnRequest(BaseModel):
+    audio_b64: str | None = None
+    audio_format: str = "wav"
+    transcript: str = ""
+    skip: bool = False
+    elapsed_sec: int | None = Field(default=None, ge=0)
+    auto_publish: bool = True
+
+
+class VoiceTurnResponse(BaseModel):
+    session_id: str
+    done: bool
+    status: str
+    remaining_sec: int
+    current_block_id: str | None
+    block_index: int
+    total_blocks: int
+    user_transcript: str
+    action: str
+    agent_text: str
+    agent_audio_wav_b64: str
+    gradium_live: bool
+    interview_raw: dict[str, Any] | None = None
+    onboard_result: BrandOnboardResponse | None = None
 
 
 # --- Brand Change Request Schemas ---

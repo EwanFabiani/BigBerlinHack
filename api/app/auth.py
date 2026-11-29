@@ -121,21 +121,18 @@ def _unauthorized(detail: str) -> HTTPException:
     )
 
 
-def get_current_company(
-    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(admin_bearer)],
-    session: Annotated[Session, Depends(get_session)],
-) -> CompanyAccount:
-    if credentials is None or credentials.scheme.lower() != "bearer" or not credentials.credentials:
+def decode_admin_token(token: str, session: Session) -> CompanyAccount:
+    """Validate an admin bearer JWT and return the matching CompanyAccount."""
+    cleaned = token.strip()
+    if not cleaned:
         raise _unauthorized("Missing or invalid admin bearer token")
-
-    token = credentials.credentials.strip()
-    if token.startswith(EMPLOYEE_TOKEN_PREFIX):
+    if cleaned.startswith(EMPLOYEE_TOKEN_PREFIX):
         raise _unauthorized("Employee tokens cannot access admin endpoints")
 
     settings = get_settings()
     try:
         payload = jwt.decode(
-            token,
+            cleaned,
             settings.jwt_secret_key,
             algorithms=[settings.jwt_algorithm],
         )
@@ -161,6 +158,15 @@ def get_current_company(
         raise _unauthorized("Company account not found")
 
     return company
+
+
+def get_current_company(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(admin_bearer)],
+    session: Annotated[Session, Depends(get_session)],
+) -> CompanyAccount:
+    if credentials is None or credentials.scheme.lower() != "bearer" or not credentials.credentials:
+        raise _unauthorized("Missing or invalid admin bearer token")
+    return decode_admin_token(credentials.credentials, session)
 
 
 def get_current_employee(
