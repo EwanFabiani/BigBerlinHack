@@ -31,6 +31,14 @@ def _load_env_file(path: Path) -> None:
 
 def _configure_preview_env(*, default_root: bool = False) -> None:
     _load_env_file(ENV_FILE)
+    if str(API_DIR) not in sys.path:
+        sys.path.insert(0, str(API_DIR))
+    try:
+        from app.secret_loader import inject_os_vault_secrets
+
+        inject_os_vault_secrets()
+    except Exception:
+        pass
     db_url = os.environ.get("DATABASE_URL", "").strip()
     if not db_url or "@db:" in db_url:
         sqlite_path = API_DIR / ".preview_voice.db"

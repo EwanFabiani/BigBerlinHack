@@ -2,6 +2,8 @@ from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.secret_loader import inject_os_vault_secrets
+
 
 class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://brand_user:brand_dev_password_change_me@db:5432/brand_db"
@@ -41,4 +43,5 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
+    inject_os_vault_secrets()
     return Settings()

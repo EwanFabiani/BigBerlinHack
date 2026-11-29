@@ -2,6 +2,12 @@
 .env
 .env.*
 !.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+!.secrets.enc
+.preview_voice.db*
 
 # Python
 __pycache__/

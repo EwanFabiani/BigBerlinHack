@@ -9,8 +9,21 @@ Multi-tenant B2B REST API built with **FastAPI**, **SQLModel**, and **PostgreSQL
 
 ```bash
 cp .env.example .env
-docker compose up -d --build
+python scripts/secrets_vault.py run -- docker compose up -d --build
 ```
+
+### Cross-Platform Secret Setup (macOS / Windows / Linux)
+
+Live API keys never sit in `.env` or Git — backend services automatically load them at runtime from your native OS vault (**macOS Keychain**, **Windows Credential Manager**, or **Linux SecretService / WSL2 DPAPI**) and fall back cleanly to sandbox mode when empty.
+
+- **Instant zero-key sandbox mode (judges / fresh clones):**
+  `python scripts/secrets_vault.py run -- docker compose up -d --build`
+- **Unlock shared team keys (macOS / Windows / Linux):**
+  `python scripts/secrets_vault.py unlock`
+- **Encrypt & share updated keys from your OS vault:**
+  `python scripts/secrets_vault.py seal`
+- **Check key status without printing values:**
+  `python scripts/secrets_vault.py status`
 
 - **API Base URL:** `http://localhost:8000`
 - **Swagger UI:** `http://localhost:8000/docs`

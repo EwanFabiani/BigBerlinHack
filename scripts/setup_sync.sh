@@ -56,6 +56,21 @@ fi
 EOF
 chmod +x "$HOOK_PATH"
 
-echo "[setup_sync] Role=$ROLE | Branch=$TARGET_BRANCH | Post-commit auto-push enabled"
+PRE_HOOK_PATH="$REPO_ROOT/.git/hooks/pre-commit"
+cat > "$PRE_HOOK_PATH" <<'EOF'
+#!/usr/bin/env sh
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+if command -v python3 >/dev/null 2>&1; then
+  PY="python3"
+else
+  PY="python"
+fi
+if [ -f "$REPO_ROOT/scripts/secrets_vault.py" ]; then
+  "$PY" "$REPO_ROOT/scripts/secrets_vault.py" check-staged
+fi
+EOF
+chmod +x "$PRE_HOOK_PATH"
+
+echo "[setup_sync] Role=$ROLE | Branch=$TARGET_BRANCH | Pre-commit secret guard + Post-commit auto-push enabled"
 echo "[setup_sync] Git identity: $(git config user.name) <$(git config user.email)>"
 echo "[setup_sync] Next: run ./scripts/git_sync.sh sync && ./scripts/git_sync.sh watch 60"

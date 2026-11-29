@@ -285,6 +285,29 @@ def start_watcher_daemon(repo_root: Path, interval: int = 60) -> int | None:
     return proc.pid
 
 
+def install_pre_commit_hook(repo_root: Path) -> Path:
+    hook_path = repo_root / ".git" / "hooks" / "pre-commit"
+    hook_path.parent.mkdir(parents=True, exist_ok=True)
+    hook_body = (
+        "#!/usr/bin/env sh\n"
+        'REPO_ROOT="$(git rev-parse --show-toplevel)"\n'
+        "if command -v python3 >/dev/null 2>&1; then\n"
+        '  PY="python3"\n'
+        "else\n"
+        '  PY="python"\n'
+        "fi\n"
+        'if [ -f "$REPO_ROOT/scripts/secrets_vault.py" ]; then\n'
+        '  "$PY" "$REPO_ROOT/scripts/secrets_vault.py" check-staged\n'
+        "fi\n"
+    )
+    hook_path.write_text(hook_body, encoding="utf-8")
+    try:
+        hook_path.chmod(0o755)
+    except Exception:
+        pass
+    return hook_path
+
+
 def install_post_commit_hook(repo_root: Path) -> Path:
     hook_path = repo_root / ".git" / "hooks" / "post-commit"
     hook_path.parent.mkdir(parents=True, exist_ok=True)
@@ -408,8 +431,10 @@ def run_wizard(repo_root: Path, *, non_interactive: bool) -> int:
         else:
             print("  Note: Stash preserved (run `git stash list` / `git stash pop` manually).")
 
-    # Step 4/5: Auto-push hook & background watcher
-    print("\n[Step 4/5] Enabling post-commit auto-push & 60s background sync watcher...")
+    # Step 4/5: Auto-push hook, pre-commit secret guard & background watcher
+    print("\n[Step 4/5] Enabling pre-commit secret guard, post-commit auto-push & 60s sync watcher...")
+    pre_hook_path = install_pre_commit_hook(repo_root)
+    print(f"  OK: Secret guard hook installed at {pre_hook_path}")
     hook_path = install_post_commit_hook(repo_root)
     print(f"  OK: Hook installed at {hook_path}")
     watcher_pid = start_watcher_daemon(repo_root, interval=60)
@@ -420,6 +445,28 @@ def run_wizard(repo_root: Path, *, non_interactive: bool) -> int:
             "  Warning: Background watcher could not stay alive. "
             "Run `python3 scripts/frontend_wizard.py --watch 60` in a separate terminal."
         )
+
+    enc_bundle = repo_root / ".secrets.enc"
+    if not non_interactive and enc_bundle.is_file():
+        try:
+            api_dir = repo_root / "api"
+            if str(api_dir) not in sys.path:
+                sys.path.insert(0, str(api_dir))
+            from app.secret_loader import read_vault_secrets
+
+            if not read_vault_secrets():
+                ans = input(
+                    "\n  Found encrypted team secrets (.secrets.enc). Unlock into your OS vault now? [y/N]: "
+                ).strip().lower()
+                if ans in ("y", "yes"):
+                    subprocess.run(
+                        [sys.executable, str(repo_root / "scripts" / "secrets_vault.py"), "unlock"],
+                        cwd=str(repo_root),
+                    )
+                else:
+                    print("  OK: Continuing in instant sandbox fallback mode (unlock later via `python scripts/secrets_vault.py unlock`).")
+        except Exception:
+            pass
 
     # Step 5/5: Handoff
     print("\n[Step 5/5] Ready to build! Here is your contract:")

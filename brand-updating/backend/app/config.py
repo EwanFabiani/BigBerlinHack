@@ -4,6 +4,8 @@ from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.secret_loader import inject_os_vault_secrets
+
 
 class Settings(BaseSettings):
     """Runtime settings for the Brand Updating service.
@@ -73,4 +75,5 @@ class Settings(BaseSettings):
 
 
 def get_settings() -> Settings:
+    inject_os_vault_secrets()
     return Settings()

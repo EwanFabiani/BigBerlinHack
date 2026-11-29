@@ -57,6 +57,17 @@ def _resolve_client(ctx: Context | None) -> BrandApiClient:
 
     if not token:
         token = os.environ.get("BRAND_EMPLOYEE_TOKEN", "").strip()
+    if not token:
+        try:
+            api_dir = _CURRENT_DIR.parent / "api"
+            if api_dir.is_dir() and str(api_dir) not in sys.path:
+                sys.path.insert(0, str(api_dir))
+            from app.secret_loader import inject_os_vault_secrets
+
+            inject_os_vault_secrets()
+            token = os.environ.get("BRAND_EMPLOYEE_TOKEN", "").strip()
+        except Exception:
+            pass
 
     return BrandApiClient(token=token)
 
