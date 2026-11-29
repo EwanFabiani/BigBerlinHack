@@ -46,7 +46,6 @@ from app.config import get_settings
 from app.db import get_session
 from app.gradium_voice import (
     COMPLETION_SPEECH,
-    VOICE_BLOCKS,
     GradiumVoiceAdapter,
     GradiumVoiceError,
     advance_interview_state,
@@ -55,8 +54,10 @@ from app.gradium_voice import (
     encode_wav_b64,
     get_gradium_adapter,
     interview_raw_to_text,
+    load_protocol_script,
     parse_json_list,
     protocol_metadata,
+    write_parallel_raw_docs,
 )
 from app.models import (
     BrandChangeRequest,
@@ -90,6 +91,7 @@ from app.schemas import (
     EmployeeCreateRequest,
     EmployeeListItemResponse,
     LogoCreateRequest,
+    VoiceSessionInspectResponse,
     VoiceSessionStartRequest,
     VoiceSessionStartResponse,
     VoiceTurnRequest,
@@ -1180,6 +1182,93 @@ def _get_voice_session_for_company(
     return voice_sess
 
 
+_PRE_END_COMMANDS = {"/end", "/preend", "/finish"}
+
+
+def _load_active_voice_script():
+    settings = get_settings()
+    script = load_protocol_script(settings.voice_protocol_path or None)
+    return settings, script, script["blocks"]
+
+
+async def _finalize_voice_session(
+    *,
+    voice_sess: VoiceOnboardingSession,
+    gradium: GradiumVoiceAdapter,
+    session: DbSession,
+    auto_publish: bool,
+    elapsed_override: int | None = None,
+) -> VoiceTurnResponse:
+    settings, script, blocks = _load_active_voice_script()
+    total_blocks = len(blocks)
+    was_pre_ended = voice_sess.current_block_idx < total_blocks and voice_sess.status != "completed"
+    turns = parse_json_list(voice_sess.turns_json)
+    skips = [str(x) for x in parse_json_list(voice_sess.timeouts_or_skips_json)]
+    for idx in range(voice_sess.current_block_idx, total_blocks):
+        bid = blocks[idx].id
+        if bid not in skips:
+            skips.append(bid)
+
+    elapsed = max(1, _voice_elapsed_sec(voice_sess, elapsed_override))
+    voice_sess.current_block_idx = total_blocks
+    voice_sess.probed_current_block = False
+    voice_sess.timeouts_or_skips_json = json.dumps(skips, ensure_ascii=False)
+    voice_sess.status = "completed"
+    voice_sess.updated_at = utc_now()
+    session.add(voice_sess)
+    session.commit()
+    session.refresh(voice_sess)
+
+    interview_raw, raw_md, doc_paths = write_parallel_raw_docs(
+        session_id=voice_sess.session_id,
+        duration_sec=elapsed,
+        turns=turns,
+        timeouts_or_skips=skips,
+        status=voice_sess.status,
+        current_block_id=None,
+        pre_ended=was_pre_ended,
+        script_source=script["script_source"],
+        blocks=blocks,
+        settings=settings,
+    )
+    raw_text = interview_raw_to_text(interview_raw)
+    onboard_result: BrandOnboardResponse | None = None
+    if raw_text:
+        onboard_result = _execute_brand_onboard(
+            raw_text=json.dumps(interview_raw, ensure_ascii=False),
+            fixture_id=None,
+            working_name=None,
+            sector_override=None,
+            slider_value=None,
+            publish=auto_publish,
+            company_id=voice_sess.company_id,
+            session=session,
+        )
+
+    wav_bytes, is_live = await gradium.synthesize_wav(
+        COMPLETION_SPEECH, voice_id=voice_sess.voice_id or None
+    )
+    return VoiceTurnResponse(
+        session_id=voice_sess.session_id,
+        done=True,
+        status="completed",
+        remaining_sec=0,
+        current_block_id=None,
+        block_index=total_blocks,
+        total_blocks=total_blocks,
+        user_transcript="",
+        action="complete",
+        agent_text=COMPLETION_SPEECH,
+        agent_audio_wav_b64=encode_wav_b64(wav_bytes),
+        gradium_live=is_live,
+        pre_ended=was_pre_ended,
+        interview_raw=interview_raw,
+        raw_input_markdown=raw_md,
+        raw_doc_paths=doc_paths,
+        onboard_result=onboard_result,
+    )
+
+
 async def _handle_voice_turn(
     *,
     voice_sess: VoiceOnboardingSession,
@@ -1187,15 +1276,24 @@ async def _handle_voice_turn(
     gradium: GradiumVoiceAdapter,
     session: DbSession,
 ) -> VoiceTurnResponse:
+    settings, script, blocks = _load_active_voice_script()
+    total_blocks = len(blocks)
+
     if voice_sess.status == "completed":
         turns = parse_json_list(voice_sess.turns_json)
         skips = [str(x) for x in parse_json_list(voice_sess.timeouts_or_skips_json)]
         elapsed = _voice_elapsed_sec(voice_sess, payload.elapsed_sec)
-        raw_obj = build_interview_raw(
+        raw_obj, raw_md, doc_paths = write_parallel_raw_docs(
             session_id=voice_sess.session_id,
-            duration_sec=elapsed,
+            duration_sec=max(1, elapsed),
             turns=turns,
             timeouts_or_skips=skips,
+            status="completed",
+            current_block_id=None,
+            pre_ended=len(turns) < total_blocks and bool(skips),
+            script_source=script["script_source"],
+            blocks=blocks,
+            settings=settings,
         )
         wav_bytes, is_live = await gradium.synthesize_wav(
             COMPLETION_SPEECH, voice_id=voice_sess.voice_id or None
@@ -1206,14 +1304,17 @@ async def _handle_voice_turn(
             status="completed",
             remaining_sec=0,
             current_block_id=None,
-            block_index=len(VOICE_BLOCKS),
-            total_blocks=len(VOICE_BLOCKS),
+            block_index=total_blocks,
+            total_blocks=total_blocks,
             user_transcript="",
             action="complete",
             agent_text=COMPLETION_SPEECH,
             agent_audio_wav_b64=encode_wav_b64(wav_bytes),
             gradium_live=is_live,
+            pre_ended=False,
             interview_raw=raw_obj,
+            raw_input_markdown=raw_md,
+            raw_doc_paths=doc_paths,
             onboard_result=None,
         )
 
@@ -1230,6 +1331,15 @@ async def _handle_voice_turn(
                 detail=str(exc),
             ) from exc
 
+    if not payload.skip and user_text.lower() in _PRE_END_COMMANDS:
+        return await _finalize_voice_session(
+            voice_sess=voice_sess,
+            gradium=gradium,
+            session=session,
+            auto_publish=payload.auto_publish,
+            elapsed_override=payload.elapsed_sec,
+        )
+
     elapsed = _voice_elapsed_sec(voice_sess, payload.elapsed_sec)
     turns = parse_json_list(voice_sess.turns_json)
     skips = [str(x) for x in parse_json_list(voice_sess.timeouts_or_skips_json)]
@@ -1243,6 +1353,7 @@ async def _handle_voice_turn(
         elapsed_sec=elapsed,
         user_transcript=user_text,
         skip=payload.skip,
+        blocks=blocks,
     )
 
     voice_sess.current_block_idx = transition["next_block_idx"]
@@ -1257,19 +1368,29 @@ async def _handle_voice_turn(
     session.commit()
     session.refresh(voice_sess)
 
+    next_idx = int(voice_sess.current_block_idx)
+    cur_block_id = blocks[next_idx].id if next_idx < total_blocks else None
+    pre_ended_by_timeout = bool(transition["done"] and elapsed >= voice_sess.total_time_budget_sec and transition["timeouts_or_skips"])
+
+    interview_raw, raw_md, doc_paths = write_parallel_raw_docs(
+        session_id=voice_sess.session_id,
+        duration_sec=max(1, elapsed),
+        turns=transition["turns"],
+        timeouts_or_skips=transition["timeouts_or_skips"],
+        status=voice_sess.status,
+        current_block_id=cur_block_id,
+        pre_ended=pre_ended_by_timeout,
+        script_source=script["script_source"],
+        blocks=blocks,
+        settings=settings,
+    )
+
     wav_bytes, is_live = await gradium.synthesize_wav(
         transition["agent_text"], voice_id=voice_sess.voice_id or None
     )
 
-    interview_raw: dict[str, Any] | None = None
     onboard_result: BrandOnboardResponse | None = None
     if transition["done"]:
-        interview_raw = build_interview_raw(
-            session_id=voice_sess.session_id,
-            duration_sec=max(1, elapsed),
-            turns=transition["turns"],
-            timeouts_or_skips=transition["timeouts_or_skips"],
-        )
         raw_text = interview_raw_to_text(interview_raw)
         if raw_text:
             onboard_result = _execute_brand_onboard(
@@ -1283,8 +1404,6 @@ async def _handle_voice_turn(
                 session=session,
             )
 
-    next_idx = int(voice_sess.current_block_idx)
-    cur_block_id = VOICE_BLOCKS[next_idx].id if next_idx < len(VOICE_BLOCKS) else None
     remaining = max(0, voice_sess.total_time_budget_sec - elapsed) if not transition["done"] else 0
 
     return VoiceTurnResponse(
@@ -1293,14 +1412,17 @@ async def _handle_voice_turn(
         status=voice_sess.status,
         remaining_sec=remaining,
         current_block_id=cur_block_id,
-        block_index=min(next_idx, len(VOICE_BLOCKS)),
-        total_blocks=len(VOICE_BLOCKS),
+        block_index=min(next_idx, total_blocks),
+        total_blocks=total_blocks,
         user_transcript=user_text,
         action=transition["action"],
         agent_text=transition["agent_text"],
         agent_audio_wav_b64=encode_wav_b64(wav_bytes),
         gradium_live=is_live,
+        pre_ended=pre_ended_by_timeout,
         interview_raw=interview_raw,
+        raw_input_markdown=raw_md,
+        raw_doc_paths=doc_paths,
         onboard_result=onboard_result,
     )
 
@@ -1312,7 +1434,11 @@ async def _handle_voice_turn(
 def get_voice_protocol(
     gradium: Annotated[GradiumVoiceAdapter, Depends(get_gradium_adapter)],
 ) -> dict[str, Any]:
-    return protocol_metadata(gradium_configured=gradium.is_configured)
+    settings = get_settings()
+    return protocol_metadata(
+        gradium_configured=gradium.is_configured,
+        script_path=settings.voice_protocol_path or None,
+    )
 
 
 @router.post(
@@ -1326,15 +1452,12 @@ async def start_voice_onboarding(
     gradium: Annotated[GradiumVoiceAdapter, Depends(get_gradium_adapter)],
     payload: Annotated[VoiceSessionStartRequest | None, Body()] = None,
 ) -> VoiceSessionStartResponse:
-    settings = get_settings()
-    budget = (
-        payload.duration_budget_sec
-        if payload is not None
-        else settings.voice_interview_budget_sec
-    )
+    settings, script, blocks = _load_active_voice_script()
+    default_budget = int(script.get("total_time_budget_sec") or settings.voice_interview_budget_sec)
+    budget = payload.duration_budget_sec if payload is not None else default_budget
     voice_id = (payload.voice_id if payload and payload.voice_id else settings.gradium_voice_id).strip()
     sess_id = f"voice-{uuid4().hex[:12]}"
-    first_block = VOICE_BLOCKS[0]
+    first_block = blocks[0]
 
     voice_sess = VoiceOnboardingSession(
         session_id=sess_id,
@@ -1351,6 +1474,19 @@ async def start_voice_onboarding(
     session.commit()
     session.refresh(voice_sess)
 
+    interview_raw, raw_md, doc_paths = write_parallel_raw_docs(
+        session_id=sess_id,
+        duration_sec=1,
+        turns=[],
+        timeouts_or_skips=[],
+        status="active",
+        current_block_id=first_block.id,
+        pre_ended=False,
+        script_source=script["script_source"],
+        blocks=blocks,
+        settings=settings,
+    )
+
     wav_bytes, is_live = await gradium.synthesize_wav(
         first_block.spoken_prompt, voice_id=voice_id or None
     )
@@ -1361,10 +1497,63 @@ async def start_voice_onboarding(
         remaining_sec=budget,
         current_block_id=first_block.id,
         block_index=0,
-        total_blocks=len(VOICE_BLOCKS),
+        total_blocks=len(blocks),
         agent_text=first_block.spoken_prompt,
         agent_audio_wav_b64=encode_wav_b64(wav_bytes),
         gradium_live=is_live,
+        script_source=script["script_source"],
+        interview_raw=interview_raw,
+        raw_input_markdown=raw_md,
+        raw_doc_paths=doc_paths,
+    )
+
+
+@router.get(
+    "/brand/voice/sessions/{session_id}/raw",
+    response_model=VoiceSessionInspectResponse,
+    status_code=status.HTTP_200_OK,
+)
+def inspect_voice_raw_docs(
+    session_id: str,
+    current_company: CurrentCompany,
+    session: DbSession,
+) -> VoiceSessionInspectResponse:
+    voice_sess = _get_voice_session_for_company(session_id, current_company.id, session)
+    settings, script, blocks = _load_active_voice_script()
+    total_blocks = len(blocks)
+    turns = parse_json_list(voice_sess.turns_json)
+    skips = [str(x) for x in parse_json_list(voice_sess.timeouts_or_skips_json)]
+    elapsed = _voice_elapsed_sec(voice_sess)
+    cur_idx = int(voice_sess.current_block_idx)
+    cur_block_id = blocks[cur_idx].id if cur_idx < total_blocks and voice_sess.status != "completed" else None
+    pre_ended = voice_sess.status == "completed" and bool(skips) and len(turns) < total_blocks
+
+    interview_raw, raw_md, doc_paths = write_parallel_raw_docs(
+        session_id=voice_sess.session_id,
+        duration_sec=max(1, elapsed),
+        turns=turns,
+        timeouts_or_skips=skips,
+        status=voice_sess.status,
+        current_block_id=cur_block_id,
+        pre_ended=pre_ended,
+        script_source=script["script_source"],
+        blocks=blocks,
+        settings=settings,
+    )
+    remaining = 0 if voice_sess.status == "completed" else max(0, voice_sess.total_time_budget_sec - elapsed)
+    return VoiceSessionInspectResponse(
+        session_id=voice_sess.session_id,
+        status=voice_sess.status,
+        pre_ended=pre_ended,
+        elapsed_sec=elapsed,
+        remaining_sec=remaining,
+        current_block_id=cur_block_id,
+        block_index=min(cur_idx, total_blocks),
+        total_blocks=total_blocks,
+        script_source=script["script_source"],
+        interview_raw=interview_raw,
+        raw_input_markdown=raw_md,
+        raw_doc_paths=doc_paths,
     )
 
 
@@ -1402,60 +1591,11 @@ async def finish_voice_onboarding(
     auto_publish: bool = True,
 ) -> VoiceTurnResponse:
     voice_sess = _get_voice_session_for_company(session_id, current_company.id, session)
-    turns = parse_json_list(voice_sess.turns_json)
-    skips = [str(x) for x in parse_json_list(voice_sess.timeouts_or_skips_json)]
-    for idx in range(voice_sess.current_block_idx, len(VOICE_BLOCKS)):
-        bid = VOICE_BLOCKS[idx].id
-        if bid not in skips:
-            skips.append(bid)
-
-    elapsed = max(1, _voice_elapsed_sec(voice_sess))
-    voice_sess.current_block_idx = len(VOICE_BLOCKS)
-    voice_sess.probed_current_block = False
-    voice_sess.timeouts_or_skips_json = json.dumps(skips, ensure_ascii=False)
-    voice_sess.status = "completed"
-    voice_sess.updated_at = utc_now()
-    session.add(voice_sess)
-    session.commit()
-
-    interview_raw = build_interview_raw(
-        session_id=voice_sess.session_id,
-        duration_sec=elapsed,
-        turns=turns,
-        timeouts_or_skips=skips,
-    )
-    raw_text = interview_raw_to_text(interview_raw)
-    onboard_result: BrandOnboardResponse | None = None
-    if raw_text:
-        onboard_result = _execute_brand_onboard(
-            raw_text=json.dumps(interview_raw, ensure_ascii=False),
-            fixture_id=None,
-            working_name=None,
-            sector_override=None,
-            slider_value=None,
-            publish=auto_publish,
-            company_id=voice_sess.company_id,
-            session=session,
-        )
-
-    wav_bytes, is_live = await gradium.synthesize_wav(
-        COMPLETION_SPEECH, voice_id=voice_sess.voice_id or None
-    )
-    return VoiceTurnResponse(
-        session_id=voice_sess.session_id,
-        done=True,
-        status="completed",
-        remaining_sec=0,
-        current_block_id=None,
-        block_index=len(VOICE_BLOCKS),
-        total_blocks=len(VOICE_BLOCKS),
-        user_transcript="",
-        action="complete",
-        agent_text=COMPLETION_SPEECH,
-        agent_audio_wav_b64=encode_wav_b64(wav_bytes),
-        gradium_live=is_live,
-        interview_raw=interview_raw,
-        onboard_result=onboard_result,
+    return await _finalize_voice_session(
+        voice_sess=voice_sess,
+        gradium=gradium,
+        session=session,
+        auto_publish=auto_publish,
     )
 
 

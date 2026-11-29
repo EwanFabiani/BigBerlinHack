@@ -15,6 +15,7 @@ from app.onboarding import render_brand_skill_markdown
 from app.routers.admin import router as admin_router
 from app.routers.auth import router as auth_router
 from app.routers.employee import router as employee_router
+from app.routers.voice_preview import router as voice_preview_router
 from app.schemas import HealthResponse
 
 
@@ -81,6 +82,7 @@ def get_brand_skill() -> PlainTextResponse:
 app.include_router(auth_router)
 app.include_router(admin_router)
 app.include_router(employee_router)
+app.include_router(voice_preview_router)
 
 # Frontend (landing page + dashboard). Mounted last so API routes take precedence.
 app.mount(

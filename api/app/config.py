@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     gradium_voice_id: str = ""
     gradium_sandbox_fallback: bool = True
     voice_interview_budget_sec: int = 300
+    voice_protocol_path: str = ""
+    voice_runs_dir: str = ""
     cors_origins: str = (
         "http://localhost:5173,http://127.0.0.1:5173,"
         "http://localhost:8000,http://127.0.0.1:8000"

@@ -21,7 +21,7 @@ if str(API_ROOT) not in sys.path:
     sys.path.insert(0, str(API_ROOT))
 
 import app.db as db_module
-from app.config import Settings
+from app.config import Settings, get_settings
 from app.gradium_voice import (
     VOICE_BLOCKS,
     GradiumVoiceAdapter,
@@ -59,7 +59,9 @@ class _FakeGradiumClient:
 
 
 @pytest.fixture()
-def client(tmp_path: Path):
+def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("VOICE_RUNS_DIR", str(tmp_path / "voice_runs"))
+    get_settings.cache_clear()
     db_file = tmp_path / "test_voice.db"
     test_engine = create_engine(
         f"sqlite:///{db_file}",
@@ -81,6 +83,7 @@ def client(tmp_path: Path):
         yield tc
 
     app.dependency_overrides.clear()
+    get_settings.cache_clear()
     db_module.engine = orig_engine
     test_engine.dispose()
 
@@ -297,3 +300,79 @@ def test_frontend_contract_compatibility_bridges(client: TestClient):
     assert ver.status_code == 200, ver.text
     assert ver.json()["human_review_needed"] is True
     assert ver.json()["human_review_required"] is True
+
+
+def test_dynamic_script_parallel_raw_doc_and_preend_shortcuts(client: TestClient, tmp_path: Path):
+    # 1. Dynamic YAML script load from voice_onboarding_protocol.md
+    proto = client.get("/api/v1/admin/brand/voice/protocol")
+    assert proto.status_code == 200
+    pdata = proto.json()
+    assert "voice_onboarding_protocol.md" in pdata["script_source"]
+    assert len(pdata["blocks"]) == 7
+    assert pdata["blocks"][0]["exit_condition"]
+
+    # 2. Preview HTML page serves cleanly with Pre-End shortcut UI
+    preview = client.get("/preview/voice")
+    assert preview.status_code == 200
+    assert "Gradium Onboarding Interview Preview" in preview.text
+    assert "Pre-End" in preview.text
+
+    hdr = _admin_headers(client, "preview@kestrel.dev")
+    start = client.post("/api/v1/admin/brand/voice/sessions", headers=hdr)
+    assert start.status_code == 201
+    sdata = start.json()
+    sid = sdata["session_id"]
+    assert Path(sdata["raw_doc_paths"]["json"]).is_file()
+    assert Path(sdata["raw_doc_paths"]["markdown"]).is_file()
+    assert "First Raw Input Document" in sdata["raw_input_markdown"]
+
+    # 3. Single turn writes raw docs in parallel even before interview ends
+    t1 = client.post(
+        f"/api/v1/admin/brand/voice/sessions/{sid}/turn",
+        headers=hdr,
+        json={
+            "transcript": "Kestrel builds deterministic release gates that catch API drift in 15ms.",
+            "elapsed_sec": 25,
+        },
+    )
+    assert t1.status_code == 200
+    t1_data = t1.json()
+    assert t1_data["done"] is False
+    assert len(t1_data["interview_raw"]["turns"]) == 1
+    assert "catch API drift in 15ms" in t1_data["raw_input_markdown"]
+    assert "catch API drift in 15ms" in Path(t1_data["raw_doc_paths"]["markdown"]).read_text(
+        encoding="utf-8"
+    )
+
+    # 4. Non-mutating live inspection endpoint returns written doc so far
+    insp = client.get(f"/api/v1/admin/brand/voice/sessions/{sid}/raw", headers=hdr)
+    assert insp.status_code == 200
+    assert insp.json()["status"] == "active"
+    assert len(insp.json()["interview_raw"]["turns"]) == 1
+
+    # 5. Pre-end via /end text shortcut finalizes early & synthesizes BrandDNA
+    preend = client.post(
+        f"/api/v1/admin/brand/voice/sessions/{sid}/turn",
+        headers=hdr,
+        json={"transcript": "/end", "elapsed_sec": 40},
+    )
+    assert preend.status_code == 200, preend.text
+    pdata_end = preend.json()
+    assert pdata_end["done"] is True
+    assert pdata_end["pre_ended"] is True
+    assert "PRE-ENDED EARLY" in pdata_end["raw_input_markdown"]
+    assert len(pdata_end["interview_raw"]["timeouts_or_skips"]) == len(VOICE_BLOCKS) - 1
+    assert pdata_end["onboard_result"] is not None
+    assert pdata_end["onboard_result"]["saved"] is True
+
+    # 6. Pre-end via explicit /finish endpoint also sets pre_ended=True
+    sid2 = client.post("/api/v1/admin/brand/voice/sessions", headers=hdr).json()["session_id"]
+    client.post(
+        f"/api/v1/admin/brand/voice/sessions/{sid2}/turn",
+        headers=hdr,
+        json={"transcript": "We bake sourdough loaves with 36-hour cold fermentation.", "elapsed_sec": 18},
+    )
+    fin = client.post(f"/api/v1/admin/brand/voice/sessions/{sid2}/finish", headers=hdr)
+    assert fin.status_code == 200, fin.text
+    assert fin.json()["pre_ended"] is True
+    assert fin.json()["onboard_result"]["saved"] is True

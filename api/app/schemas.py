@@ -585,6 +585,10 @@ class VoiceSessionStartResponse(BaseModel):
     agent_text: str
     agent_audio_wav_b64: str
     gradium_live: bool
+    script_source: str = ""
+    interview_raw: dict[str, Any] | None = None
+    raw_input_markdown: str = ""
+    raw_doc_paths: dict[str, str] = Field(default_factory=dict)
 
 
 class VoiceTurnRequest(BaseModel):
@@ -609,8 +613,26 @@ class VoiceTurnResponse(BaseModel):
     agent_text: str
     agent_audio_wav_b64: str
     gradium_live: bool
+    pre_ended: bool = False
     interview_raw: dict[str, Any] | None = None
+    raw_input_markdown: str = ""
+    raw_doc_paths: dict[str, str] = Field(default_factory=dict)
     onboard_result: BrandOnboardResponse | None = None
+
+
+class VoiceSessionInspectResponse(BaseModel):
+    session_id: str
+    status: str
+    pre_ended: bool = False
+    elapsed_sec: int
+    remaining_sec: int
+    current_block_id: str | None
+    block_index: int
+    total_blocks: int
+    script_source: str
+    interview_raw: dict[str, Any]
+    raw_input_markdown: str
+    raw_doc_paths: dict[str, str] = Field(default_factory=dict)
 
 
 # --- Brand Change Request Schemas ---
