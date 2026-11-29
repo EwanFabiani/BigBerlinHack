@@ -9,9 +9,11 @@ class Settings(BaseSettings):
     jwt_expire_seconds: int = 86400
     public_api_url: str = "http://localhost:8000"
     public_mcp_url: str = "http://localhost:8001/mcp"
+    deepmind_key: str = ""
+    gemini_model: str = "gemini-3-flash-preview"
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=(".env", "../.env"),
         env_file_encoding="utf-8",
         extra="ignore",
     )

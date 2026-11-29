@@ -338,3 +338,37 @@ class AdminChangeRequestResponse(BaseModel):
     label: str
     new_value: str
     created_at: UTCDatetime
+
+
+# --- Onboarding Summarization Schemas ---
+
+
+class OnboardingFileMeta(BaseModel):
+    name: str
+    content_type: str
+    size_bytes: int
+    kind: str
+
+
+class OnboardingSummarizeResponse(BaseModel):
+    company_name: str
+    brand_stage: str
+    website_url: str | None = None
+    summary_markdown: str
+    gemini_prompt: str
+    model: str
+    files_processed: list[OnboardingFileMeta]
+
+
+class WebsiteCheckRequest(BaseModel):
+    url: str = Field(min_length=1, max_length=2048)
+
+
+class WebsiteCheckResponse(BaseModel):
+    ok: bool
+    normalized_url: str
+    status_code: int | None = None
+    content_type: str | None = None
+    title: str | None = None
+    stylesheet_count: int = 0
+    error: str | None = None

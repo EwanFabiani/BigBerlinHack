@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Log in · Branded</title>
+  <link rel="stylesheet" href="landing.css" />
+</head>
+<body>
+  <div class="auth">
+    <aside class="auth-side">
+      <div class="glow a"></div><div class="glow b"></div>
+      <a href="index.html" class="logo"><span class="logo-mark"></span>Branded</a>
+      <div>
+        <p class="auth-quote">Welcome back.<br />Your brand is <em class="serif grad-text">right where you left it.</em></p>
+        <div class="auth-points">
+          <div>Review pending change requests from your team</div>
+          <div>Update colors, fonts and story in one place</div>
+          <div>Issue or revoke employee keys instantly</div>
+        </div>
+      </div>
+      <p class="auth-foot">© Branded</p>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-top">
+        <a href="index.html" class="logo" style="font-size:18px"><span class="logo-mark"></span>Branded</a>
+        <a href="index.html" class="back">← Back to home</a>
+      </div>
+
+      <form class="auth-form" id="form" novalidate>
+        <h1>Log in</h1>
+        <p class="sub">New to Branded? <a href="signup.html">Create an account</a></p>
+
+        <label class="field"><span>Work email</span>
+          <div class="input"><input name="email" type="email" autocomplete="email" placeholder="you@company.com" required /></div>
+        </label>
+        <label class="field"><span>Password</span>
+          <div class="input has-toggle">
+            <input name="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+            <button type="button" class="toggle" data-toggle>Show</button>
+          </div>
+        </label>
+
+        <button class="btn grad block" type="submit">Log in <span class="arrow">→</span></button>
+        <p class="err" id="err" role="alert"></p>
+        <p class="fine">Employees: you don't need a login. Ask your brand admin for an employee key.</p>
+      </form>
+    </main>
+  </div>
+
+  <script src="api.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    setupAuthForm({
+      path: "/api/v1/auth/login",
+      validate: (d) => (!d.email || !d.password ? "Please enter your email and password." : ""),
+      errorText: (err) => (err.status === 401 ? "Wrong email or password." : err.message),
+    });
+  </script>
+</body>
+</html>

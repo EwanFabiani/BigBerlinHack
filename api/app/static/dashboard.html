@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Brand Dashboard</title>
+  <title>Dashboard · Branded</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 <div class="app">
   <aside class="sidebar">
-    <div class="brandmark"><span class="dot"></span> Brand API</div>
+    <div class="brandmark"><span class="dot"></span> Branded</div>
     <nav class="nav">
       <div class="nav-section">Manage</div>
       <a href="#overview" data-page="overview"><span class="ico">◧</span> Overview</a>
@@ -186,7 +186,7 @@
 <script src="api.js"></script>
 <script>
 const token = getToken();
-if (!token) location.replace("index.html");
+if (!token) location.replace("login.html");
 
 const $ = (id) => document.getElementById(id);
 const FIELD_LABELS = { name: "Company name", font: "Font", primary_color: "Primary color", secondary_color: "Secondary color", story: "Story", target_customers: "Target customers", values: "Values" };

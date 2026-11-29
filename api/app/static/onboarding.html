@@ -1,0 +1,2850 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Get started · Branded</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAFAFC;
+      --surface: #FFFFFF;
+      --surface-2: #F4F5F8;
+      --surface-hover: #F8F9FC;
+      --ink: #09090B;
+      --ink-2: #3F3F46;
+      --muted: #64748B;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --accent: #4F46E5;
+      --accent-2: #6366F1;
+      --accent-soft: rgba(79, 70, 229, 0.08);
+      --accent-ring: rgba(79, 70, 229, 0.18);
+      --accent-fg: #FFFFFF;
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.10);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 30px rgba(15, 23, 42, 0.06);
+      --shadow-hover: 0 4px 14px rgba(15, 23, 42, 0.06), 0 12px 32px rgba(79, 70, 229, 0.08);
+      --dot-color: rgba(15, 23, 42, 0.08);
+      --glow: radial-gradient(60% 45% at 50% 0%, rgba(99, 102, 241, 0.11) 0%, rgba(99, 102, 241, 0) 100%);
+      --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg: #090A0F;
+      --surface: #11131A;
+      --surface-2: #171A24;
+      --surface-hover: #151822;
+      --ink: #F4F4F6;
+      --ink-2: #D4D4D8;
+      --muted: #8A93A6;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --accent: #6366F1;
+      --accent-2: #818CF8;
+      --accent-soft: rgba(99, 102, 241, 0.14);
+      --accent-ring: rgba(99, 102, 241, 0.28);
+      --accent-fg: #FFFFFF;
+      --success: #34D399;
+      --success-soft: rgba(52, 211, 153, 0.12);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 14px 40px rgba(0, 0, 0, 0.42);
+      --shadow-hover: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(99, 102, 241, 0.35);
+      --dot-color: rgba(255, 255, 255, 0.06);
+      --glow: radial-gradient(60% 45% at 50% 0%, rgba(99, 102, 241, 0.18) 0%, rgba(99, 102, 241, 0) 100%);
+      --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      background-color: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 200ms ease, color 200ms ease;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ambient top glow + masked subtle dot grid */
+    .bg-atmosphere {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bg-atmosphere::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--glow);
+    }
+    .bg-atmosphere::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+      background-size: 24px 24px;
+      -webkit-mask-image: radial-gradient(ellipse 75% 55% at 50% 15%, #000 30%, transparent 100%);
+      mask-image: radial-gradient(ellipse 75% 55% at 50% 15%, #000 30%, transparent 100%);
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---------- Top Navigation Bar ---------- */
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 28px;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .brandmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-decoration: none;
+      justify-self: start;
+    }
+    .brandmark-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent) 0%, #7C3AED 100%);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    /* Step Rail */
+    .step-rail {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm), var(--inner-highlight);
+    }
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: default;
+      transition: background-color 180ms ease, color 180ms ease;
+      white-space: nowrap;
+    }
+    .step-pill.clickable { cursor: pointer; }
+    .step-pill.clickable:hover { color: var(--ink); background: var(--surface-2); }
+    .step-pill.active {
+      background: var(--surface-2);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+    .step-num {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+      transition: all 180ms ease;
+    }
+    .step-pill.active .step-num {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .step-pill.done .step-num {
+      background: var(--success-soft);
+      border-color: transparent;
+      color: var(--success);
+    }
+    .step-pill.done { color: var(--ink-2); }
+
+    .topbar-right {
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-toggle {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm), var(--inner-highlight);
+      transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+    }
+    .icon-toggle:hover {
+      color: var(--ink);
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+
+    /* ---------- Main Stage ---------- */
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px 64px;
+    }
+    .container {
+      width: 100%;
+      max-width: 660px;
+    }
+
+    .view {
+      display: none;
+    }
+    .view.active {
+      display: block;
+      animation: stepIn 240ms var(--ease) both;
+    }
+    @keyframes stepIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .eyebrow {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+    }
+    .stage-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .stage-chip .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 3.8vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+    .subtitle {
+      margin: 10px 0 28px;
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ---------- Step 1: Choice Cards ---------- */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .choice-card {
+      position: relative;
+      text-align: left;
+      padding: 22px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card), var(--inner-highlight);
+      cursor: pointer;
+      font: inherit;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 180ms var(--ease), border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+    }
+    .choice-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+      box-shadow: var(--shadow-hover), var(--inner-highlight);
+    }
+    .choice-card:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring), var(--shadow-card);
+    }
+    .choice-card.selected {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 75%);
+      box-shadow: 0 0 0 1px var(--accent), 0 12px 32px rgba(79, 70, 229, 0.14), var(--inner-highlight);
+    }
+
+    .choice-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .choice-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--ink-2);
+      transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+    }
+    .choice-card.selected .choice-icon {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .choice-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      color: transparent;
+      transition: all 180ms var(--ease);
+    }
+    .choice-card.selected .choice-check {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+      transform: scale(1.04);
+    }
+
+    .choice-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .choice-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .choice-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+      padding-top: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* ---------- Surface Card & Form Inputs (Step 2) ---------- */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow-card), var(--inner-highlight);
+    }
+
+    .field { margin-bottom: 20px; }
+    .field:last-child { margin-bottom: 0; }
+    .field-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    .field-hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .input, .textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 14.5px;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+    }
+    .input::placeholder, .textarea::placeholder {
+      color: var(--muted);
+      opacity: 0.72;
+    }
+    .input:hover, .textarea:hover {
+      border-color: var(--border-strong);
+    }
+    .input:focus, .textarea:focus {
+      outline: none;
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+    .textarea {
+      min-height: 164px;
+      max-height: 340px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .prompt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .prompt-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+    .prompt-chip:hover {
+      color: var(--ink);
+      border-color: var(--border-strong);
+      background: var(--surface);
+    }
+
+    /* ---------- Step 3: Dropzone & Asset List ---------- */
+    .dropzone {
+      position: relative;
+      border-radius: var(--radius-lg);
+      border: 1.5px dashed var(--border-strong);
+      background: var(--surface);
+      padding: 42px 24px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-card), var(--inner-highlight);
+      transition: border-color 180ms ease, background-color 180ms ease, transform 180ms var(--ease), box-shadow 180ms ease;
+    }
+    .dropzone:hover {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+    .dropzone.dragover {
+      border-style: solid;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: scale(1.008);
+      box-shadow: 0 0 0 4px var(--accent-ring), var(--shadow-card);
+    }
+    .dropzone input[type="file"] {
+      display: none;
+    }
+    .drop-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 14px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--accent-2);
+      transition: transform 200ms var(--ease), background-color 180ms ease;
+    }
+    .dropzone:hover .drop-icon, .dropzone.dragover .drop-icon {
+      transform: translateY(-2px);
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .drop-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .drop-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .format-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+    .format-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .files-wrap {
+      margin-top: 18px;
+    }
+    .files-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 2px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .text-btn {
+      background: none;
+      border: 0;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .text-btn:hover { color: var(--ink); background: var(--surface-2); }
+
+    .file-list {
+      display: grid;
+      gap: 10px;
+    }
+    .file-item {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      animation: stepIn 180ms var(--ease) both;
+    }
+    .file-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .file-thumb.checker {
+      background-image:
+        linear-gradient(45deg, var(--surface-2) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--surface-2) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--surface-2) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--surface-2) 75%);
+      background-size: 12px 12px;
+      background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+    }
+    .file-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ext-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      background: var(--accent-soft);
+      padding: 4px 7px;
+      border-radius: 6px;
+    }
+    .file-meta { min-width: 0; }
+    .file-name {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .file-sub {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .remove-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+    .remove-btn:hover {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+
+    /* ---------- Error Banner ---------- */
+    .error-banner {
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      color: #B91C1C;
+      font-size: 13px;
+      line-height: 1.45;
+      animation: stepIn 180ms var(--ease) both;
+    }
+    [data-theme="dark"] .error-banner {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(248, 113, 113, 0.34);
+      color: #FCA5A5;
+    }
+    .error-banner.visible { display: flex; }
+    .error-banner svg { flex-shrink: 0; margin-top: 2px; }
+
+    /* ---------- Loading View ---------- */
+    .loading-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 46px 30px 36px;
+      text-align: center;
+      box-shadow: var(--shadow-card), var(--inner-highlight);
+    }
+    .loading-card::before {
+      content: "";
+      position: absolute;
+      inset: -40% -20% auto -20%;
+      height: 240px;
+      background: radial-gradient(50% 60% at 50% 45%, rgba(99, 102, 241, 0.18) 0%, rgba(124, 58, 237, 0.06) 50%, transparent 100%);
+      pointer-events: none;
+    }
+    .orb-wrap {
+      position: relative;
+      width: 88px;
+      height: 88px;
+      margin: 0 auto 24px;
+      display: grid;
+      place-items: center;
+    }
+    .orb-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      border-top-color: var(--accent);
+      border-right-color: rgba(124, 58, 237, 0.55);
+      animation: spinSlow 1.35s linear infinite;
+    }
+    .orb-ring-inner {
+      position: absolute;
+      inset: 9px;
+      border-radius: 999px;
+      border: 1.5px dashed var(--border-strong);
+      border-bottom-color: var(--accent-2);
+      animation: spinSlowReverse 2.4s linear infinite;
+    }
+    .orb-core {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent) 0%, #7C3AED 100%);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 24px rgba(79, 70, 229, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      animation: pulseCore 2s ease-in-out infinite;
+    }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    @keyframes spinSlowReverse { to { transform: rotate(-360deg); } }
+    @keyframes pulseCore {
+      0%, 100% { transform: scale(1); box-shadow: 0 8px 24px rgba(79, 70, 229, 0.32); }
+      50% { transform: scale(1.06); box-shadow: 0 10px 30px rgba(99, 102, 241, 0.48); }
+    }
+
+    .loading-title {
+      position: relative;
+      margin: 0 0 8px;
+      font-size: clamp(22px, 3.2vw, 27px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+    .loading-phase {
+      position: relative;
+      min-height: 22px;
+      font-size: 14px;
+      color: var(--muted);
+      transition: opacity 180ms ease;
+    }
+
+    .shimmer-track {
+      position: relative;
+      height: 5px;
+      width: 100%;
+      max-width: 360px;
+      margin: 24px auto 16px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .shimmer-bar {
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent 0%, var(--accent) 45%, #8B5CF6 75%, transparent 100%);
+      animation: shimmerSlide 1.45s var(--ease) infinite;
+    }
+    @keyframes shimmerSlide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(240%); }
+    }
+
+    .loading-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .loading-actions {
+      margin-top: 24px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* ---------- AI Summary View (Step 4) ---------- */
+    .ai-summary-card {
+      padding: 0;
+      overflow: hidden;
+    }
+    .ai-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .ai-toolbar-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .ai-sparkle {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      color: var(--accent-2);
+      display: grid;
+      place-items: center;
+    }
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-2);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+    .copy-btn:hover {
+      color: var(--ink);
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+    .copy-btn.copied {
+      color: var(--success);
+      border-color: rgba(5, 150, 105, 0.35);
+      background: var(--success-soft);
+    }
+
+    .ai-body {
+      padding: 24px 26px 26px;
+      color: var(--ink-2);
+      font-size: 14.5px;
+      line-height: 1.68;
+    }
+    .ai-body > :first-child { margin-top: 0; }
+    .ai-body > :last-child { margin-bottom: 0; }
+    .ai-body h1, .ai-body h2, .ai-body h3, .ai-body h4 {
+      color: var(--ink);
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      line-height: 1.28;
+      margin: 22px 0 10px;
+    }
+    .ai-body h1 { font-size: 20px; }
+    .ai-body h2 {
+      font-size: 16.5px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ai-body h3 { font-size: 14.5px; }
+    .ai-body h4 { font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .ai-body p { margin: 0 0 12px; }
+    .ai-body ul, .ai-body ol {
+      margin: 0 0 14px;
+      padding-left: 20px;
+    }
+    .ai-body li { margin-bottom: 6px; }
+    .ai-body li:last-child { margin-bottom: 0; }
+    .ai-body strong { color: var(--ink); font-weight: 600; }
+    .ai-body blockquote {
+      margin: 14px 0;
+      padding: 10px 14px;
+      border-left: 3px solid var(--accent);
+      background: var(--surface-2);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      color: var(--ink-2);
+    }
+    .ai-body code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+    .ai-body pre {
+      margin: 14px 0;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .ai-body pre code {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .swatch-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      border: 1px solid rgba(15, 23, 42, 0.22);
+      vertical-align: -1px;
+      margin-right: 5px;
+    }
+
+    .inputs-recap {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .inputs-recap summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+    .inputs-recap summary::-webkit-details-marker { display: none; }
+    .inputs-recap summary:hover {
+      color: var(--ink);
+      background: var(--surface-hover);
+    }
+    .inputs-recap[open] summary {
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
+    }
+    .inputs-recap .recap-chevron {
+      transition: transform 180ms ease;
+    }
+    .inputs-recap[open] .recap-chevron {
+      transform: rotate(180deg);
+    }
+    .recap-body {
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .summary-row:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+    .summary-k {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .summary-v {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink);
+      text-align: right;
+      word-break: break-word;
+    }
+    .summary-notes {
+      margin-top: 6px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--ink-2);
+      white-space: pre-wrap;
+      max-height: 150px;
+      overflow: auto;
+      text-align: left;
+    }
+    .actions-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ---------- Actions Footer ---------- */
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .actions-end {
+      justify-content: flex-end;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: var(--radius-md);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 140ms var(--ease), background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15), 0 4px 14px rgba(79, 70, 229, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-2);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.16), 0 6px 20px rgba(79, 70, 229, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--ink-2);
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--ink);
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 680px) {
+      .topbar {
+        grid-template-columns: 1fr auto;
+        padding: 14px 16px;
+      }
+      .step-rail {
+        grid-column: 1 / -1;
+        order: 3;
+        justify-self: center;
+      }
+      .choice-grid { grid-template-columns: 1fr; }
+      .card { padding: 20px; }
+      .dropzone { padding: 32px 16px; }
+      .step-pill span.step-label { display: none; }
+      .step-pill.active span.step-label { display: inline; }
+    }
+  </style>
+
+  <!-- ===== Branded theme: aligns onboarding with landing.css (dark, violet→coral, Inter Tight + Instrument Serif) ===== -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="dark"], [data-theme="light"] {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --surface-2: #1b1b26;
+      --surface-hover: #16161f;
+      --ink: #f4f2ee;
+      --ink-2: #d8d6de;
+      --muted: #9a98a6;
+      --border: rgba(255, 255, 255, .08);
+      --border-strong: rgba(255, 255, 255, .14);
+      --accent: #8b5cf6;
+      --accent-2: #a78bfa;
+      --accent-soft: rgba(139, 92, 246, .12);
+      --accent-ring: rgba(139, 92, 246, .22);
+      --success: #d4ff3f;
+      --success-soft: rgba(212, 255, 63, .1);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, .45), 0 20px 60px -20px rgba(0, 0, 0, .7);
+      --shadow-hover: 0 10px 40px -12px rgba(224, 71, 158, .35), 0 0 0 1px rgba(139, 92, 246, .35);
+      --dot-color: rgba(255, 255, 255, .05);
+      --glow: radial-gradient(45% 40% at 15% 0%, rgba(139, 92, 246, .28), transparent 100%), radial-gradient(40% 35% at 90% 10%, rgba(255, 107, 74, .16), transparent 100%);
+      --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, .04);
+      --grad: linear-gradient(120deg, #8b5cf6 0%, #e0479e 50%, #ff6b4a 100%);
+      --lime: #d4ff3f;
+      --serif: "Instrument Serif", Georgia, serif;
+      --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+      color-scheme: dark;
+    }
+    body { font-family: "Inter Tight", Inter, system-ui, sans-serif; font-size: 15px; }
+    .topbar-right .icon-toggle { display: none; }
+    .topbar { max-width: 1200px; padding: 20px 24px; }
+
+    /* Logo: same mark as the landing page */
+    .brandmark { font-weight: 800; font-size: 20px; letter-spacing: -.04em; }
+    .logo-mark { width: 30px; height: 30px; border-radius: 9px; background: var(--grad); position: relative; flex: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); }
+    .logo-mark::after { content: ""; position: absolute; inset: 8px 8px 8px 11px; border-radius: 2px 6px 6px 2px; background: var(--bg);
+      clip-path: polygon(0 0, 100% 0, 100% 45%, 55% 50%, 100% 55%, 100% 100%, 0 100%); }
+    .topbar-right a { color: var(--muted); font-size: 14px; text-decoration: none; }
+    .topbar-right a:hover { color: var(--ink); }
+
+    /* Type */
+    h1 { font-size: clamp(36px, 5.2vw, 56px); letter-spacing: -.04em; line-height: 1.02; }
+    h1 em, .loading-title em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em;
+      background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+    .subtitle { font-size: 17px; margin: 16px 0 36px; }
+    .eyebrow { font-family: var(--mono); font-weight: 500; letter-spacing: .12em; color: var(--lime); }
+    .kbd, .format-pill, .meta-pill, .ext-badge { font-family: var(--mono); }
+
+    /* Step rail */
+    .step-pill.active .step-num { background: var(--grad); border-color: transparent; color: #fff; }
+    .step-pill.done .step-num { background: rgba(212, 255, 63, .12); border-color: transparent; color: var(--lime); }
+
+    /* Cards & inputs */
+    .card, .choice-card, .dropzone, .inputs-recap { border-radius: 18px; }
+    .choice-card.selected { border-color: transparent; background: linear-gradient(180deg, rgba(139, 92, 246, .14), var(--surface) 80%);
+      box-shadow: 0 0 0 1px var(--accent), 0 20px 50px -20px rgba(224, 71, 158, .5); }
+    .choice-card.selected .choice-icon, .dropzone:hover .drop-icon, .dropzone.dragover .drop-icon { background: var(--grad); border-color: transparent; }
+    .choice-card.selected .choice-check { background: var(--lime); border-color: var(--lime); color: #0a0a0f; }
+    .input, .textarea { border-radius: 12px; background: var(--bg); border-color: var(--border-strong); font-size: 15px; }
+    .input:focus, .textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(139, 92, 246, .18); }
+    .prompt-chip, .stage-chip { border-radius: 999px; }
+    .stage-chip .dot { background: var(--lime); box-shadow: 0 0 8px var(--lime); }
+
+    /* Buttons: pill shape, gradient primary (matches landing .btn.grad) */
+    .btn { height: 46px; padding: 0 22px; border-radius: 999px; font-size: 14.5px; }
+    .btn-primary { background: var(--grad); color: #fff; box-shadow: 0 10px 40px -12px rgba(224, 71, 158, .7); }
+    .btn-primary:hover:not(:disabled) { background: var(--grad); filter: brightness(1.08); box-shadow: 0 14px 50px -10px rgba(224, 71, 158, .9); }
+    .btn-ghost { background: transparent; border-color: var(--border-strong); box-shadow: none; }
+    .btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, .06); }
+
+    /* Loading orb */
+    .orb-core { background: var(--grad); box-shadow: 0 10px 30px rgba(224, 71, 158, .45); }
+    @keyframes pulseCore { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+    .loading-title { font-size: clamp(28px, 4vw, 40px); letter-spacing: -.035em; }
+    .shimmer-bar { background: var(--grad) !important; }
+
+    /* AI summary */
+    .ai-sparkle { background: var(--grad); color: #fff; border: 0; }
+    .ai-body h1, .ai-body h2, .ai-body h3 { letter-spacing: -.02em; }
+
+    /* Website verification status */
+    .input-status {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+    .input-status.visible { display: flex; }
+    .input-status.is-valid { color: var(--lime); }
+    .input-status.is-invalid { color: #ff7b66; }
+    .input.is-valid { border-color: rgba(212, 255, 63, 0.55); }
+    .input.is-invalid { border-color: rgba(255, 107, 74, 0.65); }
+    .mini-spinner {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid var(--border-strong);
+      border-top-color: var(--accent);
+      animation: spinSlow 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    /* Background AI status bar above signup window */
+    .ai-bg-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-sm), var(--inner-highlight);
+      transition: border-color 220ms ease, background-color 220ms ease, box-shadow 220ms ease;
+    }
+    .ai-bg-banner.ready {
+      border-color: rgba(212, 255, 63, 0.45);
+      background: linear-gradient(90deg, rgba(212, 255, 63, 0.09) 0%, var(--surface) 70%);
+      box-shadow: 0 0 0 1px rgba(212, 255, 63, 0.16), var(--shadow-sm);
+    }
+    .ai-bg-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .ai-bg-spinner {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 2px solid var(--border-strong);
+      border-top-color: var(--accent);
+      border-right-color: #e0479e;
+      animation: spinSlow 0.9s linear infinite;
+      flex-shrink: 0;
+    }
+    .ai-bg-ready-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--lime);
+      color: #0a0a0f;
+      display: none;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .ai-bg-banner.ready .ai-bg-spinner { display: none; }
+    .ai-bg-banner.ready .ai-bg-ready-icon { display: grid; }
+    .ai-bg-text {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .ai-bg-banner.ready .ai-bg-text { color: var(--lime); font-weight: 600; }
+    .ai-bg-timer {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    /* Signup window */
+    .signup-window { position: relative; }
+    .pw-wrap { position: relative; }
+    .pw-wrap .input { padding-right: 64px; }
+    .pw-toggle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .pw-toggle:hover { color: var(--ink); background: var(--surface-2); }
+    .strength-bars {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 9px;
+    }
+    .strength-bars i {
+      display: block;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      transition: background-color 180ms ease;
+    }
+    .strength-label {
+      margin-top: 6px;
+      min-height: 16px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .auth-foot-row {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Prompt viewer */
+    .prompt-body {
+      padding: 16px 18px 18px;
+    }
+    .prompt-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .prompt-pre {
+      margin: 0;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--ink-2);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 360px;
+      overflow: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-atmosphere" aria-hidden="true"></div>
+
+  <div class="shell">
+    <header class="topbar">
+      <a class="brandmark" href="/">
+        <span class="logo-mark" aria-hidden="true"></span>
+        <span>Branded</span>
+      </a>
+
+      <nav class="step-rail" aria-label="Onboarding progress">
+        <button type="button" class="step-pill active" data-rail="1">
+          <span class="step-num">1</span>
+          <span class="step-label">Brand stage</span>
+        </button>
+        <button type="button" class="step-pill" data-rail="2">
+          <span class="step-num">2</span>
+          <span class="step-label">Context</span>
+        </button>
+        <button type="button" class="step-pill" data-rail="3">
+          <span class="step-num">3</span>
+          <span class="step-label">Assets</span>
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <a href="login.html" id="topbar-auth-link">Log in</a>
+        <button type="button" class="icon-toggle" id="theme-toggle" aria-label="Toggle color theme" title="Toggle light / dark theme">
+          <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div class="container">
+
+        <!-- ============ STEP 1: BRAND STAGE ============ -->
+        <section class="view active" id="view-1" aria-labelledby="h1-step1">
+          <div class="eyebrow-row">
+            <span class="eyebrow">Step 01 / 03</span>
+          </div>
+          <h1 id="h1-step1">Do you already have a <em>brand?</em></h1>
+          <p class="subtitle">Tell us where you're starting from so we can tailor the setup.</p>
+
+          <div class="choice-grid" role="radiogroup" aria-label="Brand maturity">
+            <button type="button" class="choice-card" data-choice="established" aria-checked="false" role="radio">
+              <div class="choice-top">
+                <div class="choice-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                    <path d="M2 17l10 5 10-5" />
+                    <path d="M2 12l10 5 10-5" />
+                  </svg>
+                </div>
+                <span class="choice-check" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </span>
+              </div>
+              <div>
+                <div class="choice-title">Established brand</div>
+                <div class="choice-desc">You already have colors, typography, guidelines, or visual assets out in the wild.</div>
+              </div>
+              <div class="choice-foot">
+                <span>Import &amp; refine</span>
+                <span class="kbd">1</span>
+              </div>
+            </button>
+
+            <button type="button" class="choice-card" data-choice="new" aria-checked="false" role="radio">
+              <div class="choice-top">
+                <div class="choice-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3v3m0 12v3M3 12h3m12 0h3" />
+                    <path d="M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1m0-12.8l-2.1 2.1m-8.6 8.6l-2.1 2.1" />
+                    <circle cx="12" cy="12" r="3.5" />
+                  </svg>
+                </div>
+                <span class="choice-check" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </span>
+              </div>
+              <div>
+                <div class="choice-title">New brand</div>
+                <div class="choice-desc">You're starting fresh and shaping your name, story, tone, and look from scratch.</div>
+              </div>
+              <div class="choice-foot">
+                <span>Build from scratch</span>
+                <span class="kbd">2</span>
+              </div>
+            </button>
+          </div>
+
+          <div class="actions actions-end">
+            <button type="button" class="btn btn-primary" id="btn-step1-next" disabled>
+              <span>Continue</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- ============ STEP 2: COMPANY NAME & FREE INPUT ============ -->
+        <section class="view" id="view-2" aria-labelledby="h1-step2">
+          <div class="eyebrow-row">
+            <span class="eyebrow">Step 02 / 03</span>
+            <span class="stage-chip"><span class="dot"></span><span id="stage-badge">Established</span></span>
+          </div>
+          <h1 id="h1-step2">Tell us about your <em>company.</em></h1>
+          <p class="subtitle">Start with your name and drop any notes, rough pitch, or random thoughts below.</p>
+
+          <div class="card">
+            <div class="field">
+              <div class="field-head">
+                <label for="company-name">Company name</label>
+                <span class="field-hint">Required</span>
+              </div>
+              <input
+                id="company-name"
+                class="input"
+                type="text"
+                placeholder="e.g. Acme, Linear, Raycast"
+                autocomplete="organization"
+              />
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label for="website-url">Company website</label>
+                <span class="field-hint">Optional · verified live</span>
+              </div>
+              <input
+                id="website-url"
+                class="input"
+                type="url"
+                placeholder="https://yourcompany.com"
+                autocomplete="url"
+              />
+              <div class="input-status" id="website-status" aria-live="polite"></div>
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label for="free-text">Brain dump &amp; brand notes</label>
+                <span class="field-hint" id="char-count">0 chars</span>
+              </div>
+              <textarea
+                id="free-text"
+                class="textarea"
+                placeholder="Write or paste anything here — mission, positioning, target customers, tone of voice, values, rough taglines, or unstructured notes…"
+              ></textarea>
+              <div class="prompt-chips" aria-label="Quick note prompts">
+                <button type="button" class="prompt-chip" data-insert="Mission: ">+ Mission</button>
+                <button type="button" class="prompt-chip" data-insert="Target audience: ">+ Audience</button>
+                <button type="button" class="prompt-chip" data-insert="Tone of voice: ">+ Tone</button>
+                <button type="button" class="prompt-chip" data-insert="Visual inspiration: ">+ Inspiration</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-ghost" id="btn-step2-back">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+              </svg>
+              <span>Back</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-step2-next" disabled>
+              <span>Continue</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- ============ STEP 3: MULTI-FORMAT DROPZONE ============ -->
+        <section class="view" id="view-3" aria-labelledby="h1-step3">
+          <div class="eyebrow-row">
+            <span class="eyebrow">Step 03 / 03</span>
+            <span class="stage-chip"><span class="dot"></span><span id="company-chip">Company</span></span>
+          </div>
+          <h1 id="h1-step3">Drop your brand <em>material.</em></h1>
+          <p class="subtitle">Upload logos, screenshots, moodboards, PDFs, Markdown, or any text and image files.</p>
+
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload brand files">
+            <input
+              id="file-input"
+              type="file"
+              multiple
+              accept="image/*,.pdf,.md,.markdown,.txt,.csv,.json,.rtf,.svg,text/*"
+            />
+            <div class="drop-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+            <div class="drop-title">Drop files here, paste, or click to browse</div>
+            <div class="drop-sub">Images, PDFs, Markdown, and text files will be analyzed together with your notes</div>
+            <div class="format-pills">
+              <span class="format-pill">PNG / JPG / WEBP</span>
+              <span class="format-pill">SVG</span>
+              <span class="format-pill">PDF</span>
+              <span class="format-pill">MD</span>
+              <span class="format-pill">TXT</span>
+            </div>
+          </div>
+
+          <div class="files-wrap" id="files-wrap" style="display:none">
+            <div class="files-bar">
+              <span id="files-summary">0 files</span>
+              <button type="button" class="text-btn" id="btn-clear-files">Clear all</button>
+            </div>
+            <div class="file-list" id="file-list"></div>
+          </div>
+
+          <div class="error-banner" id="step3-error" role="alert">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <span id="step3-error-text"></span>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-ghost" id="btn-step3-back">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+              </svg>
+              <span>Back</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-step3-finish">
+              <span>Summarize brand</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- ============ CONCURRENT ACCOUNT CREATION ============ -->
+        <section class="view" id="view-signup" aria-labelledby="signup-heading">
+          <div class="ai-bg-banner" id="ai-bg-banner" aria-live="polite">
+            <div class="ai-bg-left">
+              <span class="ai-bg-spinner" id="ai-bg-spinner" aria-hidden="true"></span>
+              <span class="ai-bg-ready-icon" id="ai-bg-ready-icon" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </span>
+              <span class="ai-bg-text" id="ai-bg-text">Gemini is analyzing your brand, website &amp; assets…</span>
+            </div>
+            <span class="ai-bg-timer" id="ai-bg-timer">0.0s</span>
+          </div>
+
+          <div class="eyebrow-row">
+            <span class="eyebrow">While Gemini works</span>
+            <span class="stage-chip"><span class="dot"></span><span id="signup-company-chip">Account setup</span></span>
+          </div>
+          <h1 id="signup-heading">Create your <em>account.</em></h1>
+          <p class="subtitle" id="signup-sub">Set up your workspace credentials now so your brand summary unlocks right away.</p>
+
+          <form class="card signup-window" id="auth-form" novalidate>
+            <div class="field" id="auth-username-field">
+              <div class="field-head">
+                <label for="auth-username">Company username</label>
+                <span class="field-hint">2+ characters</span>
+              </div>
+              <input
+                id="auth-username"
+                name="username"
+                class="input"
+                type="text"
+                placeholder="acme-corp"
+                autocomplete="organization"
+                minlength="2"
+                maxlength="100"
+              />
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label for="auth-email">Work email</label>
+                <span class="field-hint">Required</span>
+              </div>
+              <input
+                id="auth-email"
+                name="email"
+                class="input"
+                type="email"
+                placeholder="admin@company.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label for="auth-password">Password</label>
+                <span class="field-hint" id="auth-pw-hint">8+ characters</span>
+              </div>
+              <div class="pw-wrap">
+                <input
+                  id="auth-password"
+                  name="password"
+                  class="input"
+                  type="password"
+                  placeholder="••••••••"
+                  autocomplete="new-password"
+                  minlength="8"
+                  maxlength="128"
+                  required
+                />
+                <button type="button" class="pw-toggle" id="btn-pw-toggle">Show</button>
+              </div>
+              <div class="strength-bars" id="auth-strength"><i></i><i></i><i></i><i></i></div>
+              <div class="strength-label" id="auth-strength-label"></div>
+            </div>
+
+            <div class="error-banner" id="auth-error" role="alert">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+              <span id="auth-error-text"></span>
+            </div>
+
+            <div class="actions" style="margin-top:20px">
+              <button type="button" class="btn btn-ghost" id="btn-cancel-signup">Back</button>
+              <button type="submit" class="btn btn-primary" id="btn-auth-submit">
+                <span id="auth-submit-label">Create account</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="auth-foot-row">
+              <span class="field-hint" id="auth-foot-note">You'll be the brand admin for your company.</span>
+              <button type="button" class="text-btn" id="btn-auth-mode">Already have an account? Log in</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ============ LOADING SCREEN ============ -->
+        <section class="view" id="view-loading" aria-live="polite" aria-labelledby="loading-title">
+          <div class="loading-card">
+            <div class="orb-wrap" aria-hidden="true">
+              <div class="orb-ring"></div>
+              <div class="orb-ring-inner"></div>
+              <div class="orb-core">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+                </svg>
+              </div>
+            </div>
+            <h1 class="loading-title" id="loading-title">Synthesizing…</h1>
+            <div class="loading-phase" id="loading-phase">Packaging company context &amp; brand stage…</div>
+            <div class="shimmer-track" aria-hidden="true">
+              <div class="shimmer-bar"></div>
+            </div>
+            <div class="loading-meta">
+              <span class="meta-pill" id="loading-stage-pill">Brand</span>
+              <span class="meta-pill" id="loading-files-pill">0 files</span>
+              <span class="meta-pill" id="loading-timer">0.0s</span>
+            </div>
+            <div class="loading-actions">
+              <button type="button" class="btn btn-ghost" id="btn-cancel-loading">Cancel</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ LIVE GEMINI BRAND SUMMARY ============ -->
+        <section class="view" id="view-4" aria-labelledby="h1-step4">
+          <div class="eyebrow-row">
+            <span class="eyebrow">Brand Summary</span>
+            <span class="stage-chip" id="summary-chip">
+              <span class="dot" style="background:var(--success)"></span>
+              <span id="summary-chip-text">Summarized with Gemini</span>
+            </span>
+          </div>
+          <h1 id="h1-step4">Brand Summary</h1>
+          <p class="subtitle" id="summary-subtitle"></p>
+
+          <div class="card ai-summary-card">
+            <div class="ai-toolbar">
+              <div class="ai-toolbar-left">
+                <span class="ai-sparkle" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+                  </svg>
+                </span>
+                <span>Gemini Synthesis</span>
+              </div>
+              <button type="button" class="copy-btn" id="btn-copy-summary">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span id="copy-label">Copy markdown</span>
+              </button>
+            </div>
+            <div class="ai-body" id="ai-summary-body"></div>
+          </div>
+
+          <details class="inputs-recap" id="prompt-recap">
+            <summary>
+              <span>Prompt sent to Gemini</span>
+              <svg class="recap-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </summary>
+            <div class="prompt-body">
+              <div class="prompt-toolbar">
+                <span>System instruction + assembled user prompt</span>
+                <button type="button" class="copy-btn" id="btn-copy-prompt">
+                  <span id="copy-prompt-label">Copy prompt</span>
+                </button>
+              </div>
+              <pre class="prompt-pre" id="gemini-prompt-box"></pre>
+            </div>
+          </details>
+
+          <details class="inputs-recap" id="inputs-recap">
+            <summary>
+              <span id="recap-toggle-label">Submitted inputs &amp; files</span>
+              <svg class="recap-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </summary>
+            <div class="recap-body" id="summary-card"></div>
+          </details>
+
+          <div class="actions">
+            <button type="button" class="btn btn-ghost" id="btn-summary-back">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+              </svg>
+              <span>Back to edit</span>
+            </button>
+            <div class="actions-group">
+              <button type="button" class="btn btn-ghost" id="btn-regenerate">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="23 4 23 10 17 10" />
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                </svg>
+                <span>Regenerate</span>
+              </button>
+              <button type="button" class="btn btn-ghost" id="btn-reset">
+                <span>Start over</span>
+              </button>
+              <a href="dashboard.html" class="btn btn-primary" id="btn-go-dashboard" style="text-decoration:none">
+                <span>Open dashboard</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const state = {
+      step: 1,
+      maxVisited: 1,
+      brandStage: null, // "established" | "new"
+      companyName: "",
+      websiteUrl: "",
+      websiteStatus: "idle", // "idle" | "checking" | "valid" | "invalid"
+      lastCheckedRaw: "",
+      websiteMeta: null,
+      freeText: "",
+      files: [], // { id, file, name, size, ext, isImage, isText, previewUrl, excerpt }
+      accountCreated: false,
+      authMode: "signup", // "signup" | "login"
+      usernameEdited: false,
+      geminiStatus: "idle", // "idle" | "loading" | "ready" | "error"
+      geminiError: "",
+      geminiStartedAt: 0,
+      summaryResult: null,
+      abortController: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    /* ---------- Theme Toggle ---------- */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const isDark = theme === "dark";
+      $("icon-sun").style.display = isDark ? "block" : "none";
+      $("icon-moon").style.display = isDark ? "none" : "block";
+    }
+    const preferredTheme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    applyTheme(preferredTheme);
+    $("theme-toggle").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+    });
+
+    /* ---------- Navigation ---------- */
+    function isAsyncView(step) {
+      return step === "loading" || step === "signup";
+    }
+
+    function goTo(step) {
+      state.step = step;
+      if (typeof step === "number" && step <= 3) state.maxVisited = Math.max(state.maxVisited, step);
+      if (!isAsyncView(step)) stopLoadingTimers();
+
+      document.querySelectorAll(".view").forEach((el) => el.classList.remove("active"));
+      $(`view-${step}`).classList.add("active");
+
+      const railButtons = document.querySelectorAll(".step-pill");
+      const locked = isAsyncView(step);
+      const numericStep = locked ? 3 : step;
+      railButtons.forEach((btn) => {
+        const n = Number(btn.dataset.rail);
+        const isCurrent = !locked && n === Math.min(numericStep, 3) && numericStep <= 3;
+        const isDone = locked ? n <= 3 : (n < numericStep || numericStep === 4);
+        btn.classList.toggle("active", isCurrent);
+        btn.classList.toggle("done", isDone);
+        btn.classList.toggle("clickable", !locked && n <= state.maxVisited && n !== step);
+        btn.querySelector(".step-num").innerHTML = isDone
+          ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+          : String(n);
+      });
+
+      if (step === 2) {
+        $("stage-badge").textContent = state.brandStage === "established" ? "Established brand" : "New brand";
+        requestAnimationFrame(() => $("company-name").focus());
+      } else if (step === 3) {
+        $("company-chip").textContent = state.companyName.trim() || "Untitled company";
+      } else if (step === "signup") {
+        $("signup-company-chip").textContent = state.companyName.trim() || "Account setup";
+        if (!state.usernameEdited && !$("auth-username").value.trim() && state.companyName.trim()) {
+          $("auth-username").value = state.companyName.trim();
+        }
+        syncAuthBannerUI();
+        requestAnimationFrame(() => $("auth-email").focus());
+      } else if (step === "loading") {
+        syncLoadingViewCopy();
+      } else if (step === 4) {
+        renderSummary();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".step-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (isAsyncView(state.step)) return;
+        const target = Number(btn.dataset.rail);
+        if (target <= state.maxVisited && target !== state.step) {
+          goTo(target);
+        }
+      });
+    });
+
+    /* ---------- Step 1: Brand Stage ---------- */
+    const choiceCards = document.querySelectorAll(".choice-card");
+    function selectStage(choice) {
+      state.brandStage = choice;
+      choiceCards.forEach((c) => {
+        const active = c.dataset.choice === choice;
+        c.classList.toggle("selected", active);
+        c.setAttribute("aria-checked", String(active));
+      });
+      $("btn-step1-next").disabled = false;
+    }
+
+    choiceCards.forEach((card) => {
+      card.addEventListener("click", () => selectStage(card.dataset.choice));
+      card.addEventListener("dblclick", () => { selectStage(card.dataset.choice); goTo(2); });
+    });
+
+    $("btn-step1-next").addEventListener("click", () => {
+      if (state.brandStage) goTo(2);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (state.step !== 1) return;
+      if (e.key === "1") selectStage("established");
+      else if (e.key === "2") selectStage("new");
+      else if (e.key === "Enter" && state.brandStage && document.activeElement?.tagName !== "BUTTON") {
+        e.preventDefault();
+        goTo(2);
+      }
+    });
+
+    /* ---------- Step 2: Company Name, Website Verification & Free Input ---------- */
+    let websiteCheckSeq = 0;
+
+    function autoSizeTextarea() {
+      const ta = $("free-text");
+      ta.style.height = "auto";
+      ta.style.height = `${Math.min(Math.max(ta.scrollHeight, 164), 340)}px`;
+    }
+
+    function setWebsiteStatusUI(mode, htmlContent) {
+      const input = $("website-url");
+      const box = $("website-status");
+      input.classList.remove("is-valid", "is-invalid");
+      box.classList.remove("visible", "is-valid", "is-invalid");
+      if (mode === "idle") {
+        box.innerHTML = "";
+        return;
+      }
+      box.classList.add("visible");
+      if (mode === "valid") {
+        input.classList.add("is-valid");
+        box.classList.add("is-valid");
+      } else if (mode === "invalid") {
+        input.classList.add("is-invalid");
+        box.classList.add("is-invalid");
+      }
+      box.innerHTML = htmlContent;
+    }
+
+    async function verifyWebsite() {
+      const input = $("website-url");
+      const raw = input.value.trim();
+      if (!raw) {
+        state.websiteStatus = "idle";
+        state.websiteUrl = "";
+        state.lastCheckedRaw = "";
+        state.websiteMeta = null;
+        setWebsiteStatusUI("idle", "");
+        return true;
+      }
+      if (state.websiteStatus === "valid" && (state.lastCheckedRaw === raw || state.websiteUrl === raw)) {
+        return true;
+      }
+
+      const seq = ++websiteCheckSeq;
+      state.websiteStatus = "checking";
+      setWebsiteStatusUI("checking", '<span class="mini-spinner" aria-hidden="true"></span><span>Checking for a 2xx HTML response…</span>');
+
+      try {
+        const res = await fetch("/api/v1/onboarding/check-website", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: raw }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (seq !== websiteCheckSeq) return false;
+
+        if (res.ok && data.ok) {
+          const normalized = data.normalized_url || raw;
+          input.value = normalized;
+          state.websiteUrl = normalized;
+          state.lastCheckedRaw = normalized;
+          state.websiteStatus = "valid";
+          state.websiteMeta = data;
+          const titleBit = data.title ? ` · "${esc(data.title)}"` : "";
+          const cssCount = Number(data.stylesheet_count || 0);
+          const cssBit = ` · ${cssCount} stylesheet${cssCount === 1 ? "" : "s"} found`;
+          setWebsiteStatusUI(
+            "valid",
+            `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>` +
+            `<span>Verified ${esc(data.status_code)} HTML${titleBit}${cssBit}</span>`
+          );
+          return true;
+        }
+
+        state.websiteStatus = "invalid";
+        state.lastCheckedRaw = raw;
+        state.websiteMeta = null;
+        const errMsg = data?.error || (typeof data?.detail === "string" ? data.detail : "Website did not return a valid 2xx HTML response.");
+        setWebsiteStatusUI(
+          "invalid",
+          `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>` +
+          `<span>${esc(errMsg)}</span>`
+        );
+        return false;
+      } catch {
+        if (seq !== websiteCheckSeq) return false;
+        state.websiteStatus = "invalid";
+        state.lastCheckedRaw = raw;
+        setWebsiteStatusUI(
+          "invalid",
+          `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>` +
+          `<span>Could not reach verification endpoint.</span>`
+        );
+        return false;
+      }
+    }
+
+    function syncStep2() {
+      state.companyName = $("company-name").value;
+      state.freeText = $("free-text").value;
+      $("btn-step2-next").disabled = !state.companyName.trim();
+      $("char-count").textContent = `${state.freeText.length.toLocaleString()} chars`;
+    }
+
+    $("company-name").addEventListener("input", syncStep2);
+    $("free-text").addEventListener("input", () => { syncStep2(); autoSizeTextarea(); });
+
+    $("website-url").addEventListener("input", () => {
+      const current = $("website-url").value.trim();
+      if (current !== state.lastCheckedRaw) {
+        websiteCheckSeq++;
+        state.websiteStatus = "idle";
+        state.websiteUrl = current;
+        state.websiteMeta = null;
+        setWebsiteStatusUI("idle", "");
+      }
+    });
+    $("website-url").addEventListener("blur", () => {
+      if ($("website-url").value.trim()) verifyWebsite();
+    });
+
+    async function goToStep3WithWebsiteCheck() {
+      if (!state.companyName.trim()) return;
+      const rawSite = $("website-url").value.trim();
+      if (rawSite && state.websiteStatus !== "valid") {
+        const nextBtn = $("btn-step2-next");
+        const origHtml = nextBtn.innerHTML;
+        nextBtn.disabled = true;
+        nextBtn.querySelector("span").textContent = "Verifying site…";
+        const ok = await verifyWebsite();
+        nextBtn.innerHTML = origHtml;
+        nextBtn.disabled = !state.companyName.trim();
+        if (!ok) {
+          $("website-url").focus();
+          return;
+        }
+      }
+      goTo(3);
+    }
+
+    $("company-name").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        goToStep3WithWebsiteCheck();
+      }
+    });
+    $("website-url").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        goToStep3WithWebsiteCheck();
+      }
+    });
+    $("free-text").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && state.companyName.trim()) {
+        e.preventDefault();
+        goToStep3WithWebsiteCheck();
+      }
+    });
+
+    document.querySelectorAll(".prompt-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const ta = $("free-text");
+        const prefix = ta.value && !ta.value.endsWith("\n") ? "\n" : "";
+        ta.value = `${ta.value}${prefix}${chip.dataset.insert}`;
+        syncStep2();
+        autoSizeTextarea();
+        ta.focus();
+        ta.setSelectionRange(ta.value.length, ta.value.length);
+      });
+    });
+
+    $("btn-step2-back").addEventListener("click", () => goTo(1));
+    $("btn-step2-next").addEventListener("click", goToStep3WithWebsiteCheck);
+
+    /* ---------- Step 3: Drag & Drop Assets ---------- */
+    const TEXT_EXTS = new Set(["md", "markdown", "txt", "csv", "json", "rtf", "yaml", "yml", "xml", "html", "css"]);
+    const IMAGE_EXTS = new Set(["png", "jpg", "jpeg", "gif", "webp", "svg", "avif", "ico", "bmp"]);
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function addFiles(fileList) {
+      const incoming = Array.from(fileList || []);
+      for (const file of incoming) {
+        const key = `${file.name}::${file.size}::${file.lastModified}`;
+        if (state.files.some((f) => f.id === key)) continue;
+
+        const ext = (file.name.split(".").pop() || "").toLowerCase();
+        const isImage = file.type.startsWith("image/") || IMAGE_EXTS.has(ext);
+        const isText = file.type.startsWith("text/") || TEXT_EXTS.has(ext);
+        const entry = {
+          id: key,
+          file,
+          name: file.name || "pasted-file",
+          size: file.size,
+          ext: ext || (isImage ? "img" : "file"),
+          isImage,
+          isText,
+          previewUrl: isImage ? URL.createObjectURL(file) : null,
+          excerpt: "",
+        };
+
+        state.files.push(entry);
+
+        if (isText && file.size <= 2 * 1024 * 1024) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const snippet = String(reader.result || "").replace(/\s+/g, " ").trim().slice(0, 96);
+            entry.excerpt = snippet;
+            renderFiles();
+          };
+          reader.readAsText(file.slice(0, 4096));
+        }
+      }
+      renderFiles();
+    }
+
+    function removeFile(id) {
+      const idx = state.files.findIndex((f) => f.id === id);
+      if (idx === -1) return;
+      if (state.files[idx].previewUrl) URL.revokeObjectURL(state.files[idx].previewUrl);
+      state.files.splice(idx, 1);
+      renderFiles();
+    }
+
+    function clearFiles() {
+      state.files.forEach((f) => { if (f.previewUrl) URL.revokeObjectURL(f.previewUrl); });
+      state.files = [];
+      renderFiles();
+    }
+
+    function renderFiles() {
+      const wrap = $("files-wrap");
+      if (!state.files.length) {
+        wrap.style.display = "none";
+        $("file-list").innerHTML = "";
+        return;
+      }
+      wrap.style.display = "block";
+      const total = state.files.reduce((acc, f) => acc + f.size, 0);
+      $("files-summary").textContent = `${state.files.length} file${state.files.length === 1 ? "" : "s"} · ${formatBytes(total)}`;
+
+      $("file-list").innerHTML = state.files.map((f) => {
+        const thumb = f.isImage
+          ? `<div class="file-thumb checker"><img src="${f.previewUrl}" alt="${esc(f.name)}" /></div>`
+          : `<div class="file-thumb"><span class="ext-badge">${esc(f.ext.slice(0, 4))}</span></div>`;
+        const sub = f.excerpt
+          ? `${formatBytes(f.size)} · "${esc(f.excerpt)}"`
+          : `${formatBytes(f.size)} · ${f.file.type || (f.ext.toUpperCase() + " file")}`;
+        return `<div class="file-item">
+          ${thumb}
+          <div class="file-meta">
+            <div class="file-name">${esc(f.name)}</div>
+            <div class="file-sub">${sub}</div>
+          </div>
+          <button type="button" class="remove-btn" data-remove="${esc(f.id)}" aria-label="Remove ${esc(f.name)}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>`;
+      }).join("");
+    }
+
+    const dz = $("dropzone");
+    const fileInput = $("file-input");
+
+    dz.addEventListener("click", () => fileInput.click());
+    dz.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+    });
+    fileInput.addEventListener("change", () => {
+      addFiles(fileInput.files);
+      fileInput.value = "";
+    });
+
+    ["dragenter", "dragover"].forEach((ev) => {
+      dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add("dragover"); });
+    });
+    ["dragleave", "drop"].forEach((ev) => {
+      dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove("dragover"); });
+    });
+    dz.addEventListener("drop", (e) => {
+      if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files);
+    });
+
+    document.addEventListener("paste", (e) => {
+      if (state.step === 3 && e.clipboardData?.files?.length) {
+        addFiles(e.clipboardData.files);
+      }
+    });
+
+    $("file-list").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-remove]");
+      if (btn) removeFile(btn.dataset.remove);
+    });
+    $("btn-clear-files").addEventListener("click", clearFiles);
+    $("btn-step3-back").addEventListener("click", () => goTo(2));
+    $("btn-step3-finish").addEventListener("click", () => submitForSummary());
+
+    /* ---------- Loading, Concurrent Signup & Gemini Submission ---------- */
+    const LOADING_PHASES = [
+      "Packaging company context, website & brand stage…",
+      "Reading website CSS/HTML, notes & visual assets…",
+      "Distilling your brand summary with Gemini…",
+    ];
+    let phaseInterval = null;
+    let timerInterval = null;
+
+    function stopLoadingTimers() {
+      if (phaseInterval) { clearInterval(phaseInterval); phaseInterval = null; }
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    }
+
+    function syncLoadingViewCopy() {
+      const company = state.companyName.trim() || "your brand";
+      const fileCount = state.files.length;
+      $("loading-title").textContent = `Synthesizing ${company}…`;
+      $("loading-stage-pill").textContent = state.brandStage === "established" ? "Established brand" : "New brand";
+      const siteExtra = state.websiteUrl ? " + website" : "";
+      $("loading-files-pill").textContent = `${fileCount} file${fileCount === 1 ? "" : "s"}${siteExtra}`;
+    }
+
+    function syncAuthBannerUI() {
+      const banner = $("ai-bg-banner");
+      const text = $("ai-bg-text");
+      const submitLabel = $("auth-submit-label");
+      const actionNoun = state.authMode === "signup" ? "Create account" : "Log in";
+      if (state.geminiStatus === "ready") {
+        banner.classList.add("ready");
+        text.textContent = "AI summary is ready — finish signing up to look at it";
+        submitLabel.textContent = `${actionNoun} & view summary`;
+      } else {
+        banner.classList.remove("ready");
+        text.textContent = "Gemini is analyzing your brand, website & assets…";
+        submitLabel.textContent = actionNoun;
+      }
+    }
+
+    function startGeminiTimers() {
+      stopLoadingTimers();
+      syncLoadingViewCopy();
+      syncAuthBannerUI();
+      $("loading-phase").textContent = LOADING_PHASES[0];
+
+      const updateTimers = () => {
+        const secs = Math.max(0, (performance.now() - state.geminiStartedAt) / 1000);
+        const formatted = `${secs.toFixed(1)}s`;
+        $("loading-timer").textContent = formatted;
+        if (state.geminiStatus === "loading") {
+          $("ai-bg-timer").textContent = formatted;
+        }
+        const phaseIdx = Math.min(Math.floor(secs / 1.7), LOADING_PHASES.length - 1);
+        $("loading-phase").textContent = LOADING_PHASES[phaseIdx];
+      };
+      updateTimers();
+      timerInterval = setInterval(updateTimers, 100);
+    }
+
+    function showStep3Error(message) {
+      const box = $("step3-error");
+      if (!message) {
+        box.classList.remove("visible");
+        $("step3-error-text").textContent = "";
+        return;
+      }
+      $("step3-error-text").textContent = message;
+      box.classList.add("visible");
+    }
+
+    function showAuthError(message) {
+      const box = $("auth-error");
+      if (!message) {
+        box.classList.remove("visible");
+        $("auth-error-text").textContent = "";
+        return;
+      }
+      $("auth-error-text").textContent = message;
+      box.classList.add("visible");
+    }
+
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    async function submitForSummary() {
+      showStep3Error("");
+      showAuthError("");
+      if (state.abortController) state.abortController.abort();
+      const controller = new AbortController();
+      state.abortController = controller;
+
+      state.geminiStatus = "loading";
+      state.geminiError = "";
+      state.geminiStartedAt = performance.now();
+
+      const formData = new FormData();
+      formData.append("brand_stage", state.brandStage || "new");
+      formData.append("company_name", state.companyName.trim());
+      formData.append("website_url", (state.websiteUrl || $("website-url").value || "").trim());
+      formData.append("free_text", state.freeText || "");
+      for (const entry of state.files) {
+        formData.append("files", entry.file, entry.name);
+      }
+
+      if (state.accountCreated) {
+        goTo("loading");
+      } else {
+        goTo("signup");
+      }
+      startGeminiTimers();
+
+      try {
+        const fetchPromise = fetch("/api/v1/onboarding/summarize", {
+          method: "POST",
+          body: formData,
+          signal: controller.signal,
+        });
+        const [res] = state.accountCreated
+          ? await Promise.all([fetchPromise, sleep(800)])
+          : [await fetchPromise];
+
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const detail = typeof payload?.detail === "string"
+            ? payload.detail
+            : `Request failed with HTTP ${res.status}.`;
+          throw new Error(detail);
+        }
+
+        state.summaryResult = payload;
+        state.geminiStatus = "ready";
+        state.abortController = null;
+        stopLoadingTimers();
+
+        if (state.accountCreated || state.step === "loading") {
+          goTo(4);
+        } else if (state.step === "signup") {
+          const finalSecs = ((performance.now() - state.geminiStartedAt) / 1000).toFixed(1);
+          $("ai-bg-timer").textContent = `${finalSecs}s`;
+          syncAuthBannerUI();
+        }
+      } catch (err) {
+        state.abortController = null;
+        stopLoadingTimers();
+        if (err?.name === "AbortError") {
+          state.geminiStatus = "idle";
+          goTo(3);
+          return;
+        }
+        state.geminiStatus = "error";
+        state.geminiError = err?.message || "Could not reach Gemini summarization endpoint.";
+        goTo(3);
+        showStep3Error(state.geminiError);
+      }
+    }
+
+    $("btn-cancel-loading").addEventListener("click", () => {
+      if (state.abortController) state.abortController.abort();
+    });
+    $("btn-cancel-signup").addEventListener("click", () => {
+      if (state.abortController) {
+        state.abortController.abort();
+      } else {
+        goTo(3);
+      }
+    });
+
+    /* ---------- Concurrent Account Creation / Login ---------- */
+    $("auth-username").addEventListener("input", () => {
+      state.usernameEdited = true;
+    });
+
+    $("btn-pw-toggle").addEventListener("click", () => {
+      const pw = $("auth-password");
+      const show = pw.type === "password";
+      pw.type = show ? "text" : "password";
+      $("btn-pw-toggle").textContent = show ? "Hide" : "Show";
+    });
+
+    function updatePasswordStrength() {
+      const v = $("auth-password").value;
+      const bars = document.querySelectorAll("#auth-strength i");
+      const labelEl = $("auth-strength-label");
+      if (state.authMode !== "signup") {
+        bars.forEach((b) => (b.style.background = ""));
+        labelEl.textContent = "";
+        return;
+      }
+      const colors = ["#ff6b4a", "#ffb020", "#8b5cf6", "#d4ff3f"];
+      const labels = ["Too short", "Weak", "Good", "Strong"];
+      let s = 0;
+      if (v.length >= 8) s++;
+      if (v.length >= 12) s++;
+      if (/[A-Z]/.test(v) && /[a-z]/.test(v)) s++;
+      if (/\d/.test(v) && /[^A-Za-z0-9]/.test(v)) s++;
+      if (v.length < 8) s = 0;
+      bars.forEach((b, i) => (b.style.background = v && i <= s ? colors[s] : ""));
+      labelEl.textContent = v ? labels[s] : "";
+    }
+    $("auth-password").addEventListener("input", updatePasswordStrength);
+
+    function setAuthMode(mode) {
+      state.authMode = mode;
+      showAuthError("");
+      const isSignup = mode === "signup";
+      $("auth-username-field").style.display = isSignup ? "block" : "none";
+      $("auth-pw-hint").textContent = isSignup ? "8+ characters" : "Required";
+      $("auth-password").autocomplete = isSignup ? "new-password" : "current-password";
+      $("signup-heading").innerHTML = isSignup
+        ? "Create your <em>account.</em>"
+        : "Log in to your <em>account.</em>";
+      $("signup-sub").textContent = isSignup
+        ? "Set up your workspace credentials now so your brand summary unlocks right away."
+        : "Sign in to your existing workspace to unlock your brand summary.";
+      $("auth-foot-note").textContent = isSignup
+        ? "You'll be the brand admin for your company."
+        : "Signs in as your company brand admin.";
+      $("btn-auth-mode").textContent = isSignup
+        ? "Already have an account? Log in"
+        : "Need a new account? Sign up";
+      updatePasswordStrength();
+      syncAuthBannerUI();
+    }
+
+    $("btn-auth-mode").addEventListener("click", () => {
+      setAuthMode(state.authMode === "signup" ? "login" : "signup");
+    });
+
+    $("auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showAuthError("");
+      const isSignup = state.authMode === "signup";
+      const username = $("auth-username").value.trim();
+      const email = $("auth-email").value.trim();
+      const password = $("auth-password").value;
+
+      if (isSignup && username.length < 2) {
+        showAuthError("Company username must be at least 2 characters.");
+        $("auth-username").focus();
+        return;
+      }
+      if (!/^\S+@\S+\.\S+$/.test(email)) {
+        showAuthError("Please enter a valid email address.");
+        $("auth-email").focus();
+        return;
+      }
+      if (isSignup && password.length < 8) {
+        showAuthError("Password must be at least 8 characters.");
+        $("auth-password").focus();
+        return;
+      }
+      if (!isSignup && !password) {
+        showAuthError("Please enter your password.");
+        $("auth-password").focus();
+        return;
+      }
+
+      const submitBtn = $("btn-auth-submit");
+      const labelEl = $("auth-submit-label");
+      const prevText = labelEl.textContent;
+      submitBtn.disabled = true;
+      labelEl.textContent = isSignup ? "Creating account…" : "Signing in…";
+
+      try {
+        const endpoint = isSignup ? "/api/v1/auth/register" : "/api/v1/auth/login";
+        const body = isSignup ? { username, email, password } : { email, password };
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (res.status === 409) {
+            throw new Error(typeof data?.detail === "string"
+              ? `${data.detail}. Try a different name/email or click "Log in" below.`
+              : "That email or company username is already taken.");
+          }
+          const detail = Array.isArray(data?.detail)
+            ? data.detail.map((d) => d.msg || "").join(" · ")
+            : (typeof data?.detail === "string" ? data.detail : `Request failed (${res.status}).`);
+          throw new Error(detail);
+        }
+
+        try {
+          if (data.access_token) localStorage.setItem("admin_jwt", data.access_token);
+        } catch {}
+        state.accountCreated = true;
+        const topLink = $("topbar-auth-link");
+        if (topLink) {
+          topLink.href = "dashboard.html";
+          topLink.textContent = "Dashboard";
+        }
+
+        if (state.geminiStatus === "ready") {
+          goTo(4);
+        } else if (state.geminiStatus === "loading") {
+          goTo("loading");
+        } else {
+          goTo(3);
+          showStep3Error(state.geminiError || "Summarization did not complete. Please retry.");
+        }
+      } catch (err) {
+        showAuthError(err?.message || "Could not complete account setup.");
+      } finally {
+        submitBtn.disabled = false;
+        syncAuthBannerUI();
+        if (!state.accountCreated && prevText) labelEl.textContent = prevText;
+      }
+    });
+
+    /* ---------- Safe Markdown Renderer ---------- */
+    function renderInlineMarkdown(raw) {
+      let text = esc(raw);
+      const codeTokens = [];
+      text = text.replace(/`([^`]+)`/g, (_, code) => {
+        const idx = codeTokens.length;
+        const swatch = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(code.trim())
+          ? `<span class="swatch-dot" style="background:${code.trim()}"></span>`
+          : "";
+        codeTokens.push(`<code>${swatch}${code}</code>`);
+        return `\u0000CODE${idx}\u0000`;
+      });
+      text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      text = text.replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, "$1<em>$2</em>");
+      text = text.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeTokens[Number(idx)]);
+      return text;
+    }
+
+    function renderMarkdown(md) {
+      const lines = String(md || "").replace(/\r\n?/g, "\n").split("\n");
+      const html = [];
+      let inCodeBlock = false;
+      let codeLines = [];
+      let listType = null;
+      let paraLines = [];
+
+      const flushPara = () => {
+        if (!paraLines.length) return;
+        html.push(`<p>${renderInlineMarkdown(paraLines.join(" "))}</p>`);
+        paraLines = [];
+      };
+      const closeList = () => {
+        if (!listType) return;
+        html.push(listType === "ol" ? "</ol>" : "</ul>");
+        listType = null;
+      };
+
+      for (const line of lines) {
+        if (line.trim().startsWith("```")) {
+          flushPara();
+          closeList();
+          if (inCodeBlock) {
+            html.push(`<pre><code>${esc(codeLines.join("\n"))}</code></pre>`);
+            codeLines = [];
+            inCodeBlock = false;
+          } else {
+            inCodeBlock = true;
+          }
+          continue;
+        }
+        if (inCodeBlock) {
+          codeLines.push(line);
+          continue;
+        }
+
+        const trimmed = line.trim();
+        if (!trimmed) {
+          flushPara();
+          closeList();
+          continue;
+        }
+
+        const headingMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+        if (headingMatch) {
+          flushPara();
+          closeList();
+          const level = headingMatch[1].length;
+          html.push(`<h${level}>${renderInlineMarkdown(headingMatch[2])}</h${level}>`);
+          continue;
+        }
+
+        if (/^---+$/.test(trimmed)) {
+          flushPara();
+          closeList();
+          continue;
+        }
+
+        const quoteMatch = trimmed.match(/^>\s?(.*)$/);
+        if (quoteMatch) {
+          flushPara();
+          closeList();
+          html.push(`<blockquote>${renderInlineMarkdown(quoteMatch[1])}</blockquote>`);
+          continue;
+        }
+
+        const ulMatch = trimmed.match(/^[-*+]\s+(.+)$/);
+        if (ulMatch) {
+          flushPara();
+          if (listType !== "ul") {
+            closeList();
+            listType = "ul";
+            html.push("<ul>");
+          }
+          html.push(`<li>${renderInlineMarkdown(ulMatch[1])}</li>`);
+          continue;
+        }
+
+        const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+        if (olMatch) {
+          flushPara();
+          if (listType !== "ol") {
+            closeList();
+            listType = "ol";
+            html.push("<ol>");
+          }
+          html.push(`<li>${renderInlineMarkdown(olMatch[1])}</li>`);
+          continue;
+        }
+
+        closeList();
+        paraLines.push(trimmed);
+      }
+
+      if (inCodeBlock) {
+        html.push(`<pre><code>${esc(codeLines.join("\n"))}</code></pre>`);
+      }
+      flushPara();
+      closeList();
+      return html.join("");
+    }
+
+    /* ---------- Live AI Summary (Step 4) ---------- */
+    function renderSummary() {
+      const res = state.summaryResult || {};
+      const company = (res.company_name || state.companyName || "Brand Summary").trim();
+      const stageLabel = (res.brand_stage || state.brandStage) === "established" ? "Established brand" : "New brand";
+      const processed = Array.isArray(res.files_processed) ? res.files_processed : [];
+      const webCount = processed.filter((f) => f.kind === "web_html" || f.kind === "web_css").length;
+      const uploadedCount = state.files.length;
+      const notesLen = state.freeText.trim().length;
+      const websiteShown = res.website_url || state.websiteUrl || "";
+
+      $("h1-step4").textContent = company;
+      $("summary-chip-text").textContent = res.model ? `Summarized with ${res.model}` : "Summarized with Gemini";
+      const siteSummaryPart = websiteShown ? ` · live site + ${Math.max(0, webCount - 1)} CSS` : "";
+      $("summary-subtitle").textContent = `${stageLabel} · ${notesLen.toLocaleString()} chars of notes · ${uploadedCount} file${uploadedCount === 1 ? "" : "s"}${siteSummaryPart} analyzed`;
+      $("ai-summary-body").innerHTML = renderMarkdown(res.summary_markdown || "");
+      $("gemini-prompt-box").textContent = res.gemini_prompt || "(Prompt unavailable)";
+
+      const total = state.files.reduce((acc, f) => acc + f.size, 0);
+      const processedNames = processed.length
+        ? processed.map((f) => `${f.name} (${formatBytes(f.size_bytes)})`).join(", ")
+        : (state.files.length ? state.files.map((f) => `${f.name} (${formatBytes(f.size)})`).join(", ") : "None");
+      const totalItems = processed.length || state.files.length;
+      $("recap-toggle-label").textContent = `Submitted inputs & files (${totalItems} item${totalItems === 1 ? "" : "s"})`;
+      $("summary-card").innerHTML = `
+        <div class="summary-row">
+          <span class="summary-k">Brand stage</span>
+          <span class="summary-v">${stageLabel}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-k">Company name</span>
+          <span class="summary-v">${esc(company)}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-k">Website</span>
+          <span class="summary-v">${websiteShown ? esc(websiteShown) : '<span style="color:var(--muted)">None provided</span>'}</span>
+        </div>
+        <div>
+          <div class="summary-k">Brain dump &amp; notes</div>
+          <div class="summary-notes">${state.freeText.trim() ? esc(state.freeText.trim()) : '<span style="color:var(--muted)">No free-form text entered</span>'}</div>
+        </div>
+        <div class="summary-row">
+          <span class="summary-k">Assets &amp; web files</span>
+          <span class="summary-v">${totalItems} item${totalItems === 1 ? "" : "s"}${state.files.length ? ` (${formatBytes(total)} uploaded)` : ""} · ${esc(processedNames)}</span>
+        </div>
+      `;
+    }
+
+    $("btn-copy-prompt").addEventListener("click", async () => {
+      const promptText = state.summaryResult?.gemini_prompt || "";
+      if (!promptText) return;
+      try {
+        await navigator.clipboard.writeText(promptText);
+        $("btn-copy-prompt").classList.add("copied");
+        $("copy-prompt-label").textContent = "Copied";
+        setTimeout(() => {
+          $("btn-copy-prompt").classList.remove("copied");
+          $("copy-prompt-label").textContent = "Copy prompt";
+        }, 1600);
+      } catch {
+        $("copy-prompt-label").textContent = "Copy failed";
+      }
+    });
+
+    $("btn-copy-summary").addEventListener("click", async () => {
+      const md = state.summaryResult?.summary_markdown || "";
+      if (!md) return;
+      try {
+        await navigator.clipboard.writeText(md);
+        $("btn-copy-summary").classList.add("copied");
+        $("copy-label").textContent = "Copied";
+        setTimeout(() => {
+          $("btn-copy-summary").classList.remove("copied");
+          $("copy-label").textContent = "Copy markdown";
+        }, 1600);
+      } catch {
+        $("copy-label").textContent = "Copy failed";
+      }
+    });
+
+    $("btn-summary-back").addEventListener("click", () => goTo(3));
+    $("btn-regenerate").addEventListener("click", () => submitForSummary());
+    $("btn-reset").addEventListener("click", () => {
+      clearFiles();
+      showStep3Error("");
+      showAuthError("");
+      websiteCheckSeq++;
+      state.brandStage = null;
+      state.companyName = "";
+      state.websiteUrl = "";
+      state.websiteStatus = "idle";
+      state.lastCheckedRaw = "";
+      state.websiteMeta = null;
+      state.freeText = "";
+      state.accountCreated = false;
+      state.usernameEdited = false;
+      state.geminiStatus = "idle";
+      state.geminiError = "";
+      state.summaryResult = null;
+      state.maxVisited = 1;
+      choiceCards.forEach((c) => {
+        c.classList.remove("selected");
+        c.setAttribute("aria-checked", "false");
+      });
+      $("btn-step1-next").disabled = true;
+      $("company-name").value = "";
+      $("website-url").value = "";
+      setWebsiteStatusUI("idle", "");
+      $("free-text").value = "";
+      $("free-text").style.height = "164px";
+      $("auth-username").value = "";
+      $("auth-email").value = "";
+      $("auth-password").value = "";
+      setAuthMode("signup");
+      $("prompt-recap").open = false;
+      $("inputs-recap").open = false;
+      const topLink = $("topbar-auth-link");
+      if (topLink) {
+        topLink.href = "login.html";
+        topLink.textContent = "Log in";
+      }
+      syncStep2();
+      goTo(1);
+    });
+  </script>
+</body>
+</html>

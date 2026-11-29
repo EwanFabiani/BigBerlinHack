@@ -5,7 +5,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
@@ -16,6 +16,7 @@ from app.onboarding import render_brand_skill_markdown
 from app.routers.admin import router as admin_router
 from app.routers.auth import router as auth_router
 from app.routers.employee import router as employee_router
+from app.routers.onboarding import router as onboarding_router
 from app.schemas import HealthResponse
 
 
@@ -71,10 +72,20 @@ def get_brand_skill() -> PlainTextResponse:
 app.include_router(auth_router)
 app.include_router(admin_router)
 app.include_router(employee_router)
+app.include_router(onboarding_router)
+
+_STATIC_DIR = Path(__file__).parent / "static"
+
+
+@app.get("/onboarding", include_in_schema=False)
+@app.get("/onboarding/", include_in_schema=False)
+def onboarding_page() -> FileResponse:
+    return FileResponse(_STATIC_DIR / "onboarding.html")
+
 
 # Frontend (landing page + dashboard). Mounted last so API routes take precedence.
 app.mount(
     "/",
-    StaticFiles(directory=Path(__file__).parent / "static", html=True),
+    StaticFiles(directory=_STATIC_DIR, html=True),
     name="frontend",
 )

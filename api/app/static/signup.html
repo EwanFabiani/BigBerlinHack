@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Create your account · Branded</title>
+  <link rel="stylesheet" href="landing.css" />
+</head>
+<body>
+  <div class="auth">
+    <aside class="auth-side">
+      <div class="glow a"></div><div class="glow b"></div>
+      <a href="index.html" class="logo"><span class="logo-mark"></span>Branded</a>
+      <div>
+        <p class="auth-quote">Build a brand your whole team <em class="serif grad-text">can use.</em></p>
+        <div class="mini-kit" aria-hidden="true">
+          <div class="top"><span>Brand kit preview</span><b id="preview-name">your-company</b></div>
+          <div class="bot"><span>branded.app/<span id="preview-slug">your-company</span></span><span>v1</span></div>
+        </div>
+        <div class="auth-points">
+          <div>Free to start, ready in about 5 minutes</div>
+          <div>Brand profile, logo library &amp; employee keys</div>
+          <div>MCP server for Claude, Cursor &amp; VS Code</div>
+        </div>
+      </div>
+      <p class="auth-foot">© Branded</p>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-top">
+        <a href="index.html" class="logo" style="font-size:18px"><span class="logo-mark"></span>Branded</a>
+        <a href="index.html" class="back">← Back to home</a>
+      </div>
+
+      <form class="auth-form" id="form" novalidate>
+        <h1>Get started</h1>
+        <p class="sub">Already have an account? <a href="login.html">Log in</a></p>
+
+        <label class="field"><span>Company username <small>2+ characters</small></span>
+          <div class="input"><input name="username" id="username" autocomplete="organization" placeholder="acme-corp" required minlength="2" maxlength="100" /></div>
+        </label>
+        <label class="field"><span>Work email</span>
+          <div class="input"><input name="email" type="email" autocomplete="email" placeholder="admin@company.com" required /></div>
+        </label>
+        <label class="field"><span>Password <small>8+ characters</small></span>
+          <div class="input has-toggle">
+            <input name="password" id="password" type="password" autocomplete="new-password" placeholder="••••••••" required minlength="8" maxlength="128" />
+            <button type="button" class="toggle" data-toggle>Show</button>
+          </div>
+          <div class="strength" id="strength"><i></i><i></i><i></i><i></i></div>
+          <div class="strength-label" id="strength-label"></div>
+        </label>
+
+        <button class="btn grad block" type="submit">Create account <span class="arrow">→</span></button>
+        <p class="err" id="err" role="alert"></p>
+        <p class="fine">You'll be the brand admin for your company.</p>
+      </form>
+    </main>
+  </div>
+
+  <script src="api.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    // Live preview of the company name in the side panel.
+    const u = document.getElementById("username");
+    u.addEventListener("input", () => {
+      const v = u.value.trim() || "your-company";
+      document.getElementById("preview-name").textContent = v;
+      document.getElementById("preview-slug").textContent = v.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "your-company";
+    });
+
+    // Password strength meter.
+    const pw = document.getElementById("password");
+    const bars = document.querySelectorAll("#strength i");
+    const colors = ["#ff6b4a", "#ffb020", "#8b5cf6", "#d4ff3f"];
+    const labels = ["Too short", "Weak", "Good", "Strong"];
+    pw.addEventListener("input", () => {
+      const v = pw.value;
+      let s = 0;
+      if (v.length >= 8) s++;
+      if (v.length >= 12) s++;
+      if (/[A-Z]/.test(v) && /[a-z]/.test(v)) s++;
+      if (/\d/.test(v) && /[^A-Za-z0-9]/.test(v)) s++;
+      if (v.length < 8) s = Math.min(s, 0);
+      const level = v ? Math.max(s, 0) : -1;
+      bars.forEach((b, i) => (b.style.background = i <= level && v ? colors[Math.max(level, 0)] : ""));
+      document.getElementById("strength-label").textContent = v ? labels[Math.max(level, 0)] : "";
+    });
+
+    setupAuthForm({
+      path: "/api/v1/auth/register",
+      validate: (d) => {
+        if ((d.username || "").trim().length < 2) return "Company username must be at least 2 characters.";
+        if (!/^\S+@\S+\.\S+$/.test(d.email || "")) return "Please enter a valid email address.";
+        if ((d.password || "").length < 8) return "Password must be at least 8 characters.";
+        return "";
+      },
+      errorText: (err) => (err.status === 409 ? "That email or company username is already taken." : err.message),
+    });
+  </script>
+</body>
+</html>

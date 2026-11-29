@@ -3,74 +3,266 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Brand API</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>Branded: your brand, everywhere your team works</title>
+  <meta name="description" content="Branded keeps your colors, fonts, logos and brand story in one place, and gives every employee and their AI tools a scoped key to stay on-brand." />
+  <link rel="stylesheet" href="landing.css" />
 </head>
 <body>
-  <nav class="landing-nav">
-    <div class="brandmark" style="padding:0"><span class="dot"></span> Brand API</div>
-    <div class="row">
-      <button class="btn ghost" onclick="show('login')">Log in</button>
-      <button class="btn" onclick="show('register')">Get started</button>
+  <nav class="nav" id="nav">
+    <div class="wrap">
+      <a href="#" class="logo"><span class="logo-mark"></span>Branded</a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#ai">For AI agents</a>
+        <a href="/docs">API</a>
+      </div>
+      <div class="nav-cta" id="nav-cta">
+        <a class="btn ghost" href="login.html">Log in</a>
+        <a class="btn" href="/onboarding">Get started</a>
+      </div>
     </div>
   </nav>
 
-  <section class="hero">
-    <h1>Your company brand, one API away.</h1>
-    <p>Keep fonts, colors, logos and brand story in one place, and give every employee (and their AI tools) a scoped token to use it.</p>
-  </section>
+  <main>
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="glow a"></div><div class="glow b"></div>
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow reveal"><b>NEW</b> MCP server for AI agents is live</span>
+          <h1 class="reveal">Your brand,<br /><em class="serif grad-text">everywhere</em> your<br />team works.</h1>
+          <p class="hero-lede reveal">Branded keeps your colors, fonts, logos and story in one place. Every employee and every AI tool they use pulls from the same source, so the brand stays consistent.</p>
+          <div class="hero-actions reveal">
+            <a class="btn grad lg" href="/onboarding">Start branding free <span class="arrow">→</span></a>
+            <a class="btn ghost lg" href="#how">See how it works</a>
+          </div>
+          <div class="hero-proof reveal">
+            <span>Set up in 5 minutes</span>
+            <span>Scoped, revocable keys</span>
+            <span>Works with Claude, Cursor &amp; more</span>
+          </div>
+        </div>
 
-  <div class="card auth-card">
-    <div class="tabs" role="tablist">
-      <button id="tab-login" class="active" onclick="show('login')">Log in</button>
-      <button id="tab-register" onclick="show('register')">Create account</button>
+        <div class="kit reveal" aria-hidden="true">
+          <div class="kit-card">
+            <div class="kit-bar"><i></i><i></i><i></i><span id="kit-url">branded.app/acme</span></div>
+            <div class="kit-hero" id="kit-hero">
+              <div class="kit-tag">Brand kit · v12</div>
+              <div>
+                <div class="kit-name" id="kit-name">Acme Studio</div>
+                <div class="kit-story" id="kit-story">Design tools for teams who sweat the details.</div>
+              </div>
+            </div>
+            <div class="kit-row">
+              <div class="kit-tile"><span class="k">Palette</span><div class="kit-sw"><i id="sw1"></i><i id="sw2"></i><i style="background:#f4f2ee"></i></div></div>
+              <div class="kit-tile"><span class="k">Typeface</span><div><div class="kit-font" id="kit-font">Aa</div><div class="v" id="kit-font-name">Inter Tight</div></div></div>
+              <div class="kit-tile"><span class="k">Voice</span><div class="v" id="kit-voice">Bold · Precise · Warm</div></div>
+            </div>
+          </div>
+          <div class="kit-float">
+            <div class="who"><i></i>Sales team AI <span class="pill">synced</span></div>
+            <code>get_brand_context()</code> → pulled the latest palette, logos &amp; tone.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MARQUEE ============ -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Colors</span><span class="serif">Typography</span><span>Logos</span><span class="serif">Brand story</span><span>Values</span><span class="serif">Audience</span><span>Voice &amp; tone</span><span class="serif">Approvals</span>
+        <span>Colors</span><span class="serif">Typography</span><span>Logos</span><span class="serif">Brand story</span><span>Values</span><span class="serif">Audience</span><span>Voice &amp; tone</span><span class="serif">Approvals</span>
+      </div>
     </div>
 
-    <form id="login" onsubmit="login(event)">
-      <label>Email<input name="email" type="email" autocomplete="email" required /></label>
-      <label>Password<input name="password" type="password" autocomplete="current-password" required /></label>
-      <button class="btn block">Log in</button>
-      <p class="err" id="login-err"></p>
-    </form>
+    <!-- ============ FEATURES ============ -->
+    <section class="block" id="features">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="kicker">Features</span>
+          <h2>One place for your brand. <em class="serif">No more stale PDFs.</em></h2>
+          <p>Brand guidelines usually end up as a PDF in a shared drive. Branded makes them live and structured, and access is controlled.</p>
+        </div>
 
-    <form id="register" class="hidden" onsubmit="register(event)">
-      <label>Company username<input name="username" required minlength="2" placeholder="acme-corp" autocomplete="organization" /></label>
-      <label>Email<input name="email" type="email" required autocomplete="email" /></label>
-      <label>Password <span class="hint">(min. 8 characters)</span><input name="password" type="password" required minlength="8" autocomplete="new-password" /></label>
-      <button class="btn block">Create account</button>
-      <p class="err" id="register-err"></p>
-    </form>
-  </div>
+        <div class="bento">
+          <article class="feat wide reveal">
+            <span class="num">01 / Brand profile</span>
+            <div class="palette"><div>#8B5CF6</div><div>#FF6B4A</div><div>#D4FF3F</div><div>#F4F2EE</div></div>
+            <h3>Define your identity once</h3>
+            <p>Name, typeface, primary and secondary colors, brand story, target customers and values in one structured profile, with a live preview as you edit.</p>
+          </article>
+
+          <article class="feat reveal">
+            <span class="num">02 / Logo library</span>
+            <div class="logos-mini">
+              <div class="grad-text">A</div><div style="color:var(--lime)">A.</div><div style="font-family:var(--serif);font-style:italic">Acme</div>
+            </div>
+            <h3>Logos, searchable</h3>
+            <p>Every lockup and variant in one catalog. Copy the URL in one click.</p>
+          </article>
+
+          <article class="feat reveal">
+            <span class="num">03 / Employee keys</span>
+            <div class="token">
+              <div><span>design-team</span><span class="ok">● active</span></div>
+              <div><span>sales-emea</span><span class="ok">● active</span></div>
+              <div><span>old-agency</span><span class="off">revoked</span></div>
+            </div>
+            <h3>Scoped access</h3>
+            <p>Give each employee a revocable key and see when each one was last used.</p>
+          </article>
+
+          <article class="feat wide reveal">
+            <span class="num">04 / Change requests</span>
+            <div class="diff">
+              <div class="old"><i style="background:#4f46e5"></i>primary_color: #4F46E5</div>
+              <div class="new"><i style="background:#8b5cf6"></i>primary_color: #8B5CF6</div>
+              <div class="diff-actions"><span>Approve</span><span>Reject</span></div>
+            </div>
+            <h3>Employees propose, admins approve</h3>
+            <p>Anyone on the team can suggest a brand update. You review it as a clear before/after diff, and nothing changes until you approve it.</p>
+          </article>
+
+          <article class="feat half reveal">
+            <span class="num">05 / REST API</span>
+            <div class="terminal"><span class="c"># fetch your brand from anywhere</span>
+<span class="p">curl</span> /api/v1/employee/context \
+  -H <span class="s">"Authorization: Bearer brnd_emp_…"</span></div>
+            <h3>An API for every tool</h3>
+            <p>Website builders, slide generators and internal apps can read the same brand data.</p>
+          </article>
+
+          <article class="feat half reveal">
+            <span class="num">06 / Tenant isolation</span>
+            <div class="terminal"><span class="k">admin</span>    → JWT · Argon2id passwords
+<span class="k">employee</span> → brnd_emp_ · SHA-256 hashed
+<span class="k">tenant</span>   → strictly isolated per company</div>
+            <h3>Secure by design</h3>
+            <p>Every company's data is isolated. Keys are stored only as hashes and can be revoked instantly.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HOW IT WORKS ============ -->
+    <section class="block" id="how" style="padding-top:40px">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="kicker">How it works</span>
+          <h2>From sign-up to on-brand <em class="serif">in three steps.</em></h2>
+        </div>
+        <div class="steps">
+          <div class="step reveal"><div class="n">01</div><h3>Set up your brand</h3><p>Create a company account and fill in your colors, font, story, audience and values. Upload your logos.</p></div>
+          <div class="step reveal"><div class="n">02</div><h3>Invite your team</h3><p>Issue a scoped key for each employee or team. Each key comes with a ready-made message that sets up their AI agent in one step.</p></div>
+          <div class="step reveal"><div class="n">03</div><h3>Stay consistent</h3><p>Your team and their tools read the latest brand automatically. Suggested changes come to you for approval.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ AI ============ -->
+    <section class="block" id="ai">
+      <div class="glow" style="width:480px;height:480px;background:var(--cyan);opacity:.14;right:5%;top:20%"></div>
+      <div class="wrap ai">
+        <div class="reveal">
+          <span class="kicker">Built for AI agents</span>
+          <h2 style="font-size:clamp(38px,5vw,60px)">Your AI already knows <em class="serif grad-text">your brand.</em></h2>
+          <p style="color:var(--muted);font-size:18px;margin-top:22px;max-width:520px">Branded ships with an MCP server. Connect Claude, Cursor or VS Code with an employee key and your assistant writes, designs and suggests changes in your brand's voice.</p>
+          <div class="tools">
+            <div class="tool"><i></i><code>get_brand_context</code><span>Full brand + logos</span></div>
+            <div class="tool"><i></i><code>get_brand_guidelines</code><span>Identity &amp; voice</span></div>
+            <div class="tool"><i></i><code>propose_brand_change</code><span>Suggest an update</span></div>
+            <div class="tool"><i></i><code>list_my_change_requests</code><span>Track proposals</span></div>
+          </div>
+        </div>
+        <div class="chat reveal">
+          <div class="msg user">Draft a LinkedIn post announcing our new product. Keep it on-brand.</div>
+          <div class="msg bot"><span class="call">⚡ get_brand_context()</span>Using your brand voice (<b>bold, precise, warm</b>) and primary color <span class="sw" style="background:#8b5cf6"></span><b>#8B5CF6</b>. Here's a draft that speaks to product-led design teams…</div>
+          <div class="msg user">Our tagline feels outdated. Suggest a new one.</div>
+          <div class="msg bot"><span class="call">⚡ propose_brand_change(label="story")</span>Done. I sent a change request to your brand admin for review.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CTA ============ -->
+    <section class="block" style="padding-top:40px">
+      <div class="wrap">
+        <div class="cta reveal">
+          <h2>Make your brand <em class="serif">unmistakable.</em></h2>
+          <p>Create your company's brand kit and give your team access today.</p>
+          <div class="hero-actions" style="justify-content:center;margin-top:0">
+            <a class="btn lg" href="/onboarding">Get started <span class="arrow">→</span></a>
+            <a class="btn ghost lg" href="login.html">I already have one</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot">
+        <div>
+          <a href="#" class="logo"><span class="logo-mark"></span>Branded</a>
+          <p>The brand hub for companies whose teams and AI tools need to stay on-brand.</p>
+        </div>
+        <div class="foot-cols">
+          <div><h4>Product</h4><a href="#features">Features</a><a href="#how">How it works</a><a href="#ai">AI agents</a></div>
+          <div><h4>Developers</h4><a href="/docs">API reference</a><a href="/skills/BRAND.md">Agent skill</a><a href="/health">Status</a></div>
+          <div><h4>Account</h4><a href="login.html">Log in</a><a href="signup.html">Sign up</a></div>
+        </div>
+      </div>
+      <div class="wordmark">Branded</div>
+      <p style="margin-top:24px">© <span id="year"></span> Branded. Made at the Berlin Hackathon.</p>
+    </div>
+  </footer>
 
   <script src="api.js"></script>
   <script>
-    if (getToken()) location.replace("dashboard.html");
+    document.getElementById("year").textContent = new Date().getFullYear();
 
-    function show(id) {
-      ["login", "register"].forEach((x) => {
-        document.getElementById(x).classList.toggle("hidden", x !== id);
-        document.getElementById("tab-" + x).classList.toggle("active", x === id);
-      });
-      document.querySelector(`#${id} input`).focus();
+    // Logged-in visitors get a shortcut to their dashboard instead of auth buttons.
+    if (getToken()) {
+      document.getElementById("nav-cta").innerHTML = '<a class="btn ghost" href="/onboarding">Get started</a><a class="btn" href="dashboard.html">Open dashboard →</a>';
     }
-    if (location.hash === "#register") show("register");
 
-    async function submit(e, path, errId) {
-      e.preventDefault();
-      const errEl = document.getElementById(errId);
-      errEl.textContent = "";
-      await busy(e.submitter, async () => {
-        try {
-          const r = await api("POST", path, { body: Object.fromEntries(new FormData(e.target)) });
-          setToken(r.access_token);
-          location.href = "dashboard.html";
-        } catch (err) {
-          errEl.textContent = err.status === 401 ? "Wrong email or password." : err.message;
-        }
-      });
+    // Sticky-nav border once scrolled.
+    const nav = document.getElementById("nav");
+    addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 8), { passive: true });
+
+    // Reveal-on-scroll.
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }), { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach((el, i) => {
+      el.style.transitionDelay = `${(i % 4) * 70}ms`;
+      io.observe(el);
+    });
+    // Safety net: never leave above-the-fold content hidden if the observer is slow to fire.
+    setTimeout(() => document.querySelectorAll(".reveal:not(.in)").forEach((el) => {
+      if (el.getBoundingClientRect().top < innerHeight) el.classList.add("in");
+    }), 300);
+
+    // Hero brand kit cycles through sample brands.
+    const brands = [
+      { name: "Acme Studio", url: "acme", story: "Design tools for teams who sweat the details.", a: "#8b5cf6", b: "#ff6b4a", font: "Inter Tight", css: "var(--sans)", voice: "Bold · Precise · Warm" },
+      { name: "Nordlicht", url: "nordlicht", story: "Sustainable energy for every Berlin rooftop.", a: "#0ea5a4", b: "#1e3a8a", font: "Instrument Serif", css: "var(--serif)", voice: "Calm · Honest · Hopeful" },
+      { name: "Pulse Labs", url: "pulse", story: "Health data that patients actually understand.", a: "#ff3d6e", b: "#ffb020", font: "JetBrains Mono", css: "var(--mono)", voice: "Clear · Caring · Smart" },
+    ];
+    const $ = (id) => document.getElementById(id);
+    let bi = 0;
+    function paint(b) {
+      $("kit-hero").style.background = `linear-gradient(135deg, ${b.a}, ${b.b})`;
+      $("sw1").style.background = b.a; $("sw2").style.background = b.b;
+      $("kit-name").textContent = b.name; $("kit-name").style.fontFamily = b.css;
+      $("kit-story").textContent = b.story; $("kit-url").textContent = `branded.app/${b.url}`;
+      $("kit-font").style.fontFamily = b.css; $("kit-font-name").textContent = b.font;
+      $("kit-voice").textContent = b.voice;
     }
-    const login = (e) => submit(e, "/api/v1/auth/login", "login-err");
-    const register = (e) => submit(e, "/api/v1/auth/register", "register-err");
+    paint(brands[0]);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setInterval(() => paint(brands[(bi = (bi + 1) % brands.length)]), 3600);
+    }
   </script>
 </body>
 </html>
