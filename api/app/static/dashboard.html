@@ -6,13 +6,15 @@
   <title>Dashboard · Branded</title>
   <link rel="stylesheet" href="style.css?v=1795954994" />
   <link rel="stylesheet" href="dash-skin.css?v=1795954994" />
+  <link rel="stylesheet" href="analytics.css?v=embedded1" />
+  <link rel="icon" href="brand/branded-logo.svg" />
 </head>
 <body>
 <div class="app">
   <aside class="sidebar rail">
-    <a class="brandmark" href="analytics.html" aria-label="Branded home"><span class="dot"></span><span id="sidebar-brand" class="sr">Branded</span></a>
+    <a class="brandmark" href="#analytics" aria-label="Branded home"><span class="dot"></span><span id="sidebar-brand" class="sr">Branded</span></a>
     <nav class="nav" aria-label="Main">
-          <a href="analytics.html" title="Home / Analytics" aria-label="Home / Analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9h9"/><path d="M20.5 15A9 9 0 119 3.5"/></svg><span class="lbl">Home / Analytics</span></a>
+          <a href="#analytics" data-page="analytics" title="Home / Analytics" aria-label="Home / Analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9h9"/><path d="M20.5 15A9 9 0 119 3.5"/></svg><span class="lbl">Home / Analytics</span></a>
           <a href="#brand" data-page="brand" title="Brand" aria-label="Brand"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><path d="M12 21c-1.5 0-2-1.2-1.4-2.2.7-1.2 0-2.3-1.3-2.3H8"/></svg><span class="lbl">Brand</span></a>
           <a href="#assets" data-page="assets" title="Assets" aria-label="Assets"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 16l5-4 4 3 3-2 4 3"/></svg><span class="lbl">Assets</span></a>
           <a href="#files" data-page="files" title="Files" aria-label="Files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v11a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span class="lbl">Files</span></a>
@@ -30,6 +32,78 @@
   </aside>
 
   <main class="content">
+    <section class="an hidden" id="an" data-section="analytics">
+<div id="an-error"></div>
+        <header class="an-head">
+          <h1>Analytics</h1>
+          <div class="an-url"><span class="fav" id="fav">B</span><span class="t" id="site">loading…</span><svg viewBox="0 0 12 12"><path d="M2 4l4 4 4-4"/></svg></div>
+          <label class="an-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" placeholder="Search" aria-label="Search employees and requests" autocomplete="off" /></label>
+          <a class="an-cta" href="#employees">New Employee</a>
+          <div class="an-icons">
+            <button type="button" id="fs" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+            <button type="button" id="bell" aria-label="Pending requests"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1112 0v6l1.5 2h-15zM10 21h4"/></svg><span class="an-badge" id="bell-n" style="display:none">0</span></button>
+          </div>
+        </header>
+
+        <div class="an-grid">
+          <div class="an-left">
+            <section class="card grad" aria-labelledby="t-ctx">
+              <div class="row"><h3 id="t-ctx">Brand context</h3><button class="dots" type="button" aria-label="More">•••</button></div>
+              <div class="big" id="ctx-total">–</div>
+              <div class="sub" id="ctx-sub"></div>
+              <div class="chart" id="chart"></div>
+              <div class="legend3">
+                <div><small><i style="background:#fff"></i>Brand blocks</small><b id="l-blocks">0</b></div>
+                <div><small><i style="background:#bff5d7"></i>Assets</small><b id="l-assets">0</b></div>
+                <div><small><i style="background:#0f2a1d"></i>Files</small><b id="l-files">0</b></div>
+              </div>
+            </section>
+
+            <section class="card files" aria-labelledby="t-files">
+              <div class="row"><h3 id="t-files">Markdown &amp; skills</h3><button class="dots" type="button" aria-label="More">•••</button></div>
+              <div class="big" id="md-total">–</div>
+              <div class="files-body">
+                <div class="lg">
+                  <div class="it"><i style="background:var(--b1)"></i><small>Skills</small><b id="n-skills">0</b></div>
+                  <div class="it"><i style="background:var(--b2)"></i><small>Other .md files</small><b id="n-md">0</b></div>
+                </div>
+                <div class="donut" id="donut"></div>
+              </div>
+              <div class="skills" id="skills"></div>
+              <button class="up" type="button" id="up-skill">Upload skill</button>
+              <input type="file" id="up-input" accept=".md,.markdown,text/markdown" multiple hidden />
+            </section>
+
+            <section class="an-table">
+              <div class="tabs" role="tablist">
+                <button type="button" role="tab" class="on" data-tab="emp" aria-selected="true">Employee Activity</button>
+                <button type="button" role="tab" data-tab="req" aria-selected="false">User Requests</button>
+              </div>
+              <div id="rows"></div>
+            </section>
+          </div>
+
+          <div class="an-right">
+            <section class="card mini">
+              <div class="tile"><b id="m-req">–</b><svg viewBox="0 0 24 24"><path d="M5 5h14a1.5 1.5 0 011.5 1.5v8A1.5 1.5 0 0119 16h-8l-4.5 3.5V16H5a1.5 1.5 0 01-1.5-1.5v-8A1.5 1.5 0 015 5z"/></svg></div>
+              <div><div class="t">Pending requests</div><div class="pr"><i id="m-req-bar" style="width:0"></i></div></div>
+            </section>
+            <section class="card stats" aria-labelledby="t-week">
+              <div class="row"><h3 id="t-week">Context changes</h3><button class="dots" type="button" aria-label="More">•••</button></div>
+              <div class="bars-wrap"><div class="bars" id="bars"></div></div>
+              <div class="statfoot">
+                <div class="ci"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4"/></svg></div>
+                <div><b>Essentials filled</b><small>of recommended blocks</small></div>
+                <div class="v" id="ess">–</div>
+              </div>
+            </section>
+            <section class="card mini">
+              <div class="tile"><b id="m-emp">–</b><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.4 3-5 6-5s5.2 1.6 6 5M16 5.5a3 3 0 010 5.6M18 14.5c1.7.6 2.7 2 3 4.5"/></svg></div>
+              <div><div class="t">Active employees</div><div class="pr dark"><i id="m-emp-bar" style="width:0"></i></div></div>
+            </section>
+          </div>
+        </div>
+    </section>
     <!-- ============ OVERVIEW ============ -->
     <section data-section="overview">
       <div class="page-head">
@@ -435,14 +509,19 @@ const admin = (method, path, body) => api(method, path, { body, token }).catch((
 const fail = (err) => toast(err.message, "error");
 
 /* ---------- Routing ---------- */
-const PAGES = ["overview", "brand", "assets", "files", "employees", "requests", "playground"];
+const PAGES = ["analytics", "brand", "assets", "files", "employees", "requests", "playground"];
 function route() {
   let raw = location.hash.slice(1);
-  if (!raw || raw === "overview") { location.replace("analytics.html"); return; }
+  if (!raw || raw === "overview") raw = "analytics";
   if (raw === "logos") raw = "assets";
-  const page = PAGES.includes(raw) ? raw : "overview";
+  const page = PAGES.includes(raw) ? raw : "analytics";
   document.querySelectorAll("[data-section]").forEach((s) => s.classList.toggle("hidden", s.dataset.section !== page));
-  document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("active", a.dataset.page === page));
+  document.querySelectorAll(".nav a").forEach((a) => {
+    const current = a.dataset.page === page;
+    a.classList.toggle("active", current);
+    if (current) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  if (page === "analytics") window.dispatchEvent(new Event("analytics:show"));
   if (page === "requests") loadRequests().catch(fail);
   if (page === "files") loadWorkspaceFiles().catch(fail);
   window.scrollTo(0, 0);
@@ -1287,5 +1366,6 @@ loadMe()
   })
   .catch(fail);
 </script>
+<script src="analytics.js?v=embedded1"></script>
 </body>
 </html>

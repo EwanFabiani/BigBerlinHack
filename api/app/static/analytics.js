@@ -1,4 +1,5 @@
 // Analytics dashboard. Data: GET /api/v1/admin/analytics. Theme: brand profile colours.
+(() => {
 const token = getToken();
 if (!token) location.replace("login.html");
 const $ = (id) => document.getElementById(id);
@@ -21,14 +22,7 @@ function applyTheme(profile) {
   if (lum(p) > .45) p = mix(p, "#000000", .45);    // keep white text on the gradient card readable
   const v = root.style;
   v.setProperty("--b1", p); v.setProperty("--b2", s); v.setProperty("--bmid", mix(p, s, .22));
-  v.setProperty("--ink", mix(p, "#000000", .86));
-  v.setProperty("--page", mix(s, "#ffffff", .92));
-  v.setProperty("--card", mix(s, "#ffffff", .96));
   v.setProperty("--tile", mix(s, "#ffffff", .8));
-  if (profile?.main_font && /^[\w \-]+$/.test(profile.main_font) && profile.main_font !== "Poppins" && !/^(-apple|system)/i.test(profile.main_font)) {
-    // Poppins ships with the app; other brand fonts are only used if installed on the viewer's machine.
-    v.setProperty("font-family", `"${profile.main_font}", sans-serif`);
-  }
 }
 
 const el = (tag, attrs = {}, parent) => {
@@ -183,7 +177,7 @@ function render() {
   applyTheme(d.profile);
   $("site").textContent = d.website_url ? d.website_url.replace(/^https?:\/\//, "") : d.brand_name;
   $("fav").textContent = (d.brand_name || "B")[0];
-  document.title = `Analytics · ${d.brand_name}`;
+
   $("ctx-total").textContent = c.total;
   $("ctx-sub").textContent = `items of brand context · ${c.essentials_filled} of ${c.essentials_total} essentials filled`;
   $("l-blocks").textContent = c.blocks; $("l-assets").textContent = c.assets; $("l-files").textContent = c.files;
@@ -197,20 +191,20 @@ function render() {
   $("m-req-bar").style.width = `${Math.min(100, pend * 10)}%`;
   $("m-emp").textContent = kfmt(d.employees.active_7d);
   $("m-emp-bar").style.width = d.employees.total ? `${(d.employees.active_7d / d.employees.total) * 100}%` : "0";
-  for (const id of ["bell-n", "side-badge"]) { const b = $(id); b.textContent = pend; b.style.display = pend ? "grid" : "none"; }
+  for (const id of ["bell-n"]) { const b = $(id); b.textContent = pend; b.style.display = pend ? "grid" : "none"; }
   drawRows();
 }
 
 async function load() {
   try {
-    const [data, bundle, me] = await Promise.all([
+    const [data, bundle] = await Promise.all([
       api("GET", "/api/v1/admin/analytics?days=30", { token }),
       api("GET", "/api/v1/admin/brand", { token }),
-      api("GET", "/api/v1/auth/me", { token }),
+
     ]);
     data.profile = bundle.profile;
     st.data = data;
-    $("me-av").textContent = (me.username || "?").slice(0, 2);
+    $("an-error").replaceChildren();
     render();
   } catch (err) {
     if (err.status === 401) { setToken(null); location.replace("login.html"); return; }
@@ -218,15 +212,15 @@ async function load() {
   }
 }
 
-document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
+root.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
   st.tab = b.dataset.tab;
-  document.querySelectorAll(".tabs button").forEach((x) => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-selected", on); });
+  root.querySelectorAll(".tabs button").forEach((x) => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-selected", on); });
   if (st.data) drawRows();
 }));
 $("q").addEventListener("input", (e) => { st.q = e.target.value; if (st.data) drawRows(); });
 $("bell").addEventListener("click", () => { st.tab = "req"; document.querySelector('[data-tab="req"]').click(); $("rows").scrollIntoView({ behavior: "smooth", block: "center" }); });
 $("fs").addEventListener("click", () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()));
-$("logout").addEventListener("click", (e) => { e.preventDefault(); setToken(null); location.replace("index.html"); });
+
 
 $("up-skill").addEventListener("click", () => $("up-input").click());
 $("up-input").addEventListener("change", async (e) => {
@@ -241,14 +235,10 @@ $("up-input").addEventListener("change", async (e) => {
   btn.disabled = false; btn.textContent = "Upload skill"; e.target.value = "";
 });
 
-// knot: layered brand-coloured rings (decorative)
-(() => {
-  const k = $("knot");
-  const defs = el("defs", {}, k);
-  const g = el("linearGradient", { id: "kg", x1: 0, y1: 0, x2: 1, y2: 1 }, defs);
-  el("stop", { offset: "0", "stop-color": "var(--b2)" }, g); el("stop", { offset: ".55", "stop-color": "#ffd34d" }, g); el("stop", { offset: "1", "stop-color": "var(--b1)" }, g);
-  [[0, 0], [14, 4], [28, 8]].forEach(([dx], i) => el("ellipse", { cx: 36 + dx, cy: 50, rx: 22, ry: 34, fill: "none", stroke: "url(#kg)", "stroke-width": 11 - i * 2, transform: `rotate(${-24 + i * 22} ${36 + dx} 50)`, opacity: 1 - i * .12 }, k));
+function refreshIfVisible() {
+  if (token && !document.hidden && !root.classList.contains("hidden")) load();
+}
+window.addEventListener("analytics:show", refreshIfVisible);
+refreshIfVisible();
+setInterval(refreshIfVisible, 30000);
 })();
-
-load();
-setInterval(() => { if (!document.hidden) load(); }, 30000);
