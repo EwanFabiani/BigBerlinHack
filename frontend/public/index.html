@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Brand OS</title>
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <!-- ============ AUTH ============ -->
+  <div id="auth" class="auth hidden">
+    <div class="auth-card card">
+      <div class="brandmark"><span class="dot"></span> Brand OS</div>
+      <p class="muted">One place for your brand: onboarding, storage, live updates and verification.</p>
+      <div class="tabs" role="tablist">
+        <button type="button" data-auth-tab="login" class="on">Log in</button>
+        <button type="button" data-auth-tab="register">Create account</button>
+      </div>
+      <form id="f-login" autocomplete="on">
+        <label>Email<input name="email" type="email" required autocomplete="email" /></label>
+        <label>Password<input name="password" type="password" required autocomplete="current-password" /></label>
+        <label id="otp-row" class="hidden">2FA code<input name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" /></label>
+        <button class="btn block">Log in</button>
+        <p class="err" id="login-err"></p>
+      </form>
+      <form id="f-register" class="hidden">
+        <label>Company username<input name="username" required minlength="2" autocomplete="organization" /></label>
+        <label>Email<input name="email" type="email" required autocomplete="email" /></label>
+        <label>Password <span class="muted">(min. 8)</span><input name="password" type="password" required minlength="8" autocomplete="new-password" /></label>
+        <button class="btn block">Create account</button>
+        <p class="err" id="register-err"></p>
+      </form>
+      <div class="svc-mini" id="svc-auth"></div>
+    </div>
+  </div>
+
+  <!-- ============ APP ============ -->
+  <div id="app" class="app hidden">
+    <aside class="side">
+      <div class="brandmark"><span class="dot"></span> Brand OS</div>
+      <nav id="nav">
+        <div class="nav-sec">Build</div>
+        <a href="#onboard" data-page="onboard"><b aria-hidden="true">◎</b> Onboarding</a>
+        <a href="#brand" data-page="brand"><b aria-hidden="true">▣</b> Brand Board</a>
+        <div class="nav-sec">Keep alive</div>
+        <a href="#updates" data-page="updates"><b aria-hidden="true">↻</b> Live updates <span class="count hidden" id="cnt-updates"></span></a>
+        <a href="#requests" data-page="requests"><b aria-hidden="true">⇄</b> Change requests <span class="count hidden" id="cnt-requests"></span></a>
+        <div class="nav-sec">Use</div>
+        <a href="#team" data-page="team"><b aria-hidden="true">◉</b> Team &amp; agents</a>
+        <a href="#verify" data-page="verify"><b aria-hidden="true">✓</b> Verifier</a>
+        <a href="#system" data-page="system"><b aria-hidden="true">⚙</b> System</a>
+      </nav>
+      <div class="side-foot">
+        <div class="svc-mini" id="svc-side"></div>
+        <div class="me"><div class="avatar" id="avatar">?</div><div><strong id="me-name">…</strong><div class="muted small" id="me-email"></div></div></div>
+        <button class="btn ghost sm block" id="logout">Log out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- ONBOARDING -->
+      <section data-section="onboard" class="hidden">
+        <header class="ph"><div><h1>Onboarding</h1><p>Bring the brand in from your website, an interview or raw documents. Nothing lands in the Brand Board until it is imported.</p></div></header>
+        <div class="grid two">
+          <div class="card">
+            <div class="ch"><h2>Crawl a website</h2><span class="pill" id="brandit-pill">Brandit :8003</span></div>
+            <p class="muted small">Brandit fetches the site, extracts logo, colors, fonts, copy and voice, with a source for every record.</p>
+            <form id="f-crawl" class="row">
+              <input name="url" type="url" required placeholder="https://example.com" aria-label="Website URL" />
+              <button class="btn">Crawl</button>
+            </form>
+            <div id="crawl-status" class="crawl"></div>
+            <div id="crawl-result"></div>
+          </div>
+          <div class="card">
+            <div class="ch"><h2>Interview &amp; documents</h2><span class="pill" id="onboard-pill">/admin/brand/onboard</span></div>
+            <p class="muted small">Paste a Gradium voice transcript (<code>00_interview_raw.json</code>), README or notes. The backend turns it into quote-backed Brand DNA.</p>
+            <form id="f-onboard">
+              <textarea name="text" rows="8" placeholder='{"turns": [...]} or plain text'></textarea>
+              <label class="file">or upload a file<input type="file" name="file" accept=".json,.txt,.md" /></label>
+              <button class="btn" id="onboard-btn">Build Brand DNA</button>
+            </form>
+            <div id="onboard-result"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BRAND BOARD -->
+      <section data-section="brand" class="hidden">
+        <header class="ph"><div><h1>Brand Board</h1><p>The canonical brand every employee and agent reads. Edits are versioned; a stale edit is refused instead of overwriting someone else.</p></div><span class="pill" id="brand-version">—</span></header>
+        <div id="brand-empty" class="callout hidden">No brand yet. Start with <a href="#onboard">Onboarding</a> or set the basics below.</div>
+        <div class="grid two">
+          <div class="card" id="board"></div>
+          <div class="card">
+            <div class="ch"><h2>Green zone</h2><span class="pill" id="dna-pill">brand_dna</span></div>
+            <p class="muted small">How far work may drift from the core brand. 1.0σ = strict guardrail, 2.0σ = room for creative work.</p>
+            <div class="sigma">
+              <input type="range" id="sigma" min="1" max="2" step="0.1" value="1.5" aria-label="Tolerance in sigma" />
+              <output id="sigma-out">1.5σ</output>
+            </div>
+            <div id="sigma-view"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="ch"><h2>Brand dimensions</h2><span class="muted small">used by agents and the live updater</span></div>
+          <div id="dims"></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="ch"><h2>Exemplars</h2><span class="pill" id="ex-pill">exemplars</span></div>
+          <div id="exemplars"></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="ch"><h2>Logos</h2></div>
+          <div id="logos"></div>
+          <form id="f-logo" class="row" style="margin-top:12px">
+            <input name="description" required placeholder="Description (e.g. Primary wordmark)" />
+            <input name="url" type="url" required placeholder="https://…/logo.svg" />
+            <button class="btn ghost">Add logo</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- LIVE UPDATES (:8002) -->
+      <section data-section="updates" class="hidden">
+        <header class="ph"><div><h1>Live updates</h1><p>Signals from your sources. Low-risk facts from trusted sources apply automatically; everything else waits for you.</p></div>
+          <div class="row"><span class="pill" id="upd-pill">Updating :8002</span>
+            <select id="sim-preset" aria-label="Demo signal" style="width:auto;margin:0"><option value="ai_first_email">Demo: AI-first email</option><option value="trusted_intranet_fact">Demo: trusted intranet fact</option><option value="social_visual_catch">Demo: social visual</option><option value="third_party_noise">Demo: third-party noise</option><option value="unreliable_rumor">Demo: unreliable rumor</option></select>
+            <button class="btn ghost" id="simulate">Inject demo signal</button><button class="btn ghost" id="run-cycle">Run cycle now</button></div></header>
+        <div class="cycle" id="cycle"></div>
+        <div class="tabs inline" id="upd-filter">
+          <button type="button" data-f="pending_review" class="on">Needs review</button>
+          <button type="button" data-f="applied">Applied</button>
+          <button type="button" data-f="filtered">Filtered</button>
+          <button type="button" data-f="all">All</button>
+        </div>
+        <div id="updates"></div>
+        <div class="card" style="margin-top:16px"><div class="ch"><h2>Audit timeline</h2></div><div id="audit"></div></div>
+      </section>
+
+      <!-- CHANGE REQUESTS -->
+      <section data-section="requests" class="hidden">
+        <header class="ph"><div><h1>Change requests</h1><p>Proposals from employees and their agents (MCP <code>propose_brand_change</code>). Approving writes to the Brand Board.</p></div></header>
+        <div id="requests"></div>
+      </section>
+
+      <!-- TEAM -->
+      <section data-section="team" class="hidden">
+        <header class="ph"><div><h1>Team &amp; agents</h1><p>Give each employee a personal token. Their AI tools read the brand through MCP and the employee API.</p></div></header>
+        <div class="card">
+          <form id="f-emp" class="row"><input name="name" required placeholder="Employee name" /><button class="btn">Create token</button></form>
+          <div id="emp-new"></div>
+        </div>
+        <div class="card" style="margin-top:16px"><div id="emps"></div></div>
+      </section>
+
+      <!-- VERIFIER -->
+      <section data-section="verify" class="hidden">
+        <header class="ph"><div><h1>Verifier</h1><p>Check a piece of work against the brand before it ships, and see what context an agent receives for a task.</p></div></header>
+        <div class="card">
+          <label>Employee token <span class="muted">(kept only in this tab)</span><input id="v-token" type="password" autocomplete="off" placeholder="brand_emp_…" /></label>
+          <div class="row">
+            <label class="grow">Task type<select id="v-task"><option value="">(any)</option><option>social_post</option><option>landing_page</option><option>email</option><option>slide_deck</option><option>ui_component</option><option>press_release</option></select></label>
+            <label class="grow">Mode<select id="v-mode"><option value="80_guardrail">80% guardrail</option><option value="20_creative">20% creative</option></select></label>
+          </div>
+        </div>
+        <div class="grid two" style="margin-top:16px">
+          <div class="card">
+            <div class="ch"><h2>Agent context</h2><span class="pill" id="ctx-pill">/employee/context</span></div>
+            <button class="btn ghost" id="v-ctx">Load context</button>
+            <pre id="ctx-out" class="out"></pre>
+          </div>
+          <div class="card">
+            <div class="ch"><h2>Check output</h2><span class="pill" id="verify-pill">/employee/verify</span></div>
+            <textarea id="v-text" rows="6" placeholder="Paste copy, or CSS/hex colors to check"></textarea>
+            <button class="btn" id="v-run">Verify</button>
+            <div id="verify-out"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SYSTEM -->
+      <section data-section="system" class="hidden">
+        <header class="ph"><div><h1>System</h1><p>Every service this UI talks to, and which contract endpoints exist right now.</p></div><button class="btn ghost" id="sys-refresh">Refresh</button></header>
+        <div class="grid two"><div class="card" id="sys-svc"></div><div class="card" id="sys-contract"></div></div>
+        <div class="card" style="margin-top:16px" id="sys-2fa"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toasts" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
