@@ -1,0 +1,32 @@
+/* Unifies the admin dashboard with the analytics view (ink sidebar, mint page, rounded cards, system font). Loaded after style.css. */
+:root{--bg:#e8eeeb;--surface:#f6f9f7;--surface-2:#e6eeea;--line:#d9e2dd;--fg:#121212;--muted:#6b756f;--radius:24px;--shadow:none;
+  --brand-font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#e8eeeb;--surface:#f6f9f7;--surface-2:#e6eeea;--line:#d9e2dd;--fg:#121212;--muted:#6b756f}}
+body{font-family:var(--brand-font);letter-spacing:-.011em;background:var(--bg);color:var(--fg)}
+.app{grid-template-columns:260px 1fr;padding:18px;gap:0;background:#fff}
+.sidebar{background:#101713;border:0;border-radius:30px 0 0 30px;color:#fff;padding:28px 16px;height:calc(100vh - 36px);top:18px}
+.sidebar .brandmark{color:#fff;padding:4px 10px 26px;font-size:17px}
+.sidebar .brandmark .dot{width:32px;height:32px;border-radius:0;background:url(brand/branded-logo.svg) center/contain no-repeat}
+.sidebar .nav a{color:rgba(255,255,255,.72);border-radius:25px;padding:11px 16px}
+.sidebar .nav a:hover{background:rgba(255,255,255,.08);color:#fff}
+.sidebar .nav a.active{background:#a3aca7;color:#101713}
+.sidebar .nav-section{color:rgba(255,255,255,.4)}
+.sidebar .nav .count{background:#f04b4b;color:#fff}
+.sidebar-foot{border-top-color:rgba(255,255,255,.12)}
+.sidebar .avatar{background:linear-gradient(135deg,#00753c,#19e783);color:#fff;border-radius:12px}
+.sidebar .muted{color:rgba(255,255,255,.5)}
+.sidebar .btn.ghost{color:#fff;border-color:rgba(255,255,255,.25);border-radius:23px}
+.sidebar .btn.ghost:hover{background:rgba(255,255,255,.1)}
+.content{max-width:none;background:var(--bg);border-radius:0 30px 30px 0;padding:44px 46px 60px}
+h1{font-size:40px;letter-spacing:-.01em}
+.card{border:0;border-radius:var(--radius);background:var(--surface);padding:28px 30px}
+.btn{background:#234dd1;color:#fff;border-radius:23px;padding:10px 22px;font-weight:500}
+.btn:hover{background:#183dae;filter:none}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid #c9d3ce}
+.btn.ghost:hover{background:var(--surface-2)}
+.btn.danger{background:#e5484d}.btn.success{background:#3da55d}
+input,select,textarea{border-radius:14px;background:#fff}
+a{color:#234dd1}
+.btn:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #234dd1;outline-offset:2px}
+@media (max-width:860px){.app{grid-template-columns:1fr;padding:0}.sidebar{position:static;height:auto;border-radius:0}.content{border-radius:0;padding:24px 18px}}
+.grid>.card,.split>.card,.grid.cols-2>.card{margin-top:0}

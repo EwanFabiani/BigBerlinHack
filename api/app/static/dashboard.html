@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Dashboard · Branded</title>
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="dash-skin.css" />
 </head>
 <body>
 <div class="app">
@@ -475,7 +476,7 @@ function applyBrandTheme(profile) {
   }
   loadFont(profile.main_font);
   if (profile.display_name) {
-    $("sidebar-brand").textContent = profile.display_name;
+    /* sidebar keeps the Branded product name */
   }
 }
 
