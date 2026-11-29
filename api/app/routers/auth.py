@@ -11,6 +11,7 @@ from app.auth import (
 )
 from app.draft_claim import claim_onboarding_draft
 from app.models import CompanyAccount, CompanyPassword
+from app.routers.workspace_files import ensure_company_workspace
 from app.schemas import (
     CompanyProfileResponse,
     LoginRequest,
@@ -69,6 +70,7 @@ def register_company(payload: RegisterRequest, session: DbSession) -> RegisterRe
         ) from exc
 
     session.refresh(company)
+    ensure_company_workspace(company.id)
     if payload.draft_id is not None:
         try:
             claim_onboarding_draft(session, company.id, payload.draft_id)

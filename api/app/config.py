@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     gradium_voice_id: str = "YTpq7expH9539ERJ"
     gradium_region: str = "eu"
     upload_dir: str = "/app/uploads"
+    workspace_files_dir: str = ""
 
     model_config = SettingsConfigDict(
         env_file=(".env", "../.env"),

@@ -119,3 +119,30 @@ class BrandApiClient:
 
     async def list_change_requests(self) -> list[dict[str, Any]]:
         return await self._request("GET", "/api/v1/employee/requests")
+
+    async def get_skills(
+        self,
+        path: str | None = None,
+        include_content: bool = True,
+    ) -> dict[str, Any]:
+        params: dict[str, str] = {"include_content": "true" if include_content else "false"}
+        if path and path.strip():
+            params["path"] = path.strip()
+        return await self._request("GET", "/api/v1/employee/files/skills", params=params)
+
+    async def get_markdown_files(
+        self,
+        folder: str | None = None,
+        query: str | None = None,
+        include_content: bool = True,
+    ) -> dict[str, Any]:
+        params: dict[str, str] = {"include_content": "true" if include_content else "false"}
+        if folder and folder.strip():
+            params["folder"] = folder.strip()
+        if query and query.strip():
+            params["q"] = query.strip()
+        return await self._request("GET", "/api/v1/employee/files/markdown", params=params)
+
+    async def get_workspace_files(self, path: str | None = None) -> dict[str, Any]:
+        params = {"path": path.strip()} if path and path.strip() else None
+        return await self._request("GET", "/api/v1/employee/files", params=params)

@@ -540,3 +540,66 @@ class WebsiteCheckResponse(BaseModel):
 class OnboardingTranscribeResponse(BaseModel):
     text: str
     provider: str
+
+
+# --- Workspace Files & Default Skills Schemas ---
+
+
+class WorkspaceFolderCreateRequest(BaseModel):
+    path: str = Field(min_length=1, max_length=500)
+
+
+class WorkspaceTextFileUpsertRequest(BaseModel):
+    path: str = Field(min_length=1, max_length=500)
+    content: str = ""
+
+
+class WorkspaceFolderItem(BaseModel):
+    path: str
+    name: str
+    parent: str
+    depth: int
+    is_default: bool
+    file_count: int
+    subfolder_count: int
+
+
+class WorkspaceFileItem(BaseModel):
+    path: str
+    name: str
+    folder: str
+    extension: str
+    size_bytes: int
+    is_markdown: bool
+    is_text: bool
+    updated_at: str
+
+
+class WorkspaceFileDetailResponse(WorkspaceFileItem):
+    content: str | None = None
+
+
+class WorkspaceTreeResponse(BaseModel):
+    folders: list[WorkspaceFolderItem]
+    files: list[WorkspaceFileItem]
+
+
+class EmployeeSkillsResponse(BaseModel):
+    folder: str = "skills"
+    count: int
+    skills: list[WorkspaceFileDetailResponse]
+
+
+class EmployeeMarkdownFilesResponse(BaseModel):
+    folder: str
+    count: int
+    folders: list[str]
+    files: list[WorkspaceFileDetailResponse]
+
+
+class EmployeeWorkspaceBrowseResponse(BaseModel):
+    kind: Literal["directory", "file"]
+    path: str
+    folders: list[WorkspaceFolderItem] = []
+    files: list[WorkspaceFileItem] = []
+    file: WorkspaceFileDetailResponse | None = None

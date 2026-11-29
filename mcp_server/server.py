@@ -59,6 +59,40 @@ async def search_brand_assets(ctx: Context, query: str = "", kind: str = "") -> 
 
 
 @mcp.tool()
+async def get_brand_skills(
+    ctx: Context,
+    skill_path: str = "",
+    include_content: bool = True,
+) -> dict[str, Any]:
+    """Fetch company AI skill files from the default `skills/` folder (pass `skill_path` for a single skill or omit for all)."""
+    return await _resolve_client(ctx).get_skills(
+        path=skill_path or None,
+        include_content=include_content,
+    )
+
+
+@mcp.tool()
+async def get_markdown_files(
+    ctx: Context,
+    folder: str = "",
+    query: str = "",
+    include_content: bool = True,
+) -> dict[str, Any]:
+    """Fetch Markdown (`.md`) files across the company Files folder structure, optionally filtered by subfolder or search query."""
+    return await _resolve_client(ctx).get_markdown_files(
+        folder=folder or None,
+        query=query or None,
+        include_content=include_content,
+    )
+
+
+@mcp.tool()
+async def get_workspace_file(ctx: Context, path: str = "") -> dict[str, Any]:
+    """Browse a workspace folder (omit `path` for root) or read any specific file from the company Files tree."""
+    return await _resolve_client(ctx).get_workspace_files(path=path or None)
+
+
+@mcp.tool()
 async def propose_brand_change(
     key: str,
     proposed_value: Any,

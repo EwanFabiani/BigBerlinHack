@@ -15,6 +15,7 @@
       <a href="#overview" data-page="overview"><span class="ico">◧</span> Overview</a>
       <a href="#brand" data-page="brand"><span class="ico">✦</span> Brand</a>
       <a href="#assets" data-page="assets"><span class="ico">▣</span> Assets</a>
+      <a href="#files" data-page="files"><span class="ico">▤</span> Files</a>
       <a href="#employees" data-page="employees"><span class="ico">◍</span> Employees</a>
       <a href="#requests" data-page="requests"><span class="ico">⇄</span> Requests <span class="count hidden" id="req-count">0</span></a>
       <div class="nav-section">Developers</div>
@@ -235,6 +236,75 @@
       </div>
     </section>
 
+    <!-- ============ FILES (FOLDER TREE + DEFAULT SKILLS) ============ -->
+    <section data-section="files" class="hidden">
+      <div class="page-head">
+        <div>
+          <h1>Files</h1>
+          <p>Organize Markdown guides, agent skills, and brand docs in folders — directly readable via MCP.</p>
+        </div>
+        <span class="muted small mono" id="files-summary-badge">skills/ ready</span>
+      </div>
+
+      <div class="files-layout">
+        <div class="card" style="padding:16px">
+          <div class="card-head" style="margin-bottom:10px">
+            <h3>Folders</h3>
+          </div>
+          <div class="folder-tree" id="files-tree"></div>
+          <form id="folder-create-form" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+            <label style="margin-bottom:8px">New folder <span class="hint" id="folder-target-hint">(inside root)</span>
+              <input name="name" required placeholder="e.g. playbooks or skills/tone" autocomplete="off" />
+            </label>
+            <button class="btn ghost sm block" type="submit">+ Create folder</button>
+          </form>
+        </div>
+
+        <div>
+          <div class="card explorer-drop" id="files-explorer-card">
+            <div class="card-head" style="margin-bottom:12px;flex-wrap:wrap">
+              <div class="breadcrumbs" id="files-breadcrumbs"></div>
+              <div class="row" style="gap:6px">
+                <button type="button" class="btn sm" id="btn-new-md">+ New .md</button>
+                <label class="btn ghost sm" style="margin:0;cursor:pointer">
+                  Upload
+                  <input type="file" id="files-upload-input" multiple hidden />
+                </label>
+                <button type="button" class="btn ghost sm hidden" id="btn-delete-current-folder" style="color:var(--danger)">Delete folder</button>
+              </div>
+            </div>
+            <div id="files-listing"></div>
+            <div class="muted small" style="margin-top:12px">
+              Tip: Drop files anywhere inside this panel to upload into the current folder. Files inside <code>skills/</code> are served by <code>get_brand_skills</code>, and all <code>.md</code> files by <code>get_markdown_files</code>.
+            </div>
+          </div>
+
+          <form class="card hidden" id="file-editor-card">
+            <div class="card-head" style="margin-bottom:10px">
+              <h2 id="file-editor-title">New Markdown file</h2>
+              <div class="row" style="gap:6px">
+                <button type="button" class="btn ghost sm" id="btn-editor-preview">Preview</button>
+                <button type="button" class="btn ghost sm" id="btn-editor-close">Close</button>
+              </div>
+            </div>
+            <label>Path <span class="hint">(relative to workspace root)</span>
+              <input id="editor-path" name="path" required placeholder="skills/brand-voice.md" class="mono" autocomplete="off" />
+            </label>
+            <label id="editor-textarea-wrap">Content
+              <textarea id="editor-content" name="content" class="md-editor-area" placeholder="# Title&#10;&#10;Write Markdown guidelines or skill instructions..."></textarea>
+            </label>
+            <div id="editor-preview-wrap" class="hidden" style="margin-bottom:14px">
+              <div class="small" style="font-weight:500">Preview</div>
+              <div class="md-preview-box ai-overview-body" id="editor-preview-box"></div>
+            </div>
+            <div class="row">
+              <button class="btn" type="submit">Save file</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ EMPLOYEES ============ -->
     <section data-section="employees" class="hidden">
       <div class="page-head"><div><h1>Employees</h1><p>Issue scoped, revocable tokens so employees and their AI coding tools can read brand data via MCP.</p></div></div>
@@ -286,6 +356,8 @@
             <button class="active" data-ep="brand">Brand</button>
             <button data-ep="assets">Assets</button>
             <button data-ep="context">Context</button>
+            <button data-ep="files/skills">Skills</button>
+            <button data-ep="files/markdown">MD Files</button>
             <button data-ep="requests">My requests</button>
           </div>
           <div class="row" style="margin-bottom:12px">
@@ -349,6 +421,9 @@ const state = {
   bundle: { profile: null, blocks: [], missing_recommended: [] },
   assets: [],
   assetKindFilter: "",
+  filesTree: { folders: [], files: [] },
+  currentFolder: "",
+  editorPreview: false,
   employees: [],
   requests: [],
 };
@@ -361,7 +436,7 @@ const admin = (method, path, body) => api(method, path, { body, token }).catch((
 const fail = (err) => toast(err.message, "error");
 
 /* ---------- Routing ---------- */
-const PAGES = ["overview", "brand", "assets", "employees", "requests", "playground"];
+const PAGES = ["overview", "brand", "assets", "files", "employees", "requests", "playground"];
 function route() {
   let raw = location.hash.slice(1);
   if (raw === "logos") raw = "assets";
@@ -369,6 +444,7 @@ function route() {
   document.querySelectorAll("[data-section]").forEach((s) => s.classList.toggle("hidden", s.dataset.section !== page));
   document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("active", a.dataset.page === page));
   if (page === "requests") loadRequests().catch(fail);
+  if (page === "files") loadWorkspaceFiles().catch(fail);
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
@@ -770,6 +846,217 @@ $("asset-url-form").addEventListener("submit", (e) => {
   });
 });
 
+/* ---------- Workspace Files Explorer ---------- */
+function formatSize(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function renderFilesExplorer() {
+  const folders = state.filesTree.folders || [];
+  const files = state.filesTree.files || [];
+  const cur = state.currentFolder || "";
+
+  if (cur && !folders.some((f) => f.path === cur)) {
+    state.currentFolder = "";
+  }
+  const activeFolder = state.currentFolder || "";
+
+  const totalFiles = files.length;
+  const skillCount = files.filter((f) => f.folder === "skills" || f.folder.startsWith("skills/")).length;
+  $("files-summary-badge").textContent = `${folders.length} folder${folders.length === 1 ? "" : "s"} · ${totalFiles} file${totalFiles === 1 ? "" : "s"} · skills/ (${skillCount})`;
+
+  $("folder-target-hint").textContent = activeFolder ? `(inside ${activeFolder}/)` : "(inside root)";
+  $("btn-delete-current-folder").classList.toggle("hidden", !activeFolder || activeFolder === "skills");
+
+  // Left folder tree
+  const treeItems = [
+    `<button type="button" class="tree-item ${activeFolder === "" ? "active" : ""}" data-open-folder="">
+      <span>⌂</span><span class="tree-name">Workspace root</span><span class="tree-count">${files.filter((f) => f.folder === "").length}</span>
+    </button>`,
+    ...folders.map((fld) => {
+      const indent = Math.min(fld.depth - 1, 5) * 14;
+      const defaultBadge = fld.is_default ? `<span class="tree-tag">default</span>` : "";
+      return `<button type="button" class="tree-item ${activeFolder === fld.path ? "active" : ""}" style="padding-left:${10 + indent}px" data-open-folder="${esc(fld.path)}">
+        <span>📁</span><span class="tree-name">${esc(fld.name)}</span>${defaultBadge}<span class="tree-count">${fld.file_count}</span>
+      </button>`;
+    }),
+  ];
+  $("files-tree").innerHTML = treeItems.join("");
+
+  // Breadcrumbs
+  const crumbs = [`<button type="button" class="crumb-btn ${activeFolder === "" ? "current" : ""}" data-open-folder="">Workspace</button>`];
+  if (activeFolder) {
+    const parts = activeFolder.split("/");
+    parts.forEach((part, idx) => {
+      const subPath = parts.slice(0, idx + 1).join("/");
+      const isLast = idx === parts.length - 1;
+      crumbs.push(`<span class="crumb-sep">/</span>`);
+      crumbs.push(`<button type="button" class="crumb-btn ${isLast ? "current" : ""}" data-open-folder="${esc(subPath)}">${esc(part)}</button>`);
+    });
+  }
+  $("files-breadcrumbs").innerHTML = crumbs.join("");
+
+  // Immediate child folders + immediate files in activeFolder
+  const childFolders = folders.filter((fld) => fld.parent === activeFolder);
+  const childFiles = files.filter((f) => f.folder === activeFolder);
+
+  if (!childFolders.length && !childFiles.length) {
+    const emptyHint = activeFolder === "skills"
+      ? `Empty <code>skills/</code> folder. Click <strong>+ New .md</strong> or drop skill files here so MCP agents can read them with <code>get_brand_skills</code>.`
+      : `This folder is empty. Click <strong>+ New .md</strong>, create a subfolder, or drag &amp; drop files here.`;
+    $("files-listing").innerHTML = `<div class="empty"><div class="big">▤</div><div>${emptyHint}</div></div>`;
+    return;
+  }
+
+  const folderRows = childFolders.map((fld) => {
+    const defaultTag = fld.is_default ? `<span class="tree-tag" style="margin-left:8px">default</span>` : "";
+    const delBtn = fld.is_default
+      ? ""
+      : `<button type="button" class="btn ghost sm" data-action="delete-ws-item" data-path="${esc(fld.path)}" style="color:var(--danger)">Delete</button>`;
+    return `<div class="explorer-row folder-row" data-open-folder="${esc(fld.path)}">
+      <div class="explorer-ico">📁</div>
+      <div class="explorer-name">${esc(fld.name)}${defaultTag}</div>
+      <div class="explorer-meta">${fld.file_count} file${fld.file_count === 1 ? "" : "s"}${fld.subfolder_count ? ` · ${fld.subfolder_count} sub` : ""}</div>
+      <div class="row" style="gap:6px">${delBtn}</div>
+    </div>`;
+  });
+
+  const fileRows = childFiles.map((f) => {
+    const badgeClass = f.is_markdown ? "explorer-ico md" : "explorer-ico";
+    const badgeLabel = (f.extension || "file").slice(0, 4).toUpperCase();
+    const editBtn = f.is_text
+      ? `<button type="button" class="btn ghost sm" data-action="open-ws-file" data-path="${esc(f.path)}">Open</button>`
+      : "";
+    return `<div class="explorer-row">
+      <div class="${badgeClass}">${esc(badgeLabel)}</div>
+      <div class="explorer-name mono">${esc(f.name)}</div>
+      <div class="explorer-meta">${formatSize(f.size_bytes)} · ${fmt(f.updated_at)}</div>
+      <div class="row" style="gap:6px">
+        ${editBtn}
+        <button type="button" class="btn ghost sm" data-action="download-ws-file" data-path="${esc(f.path)}" data-name="${esc(f.name)}">Download</button>
+        <button type="button" class="btn ghost sm" data-action="delete-ws-item" data-path="${esc(f.path)}" style="color:var(--danger)">Delete</button>
+      </div>
+    </div>`;
+  });
+
+  $("files-listing").innerHTML = `<div class="explorer-list">${folderRows.join("")}${fileRows.join("")}</div>`;
+}
+
+async function loadWorkspaceFiles() {
+  state.filesTree = await admin("GET", "/api/v1/admin/files/tree");
+  renderFilesExplorer();
+}
+
+function setEditorPreview(on) {
+  state.editorPreview = on;
+  $("editor-textarea-wrap").classList.toggle("hidden", on);
+  $("editor-preview-wrap").classList.toggle("hidden", !on);
+  $("btn-editor-preview").textContent = on ? "Edit" : "Preview";
+  if (on) {
+    $("editor-preview-box").innerHTML = renderSimpleMarkdown($("editor-content").value);
+  }
+}
+
+function openFileEditor(relPath, content, isNew = false) {
+  $("file-editor-title").textContent = isNew ? "New Markdown file" : `Editing ${relPath}`;
+  $("editor-path").value = relPath;
+  $("editor-content").value = content || "";
+  setEditorPreview(false);
+  $("file-editor-card").classList.remove("hidden");
+  $("file-editor-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  $(isNew ? "editor-path" : "editor-content").focus();
+}
+
+async function uploadFilesToCurrentFolder(fileList) {
+  const incoming = Array.from(fileList || []);
+  if (!incoming.length) return;
+  const fd = new FormData();
+  fd.append("folder", state.currentFolder || "");
+  for (const f of incoming) fd.append("files", f, f.name);
+  const res = await fetch(API_BASE + "/api/v1/admin/files/upload", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: fd,
+  });
+  const payload = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(payload?.detail ? formatDetail(payload.detail) : `${res.status} Upload failed`);
+  state.filesTree = payload;
+  renderFilesExplorer();
+  toast(`Uploaded ${incoming.length} file${incoming.length === 1 ? "" : "s"}`, "success");
+}
+
+$("folder-create-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const rawName = e.target.elements.name.value.trim().replace(/^\/+|\/+$/g, "");
+  if (!rawName) return;
+  const targetPath = state.currentFolder && !rawName.startsWith(state.currentFolder + "/")
+    ? `${state.currentFolder}/${rawName}`
+    : rawName;
+  busy(e.submitter, async () => {
+    try {
+      state.filesTree = await admin("POST", "/api/v1/admin/files/folders", { path: targetPath });
+      e.target.reset();
+      state.currentFolder = targetPath;
+      renderFilesExplorer();
+      toast(`Folder ${targetPath}/ created`, "success");
+    } catch (err) { fail(err); }
+  });
+});
+
+$("btn-new-md").addEventListener("click", () => {
+  const prefix = state.currentFolder ? `${state.currentFolder}/` : "";
+  const defaultName = state.currentFolder === "skills" ? "new-skill.md" : "notes.md";
+  openFileEditor(`${prefix}${defaultName}`, "# Heading\n\n", true);
+});
+
+$("btn-editor-preview").addEventListener("click", () => setEditorPreview(!state.editorPreview));
+$("btn-editor-close").addEventListener("click", () => $("file-editor-card").classList.add("hidden"));
+
+$("file-editor-card").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const path = $("editor-path").value.trim();
+  const content = $("editor-content").value;
+  if (!path) return;
+  busy(e.submitter, async () => {
+    try {
+      const saved = await admin("PUT", "/api/v1/admin/files/text", { path, content });
+      state.currentFolder = saved.folder;
+      await loadWorkspaceFiles();
+      $("file-editor-title").textContent = `Editing ${saved.path}`;
+      toast(`Saved ${saved.path}`, "success");
+    } catch (err) { fail(err); }
+  });
+});
+
+$("files-upload-input").addEventListener("change", async (e) => {
+  try {
+    await uploadFilesToCurrentFolder(e.target.files);
+  } catch (err) { fail(err); }
+  e.target.value = "";
+});
+
+const dropCard = $("files-explorer-card");
+["dragenter", "dragover"].forEach((ev) => dropCard.addEventListener(ev, (e) => { e.preventDefault(); dropCard.classList.add("dragover"); }));
+["dragleave", "drop"].forEach((ev) => dropCard.addEventListener(ev, (e) => { e.preventDefault(); dropCard.classList.remove("dragover"); }));
+dropCard.addEventListener("drop", (e) => {
+  if (e.dataTransfer?.files?.length) uploadFilesToCurrentFolder(e.dataTransfer.files).catch(fail);
+});
+
+$("btn-delete-current-folder").addEventListener("click", async () => {
+  const target = state.currentFolder;
+  if (!target || target === "skills") return;
+  if (!(await confirmDialog({ title: `Delete folder "${target}"?`, message: "All files and subfolders inside will be permanently deleted.", confirmText: "Delete", danger: true }))) return;
+  try {
+    state.filesTree = await admin("DELETE", `/api/v1/admin/files/item?path=${encodeURIComponent(target)}`);
+    const parent = target.includes("/") ? target.slice(0, target.lastIndexOf("/")) : "";
+    state.currentFolder = parent;
+    renderFilesExplorer();
+    toast(`Deleted ${target}/`, "success");
+  } catch (err) { fail(err); }
+});
+
 /* ---------- Employees ---------- */
 function renderEmployees() {
   const showRevoked = $("show-revoked").checked;
@@ -846,7 +1133,7 @@ async function loadRequests() {
 
 /* ---------- Employee API Playground ---------- */
 let pgEndpoint = "brand";
-const pgPath = () => `/api/v1/employee/${pgEndpoint}` + (pgEndpoint === "assets" && $("pg-q").value.trim() ? `?q=${encodeURIComponent($("pg-q").value.trim())}` : "");
+const pgPath = () => `/api/v1/employee/${pgEndpoint}` + ((pgEndpoint === "assets" || pgEndpoint === "files/markdown") && $("pg-q").value.trim() ? `?q=${encodeURIComponent($("pg-q").value.trim())}` : "");
 function pgUpdatePath() { $("pg-path").textContent = `GET ${pgPath()}`; }
 const empToken = () => $("emp-token").value.trim();
 
@@ -854,7 +1141,7 @@ $("pg-tabs").addEventListener("click", (e) => {
   const b = e.target.closest("[data-ep]"); if (!b) return;
   pgEndpoint = b.dataset.ep;
   $("pg-tabs").querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
-  $("pg-q").classList.toggle("hidden", pgEndpoint !== "assets");
+  $("pg-q").classList.toggle("hidden", pgEndpoint !== "assets" && pgEndpoint !== "files/markdown");
   pgUpdatePath(); pgSend();
 });
 $("pg-q").addEventListener("input", pgUpdatePath);
@@ -912,6 +1199,39 @@ const actions = {
     if (!(await confirmDialog({ title: "Delete asset?", message: "This removes it from your catalog for all employees.", confirmText: "Delete", danger: true }))) return;
     try { await admin("DELETE", `/api/v1/admin/assets/${b.dataset.id}`); await loadAssets(); renderOverview(); toast("Asset deleted", "success"); } catch (err) { fail(err); }
   },
+  "open-ws-file": async (b) => {
+    try {
+      const f = await admin("GET", `/api/v1/admin/files/content?path=${encodeURIComponent(b.dataset.path)}`);
+      openFileEditor(f.path, f.content ?? "", false);
+    } catch (err) { fail(err); }
+  },
+  "download-ws-file": async (b) => {
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/admin/files/download?path=${encodeURIComponent(b.dataset.path)}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error(`Download failed (${res.status})`);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = b.dataset.name || "file";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) { fail(err); }
+  },
+  "delete-ws-item": async (b) => {
+    const p = b.dataset.path;
+    if (!(await confirmDialog({ title: `Delete "${p}"?`, message: "This permanently deletes it from your company files.", confirmText: "Delete", danger: true }))) return;
+    try {
+      state.filesTree = await admin("DELETE", `/api/v1/admin/files/item?path=${encodeURIComponent(p)}`);
+      if ($("editor-path").value === p) $("file-editor-card").classList.add("hidden");
+      renderFilesExplorer();
+      toast(`Deleted ${p}`, "success");
+    } catch (err) { fail(err); }
+  },
   revoke: async (b) => {
     if (!(await confirmDialog({ title: `Revoke token for ${b.dataset.name}?`, message: "Any tool using this token stops working immediately.", confirmText: "Revoke", danger: true }))) return;
     try { await admin("DELETE", `/api/v1/admin/employees/${b.dataset.id}`); await loadEmployees(); renderOverview(); toast("Token revoked", "success"); } catch (err) { fail(err); }
@@ -945,6 +1265,12 @@ document.addEventListener("click", (e) => {
   }
   const b = e.target.closest("[data-action]");
   if (b && actions[b.dataset.action]) { e.preventDefault(); actions[b.dataset.action](b); return; }
+  const fld = e.target.closest("[data-open-folder]");
+  if (fld) {
+    state.currentFolder = fld.dataset.openFolder || "";
+    renderFilesExplorer();
+    return;
+  }
   const g = e.target.closest("[data-goto]");
   if (g) location.hash = g.dataset.goto;
 });
@@ -953,7 +1279,7 @@ document.addEventListener("click", (e) => {
 route();
 loadHealth();
 loadMe()
-  .then(() => Promise.allSettled([loadBrand(), loadAssets(), loadEmployees(), loadRequests()]))
+  .then(() => Promise.allSettled([loadBrand(), loadAssets(), loadWorkspaceFiles(), loadEmployees(), loadRequests()]))
   .then((results) => {
     renderOverview();
     const failed = results.filter((r) => r.status === "rejected");

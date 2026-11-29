@@ -25,5 +25,7 @@ documentation/.obsidian/workspace.json
 documentation/.obsidian/workspace-mobile.json
 documentation/.obsidian/plugins/*/data.json
 
-# Local caches
+# Local caches & runtime storage
 .cache/
+api/workspace_files/
+api/uploads/

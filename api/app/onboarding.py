@@ -147,13 +147,16 @@ description: Always apply official company brand profile, flexible guideline blo
 
 Use the `company-brand` MCP server whenever you build user interfaces, websites, landing pages, slides, emails, or marketing/product copy.
 
-## Available MCP Tools (5 Total)
+## Available MCP Tools (8 Total)
 
 1. `get_brand_context` — Call this first in a task to fetch `company_username`, the high-level brand `profile` (`display_name`, `brand_stage`, `website_url`, `primary_color`, `secondary_color`, `main_font`, `tagline`, `ai_summary_markdown`), all custom/recommended `blocks`, `missing_recommended`, and all `assets` in a single call.
 2. `get_brand_guidelines(category="")` — Fetch `profile` + dynamic `blocks` (optionally filtered by category such as `"identity"`, `"voice"`, `"typography"`, `"colors"`, `"design_tokens"`).
 3. `search_brand_assets(query="", kind="")` — Search uploaded files and URL-linked brand assets (logos, icons, images, PDFs, documents).
-4. `propose_brand_change(key, proposed_value, category="custom", label="", value_type="text", target_scope="block", action="upsert", reason="")` — Submit an update to a profile field, an existing block, or a brand-new guideline/design-token block for manager approval.
-5. `list_my_change_requests` — Check pending brand change proposals you previously submitted.
+4. `get_brand_skills(skill_path="", include_content=True)` — Fetch company skill files from the default `skills/` workspace folder (pass `skill_path` for a single file or omit to list & read all skills).
+5. `get_markdown_files(folder="", query="", include_content=True)` — Fetch `.md` files across the workspace folder structure (optionally scoped to a subfolder or search query).
+6. `get_workspace_file(path="")` — Browse workspace folders (omit `path` for root, pass a folder path to list contents, or pass a file path to read its content).
+7. `propose_brand_change(key, proposed_value, category="custom", label="", value_type="text", target_scope="block", action="upsert", reason="")` — Submit an update to a profile field, an existing block, or a brand-new guideline/design-token block for manager approval.
+8. `list_my_change_requests` — Check pending brand change proposals you previously submitted.
 
 ## Rules
 

@@ -5,12 +5,20 @@ from sqlmodel import col, select
 from app.auth import CurrentEmployee, DbSession
 from app.draft_claim import asset_to_response, build_brand_bundle
 from app.models import BrandAsset, BrandChangeRequest, CompanyAccount
+from app.routers.workspace_files import (
+    browse_or_read_company_path,
+    list_company_markdown_files,
+    list_company_skills,
+)
 from app.schemas import (
     BrandAssetResponse,
     BrandBundleResponse,
     ChangeRequestCreateRequest,
     EmployeeChangeRequestResponse,
     EmployeeContextResponse,
+    EmployeeMarkdownFilesResponse,
+    EmployeeSkillsResponse,
+    EmployeeWorkspaceBrowseResponse,
 )
 
 router = APIRouter(prefix="/api/v1/employee", tags=["Employee Data"])
@@ -156,3 +164,72 @@ def list_own_brand_change_requests(
         .order_by(col(BrandChangeRequest.created_at).asc())
     ).all()
     return [EmployeeChangeRequestResponse.model_validate(req) for req in requests]
+
+
+@router.get(
+    "/files/skills",
+    response_model=EmployeeSkillsResponse,
+    status_code=status.HTTP_200_OK,
+)
+def get_employee_skills(
+    current_employee: CurrentEmployee,
+    path: str | None = Query(
+        default=None,
+        description="Optional relative skill path inside the default 'skills' folder",
+    ),
+    include_content: bool = Query(
+        default=True,
+        description="Whether to include UTF-8 text content of skill files",
+    ),
+) -> EmployeeSkillsResponse:
+    return list_company_skills(
+        current_employee.company_id,
+        skill_path=path,
+        include_content=include_content,
+    )
+
+
+@router.get(
+    "/files/markdown",
+    response_model=EmployeeMarkdownFilesResponse,
+    status_code=status.HTTP_200_OK,
+)
+def get_employee_markdown_files(
+    current_employee: CurrentEmployee,
+    folder: str | None = Query(
+        default=None,
+        description="Optional folder prefix (defaults to workspace root)",
+    ),
+    q: str | None = Query(
+        default=None,
+        description="Optional case-insensitive filter across Markdown file paths and contents",
+    ),
+    include_content: bool = Query(
+        default=True,
+        description="Whether to include UTF-8 Markdown content",
+    ),
+) -> EmployeeMarkdownFilesResponse:
+    return list_company_markdown_files(
+        current_employee.company_id,
+        folder=folder,
+        query=q,
+        include_content=include_content,
+    )
+
+
+@router.get(
+    "/files",
+    response_model=EmployeeWorkspaceBrowseResponse,
+    status_code=status.HTTP_200_OK,
+)
+def get_employee_workspace_files(
+    current_employee: CurrentEmployee,
+    path: str | None = Query(
+        default=None,
+        description="Relative folder path to list, or relative file path to read",
+    ),
+) -> EmployeeWorkspaceBrowseResponse:
+    return browse_or_read_company_path(
+        current_employee.company_id,
+        path=path,
+    )

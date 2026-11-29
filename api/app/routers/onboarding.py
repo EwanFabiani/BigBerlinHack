@@ -1,13 +1,14 @@
 """Public onboarding website check and Gemini structured brand extraction endpoint."""
 
+from array import array
 import io
 import json
+import sys
 import wave
 from pathlib import Path
 from typing import Annotated, Any
 from uuid import uuid4
 
-import numpy as np
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
 from fastapi.concurrency import run_in_threadpool
 from google.genai import types
@@ -307,10 +308,11 @@ async def verify_onboarding_website(payload: WebsiteCheckRequest) -> WebsiteChec
 def _normalize_audio_to_24k_pcm16(raw_bytes: bytes, sample_rate: int) -> bytes:
     """Normalize uploaded mono/multi-channel PCM16 or WAV audio to 24kHz 16-bit mono PCM."""
     src_rate = max(8_000, min(96_000, int(sample_rate or _TARGET_ASR_SAMPLE_RATE)))
+    channels = 1
     if raw_bytes.startswith(b"RIFF"):
         try:
             with wave.open(io.BytesIO(raw_bytes), "rb") as wf:
-                channels = wf.getnchannels()
+                channels = max(1, wf.getnchannels())
                 sampwidth = wf.getsampwidth()
                 src_rate = wf.getframerate() or src_rate
                 frames = wf.readframes(wf.getnframes())
@@ -325,24 +327,49 @@ def _normalize_audio_to_24k_pcm16(raw_bytes: bytes, sample_rate: int) -> bytes:
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Only 16-bit PCM WAV audio is supported.",
             )
-        samples = np.frombuffer(frames[: len(frames) & ~1], dtype="<i2")
-        if channels > 1 and len(samples) >= channels:
-            usable = len(samples) - (len(samples) % channels)
-            samples = samples[:usable].reshape(-1, channels).mean(axis=1).astype(np.int16)
+        pcm_bytes = frames[: len(frames) & ~1]
     else:
-        samples = np.frombuffer(raw_bytes[: len(raw_bytes) & ~1], dtype="<i2")
+        pcm_bytes = raw_bytes[: len(raw_bytes) & ~1]
 
-    if samples.size == 0:
+    if not pcm_bytes:
+        return b""
+
+    samples = array("h")
+    samples.frombytes(pcm_bytes)
+    if sys.byteorder != "little":
+        samples.byteswap()
+
+    if channels > 1:
+        usable = len(samples) - (len(samples) % channels)
+        samples = array(
+            "h",
+            (
+                max(-32768, min(32767, sum(samples[i + c] for c in range(channels)) // channels))
+                for i in range(0, usable, channels)
+            ),
+        )
+
+    n = len(samples)
+    if n == 0:
         return b""
 
     if src_rate != _TARGET_ASR_SAMPLE_RATE:
-        out_len = max(1, int(round(samples.size * _TARGET_ASR_SAMPLE_RATE / src_rate)))
-        x_old = np.linspace(0.0, 1.0, samples.size, endpoint=False)
-        x_new = np.linspace(0.0, 1.0, out_len, endpoint=False)
-        samples = np.interp(x_new, x_old, samples.astype(np.float32)).astype("<i2")
-    else:
-        samples = samples.astype("<i2", copy=False)
+        out_len = max(1, int(round(n * _TARGET_ASR_SAMPLE_RATE / src_rate)))
+        resampled = array("h")
+        scale = src_rate / _TARGET_ASR_SAMPLE_RATE
+        for i in range(out_len):
+            pos = i * scale
+            idx = int(pos)
+            if idx >= n - 1:
+                val = samples[n - 1]
+            else:
+                frac = pos - idx
+                val = int(round(samples[idx] * (1.0 - frac) + samples[idx + 1] * frac))
+            resampled.append(max(-32768, min(32767, val)))
+        samples = resampled
 
+    if sys.byteorder != "little":
+        samples.byteswap()
     return samples.tobytes()
 
 
