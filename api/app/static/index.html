@@ -68,6 +68,19 @@
       </div>
     </section>
 
+    <!-- ============ INTEGRATIONS BAR ============ -->
+    <section class="intg" aria-label="Integrations">
+      <div class="wrap intg-row">
+        <p class="intg-copy"><span>Keep your brand close.</span> <em class="serif">Wherever the work happens.</em></p>
+        <ul class="intg-list">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#D97757" d="m4.7 15.9 4.7-2.6.1-.2-.1-.1h-.2l-.8-.1-2.7-.1-2.3-.1-2.3-.1-.6-.1-.5-.7.1-.4.5-.3.7.1 1.5.1 2.3.2 1.7.1 2.5.3h.4l.1-.2-.2-.1-.1-.1-2.4-1.6-2.6-1.7-1.4-1-.7-.5-.4-.5-.2-1.100.7-.8.9.1.2.1.9.7 1.900 1.500 2.500 1.800.4.3.1-.1v-.1l-.1-.2-1.300-2.400-1.400-2.400-.6-1-.2-.6c-.1-.3-.1-.5-.1-.8l.8-1.100.4-.1 1 .1.4.4.6 1.400 1 2.200 1.500 3 .5.900.2.800.1.300h.2v-.2l.2-1.700.2-2.100.2-2.700.1-.8.4-.9.8-.5.6.3.5.7-.1.5-.3 2-.6 3.100-.4 2.100h.2l.3-.3 1-1.300 1.600-2.100.7-.8.9-.9.600-.4h1.100l.800 1.200-.4 1.300-1.100 1.400-.9 1.200-1.300 1.800-.8 1.400.1.1h.2l3-.6 1.600-.3 1.900-.3.9.4.1.4-.3.8-2 .5-2.300.5-3.500.8v.1l.1.1 1.600.1.7 0h1.700l3.100.2.8.5.5.6-.1.5-1.200.6-1.700-.4-3.800-.9-1.300-.3h-.2v.1l1.100 1.100 2 1.800 2.500 2.300.1.600-.3.5-.4-.1-2.200-1.700-.9-.7-1.900-1.600h-.1v.2l.4.7 2.400 3.600.1 1.100-.2.400-.6.2-.7-.1-1.400-2-1.500-2.200-1.200-2-.1.100-.7 7.400-.3.400-.6.2-.5-.4-.3-.6.3-1.400.3-2 .3-1.600.3-1.900.2-.6v-.1l-.1.1-1.400 1.900-2.100 2.900-1.700 1.800-.4.200-.7-.4.100-.6.400-.6 2.300-2.900 1.400-1.800.9-1.100v-.2h-.1l-6.100 4-1.100.1-.5-.4.1-.7.2-.2z"/></svg>Claude</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.5 1.200 2.500 6.400v10.400l9 5.200 9-5.200V6.400zM11.500 3.400l6.800 3.900-6.800 3.900-6.800-3.900zM4.500 8.900l6.100 3.500v7.400l-6.100-3.500zm8.100 10.900v-7.400l6.100-3.500v7.400z"/></svg>Cursor</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4aa3ff" d="M17.600 2.300 9.700 9.500 5.200 6.100 3.500 7v10l1.700.9 4.500-3.400 7.900 7.200 3.900-1.900V4.200zM5.300 14.700V9.300l2.700 2.700zm12.200 1.900-5.300-4.600 5.300-4.600z"/></svg>VS Code</li>
+          <li class="own"><span aria-hidden="true">+</span> And your own tools</li>
+        </ul>
+      </div>
+    </section>
+
     <!-- ============ MARQUEE ============ -->
     <div class="marquee" aria-hidden="true">
       <div class="marquee-track">
@@ -85,7 +98,7 @@
           <p>Brand guidelines usually end up as a PDF in a shared drive. Branded makes them live and structured, and access is controlled.</p>
         </div>
 
-        <div class="bento">
+        <div class="bento path" id="path">
           <article class="feat wide reveal">
             <span class="num">01 / Brand profile</span>
             <div class="palette"><div>#8B5CF6</div><div>#FF6B4A</div><div>#D4FF3F</div><div>#F4F2EE</div></div>
@@ -146,16 +159,31 @@
     </section>
 
     <!-- ============ HOW IT WORKS ============ -->
-    <section class="block" id="how" style="padding-top:40px">
+    <section class="block hiw" id="how" style="padding-top:40px">
       <div class="wrap">
-        <div class="section-head reveal">
-          <span class="kicker">How it works</span>
-          <h2>From sign-up to on-brand <em class="serif">in three steps.</em></h2>
+        <div class="hiw-head reveal">
+          <h2>A little setup.<br /><em class="serif">A lot less repetition.</em></h2>
+          <p>Stop explaining your brand from scratch. Give everyone a shared starting point.</p>
         </div>
-        <div class="steps">
-          <div class="step reveal"><div class="n">01</div><h3>Set up your brand</h3><p>Create a company account and fill in your colors, font, story, audience and values. Upload your logos.</p></div>
-          <div class="step reveal"><div class="n">02</div><h3>Invite your team</h3><p>Issue a scoped key for each employee or team. Each key comes with a ready-made message that sets up their AI agent in one step.</p></div>
-          <div class="step reveal"><div class="n">03</div><h3>Stay consistent</h3><p>Your team and their tools read the latest brand automatically. Suggested changes come to you for approval.</p></div>
+        <div class="hiw-steps">
+          <div class="hiw-step reveal">
+            <span class="hiw-n serif">01</span>
+            <h3>Make it yours.</h3>
+            <p>Add your colors, fonts, logos and story. Give your brand a home that’s easy to keep up to date.</p>
+            <div class="hiw-vis" aria-hidden="true"><i style="background:#8b5cf6"></i><i style="background:#d4ff3f"></i><i style="background:#f4f2ee"></i><span class="aa">Aa</span></div>
+          </div>
+          <div class="hiw-step reveal">
+            <span class="hiw-n serif">02</span>
+            <h3>Bring everyone in.</h3>
+            <p>Give each teammate access and connect their AI tools with a ready-made setup message.</p>
+            <div class="hiw-vis" aria-hidden="true"><b>JD</b><b>AK</b><b>ML</b><span class="plus">+ AI tools</span></div>
+          </div>
+          <div class="hiw-step reveal">
+            <span class="hiw-n serif">03</span>
+            <h3>Create in sync.</h3>
+            <p>Your team and connected tools read the latest brand context. You review suggested changes.</p>
+            <div class="hiw-vis" aria-hidden="true"><span class="tick">✓</span><span class="one">One brand. Shared context.</span></div>
+          </div>
         </div>
       </div>
     </section>
@@ -180,6 +208,31 @@
           <div class="msg bot"><span class="call">⚡ get_brand_context()</span>Using your brand voice (<b>bold, precise, warm</b>) and primary color <span class="sw" style="background:#8b5cf6"></span><b>#8B5CF6</b>. Here's a draft that speaks to product-led design teams…</div>
           <div class="msg user">Our tagline feels outdated. Suggest a new one.</div>
           <div class="msg bot"><span class="call">⚡ propose_brand_change(label="story")</span>Done. I sent a change request to your brand admin for review.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="block faq" id="faq" style="padding-top:40px">
+      <div class="wrap faq-grid">
+        <h2 class="reveal">A few things<br /><em class="serif">you might be wondering.</em></h2>
+        <div class="faq-list reveal">
+          <div class="faq-item">
+            <h3><button type="button" class="faq-q" id="faq-q1" aria-expanded="false" aria-controls="faq-a1"><span>What goes into a brand kit?</span><i aria-hidden="true"></i></button></h3>
+            <div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1" hidden><p>Your colors, typeface, logos, brand story, audience and values. Branded keeps them together in a structured profile your team and connected tools can read.</p></div>
+          </div>
+          <div class="faq-item">
+            <h3><button type="button" class="faq-q" id="faq-q2" aria-expanded="false" aria-controls="faq-a2"><span>Do I need to be technical?</span><i aria-hidden="true"></i></button></h3>
+            <div class="faq-a" id="faq-a2" role="region" aria-labelledby="faq-q2" hidden><p>You can create your brand profile without writing code. Connecting an AI tool involves adding an employee key using the provided setup instructions. Developers can also use the API.</p></div>
+          </div>
+          <div class="faq-item">
+            <h3><button type="button" class="faq-q" id="faq-q3" aria-expanded="false" aria-controls="faq-a3"><span>Can AI change my brand without asking?</span><i aria-hidden="true"></i></button></h3>
+            <div class="faq-a" id="faq-a3" role="region" aria-labelledby="faq-q3" hidden><p>AI tools can suggest updates as change requests. An administrator reviews and approves them before they affect your brand.</p></div>
+          </div>
+          <div class="faq-item">
+            <h3><button type="button" class="faq-q" id="faq-q4" aria-expanded="false" aria-controls="faq-a4"><span>Which AI tools can I connect?</span><i aria-hidden="true"></i></button></h3>
+            <div class="faq-a" id="faq-a4" role="region" aria-labelledby="faq-q4" hidden><p>Branded provides an MCP server for tools such as Claude, Cursor and VS Code. Your own applications can access brand data through the REST API.</p></div>
+          </div>
         </div>
       </div>
     </section>
@@ -225,6 +278,49 @@
     if (getToken()) {
       document.getElementById("nav-cta").innerHTML = '<a class="btn ghost" href="/onboarding">Get started</a><a class="btn" href="dashboard.html">Open dashboard →</a>';
     }
+
+    // Feature path: click through 01 -> 06 instead of one long wall of cards.
+    (() => {
+      const path = document.getElementById("path");
+      const cards = [...path.querySelectorAll(".feat")];
+      if (!cards.length) return;
+      path.classList.add("on");
+      const rail = document.createElement("ol"); rail.className = "rail"; rail.setAttribute("aria-label", "Features");
+      const stage = document.createElement("div"); stage.className = "stage";
+      const ctrl = document.createElement("div"); ctrl.className = "ctrl";
+      ctrl.innerHTML = '<button type="button" class="btn ghost" id="p-prev">← Back</button><span class="prog"><i id="p-bar"></i></span><span id="p-count" aria-live="polite"></span><button type="button" class="btn" id="p-next">Next →</button>';
+      const btns = cards.map((c, i) => {
+        const [no, name] = c.querySelector(".num").textContent.split(" / ");
+        const li = document.createElement("li"), b = document.createElement("button");
+        b.type = "button"; b.innerHTML = `<b>${no}</b><span>${name}</span>`;
+        b.addEventListener("click", () => go(i)); li.appendChild(b); rail.appendChild(li);
+        c.id = `feat-${i + 1}`; c.setAttribute("role", "region"); c.classList.add("in");
+        stage.appendChild(c); return b;
+      });
+      path.append(rail, stage); stage.after(ctrl);
+      let cur = 0, seen = new Set();
+      function go(i) {
+        cur = Math.max(0, Math.min(cards.length - 1, i)); seen.add(cur);
+        cards.forEach((c, k) => { c.hidden = k !== cur; c.classList.toggle("active", k === cur); });
+        btns.forEach((b, k) => { b.classList.toggle("cur", k === cur); b.classList.toggle("done", seen.has(k) && k !== cur); b.setAttribute("aria-current", k === cur ? "step" : "false"); });
+        document.getElementById("p-bar").style.width = `${((cur + 1) / cards.length) * 100}%`;
+        document.getElementById("p-count").textContent = `${cur + 1} / ${cards.length}`;
+        document.getElementById("p-prev").disabled = cur === 0;
+        const n = document.getElementById("p-next");
+        n.textContent = cur === cards.length - 1 ? "Get started →" : "Next →";
+      }
+      document.getElementById("p-prev").addEventListener("click", () => go(cur - 1));
+      document.getElementById("p-next").addEventListener("click", () => cur === cards.length - 1 ? (location.href = "/onboarding") : go(cur + 1));
+      path.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") go(cur + 1); if (e.key === "ArrowLeft") go(cur - 1); });
+      go(0);
+    })();
+
+    // FAQ accordion: independent items, native buttons (mouse, touch, keyboard).
+    document.querySelectorAll(".faq-q").forEach((b) => b.addEventListener("click", () => {
+      const open = b.getAttribute("aria-expanded") === "true";
+      b.setAttribute("aria-expanded", String(!open));
+      document.getElementById(b.getAttribute("aria-controls")).hidden = open;
+    }));
 
     // Sticky-nav border once scrolled.
     const nav = document.getElementById("nav");
